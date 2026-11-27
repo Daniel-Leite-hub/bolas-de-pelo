@@ -9,7 +9,7 @@ export class EnergiaInsuficienteError extends DominioError {
     super(
       "ENERGIA_INSUFICIENTE",
       "Pontos de Garra insuficientes",
-      `${nomeGato} precisa de ${energiaNecessaria} ponto(s) de habilidade, mas possui apenas ${energiaAtual}. Use ataque básico (+1) ou Afiar Garras (+2).`
+      `${nomeGato} precisa de ${energiaNecessaria} ponto(s) de habilidade, mas possui apenas ${energiaAtual}. Use ataque básico (+1), Afiar Garras (+2) ou Cochilo da Tarde (+3).`
     );
     this._nomeGato = nomeGato;
     this._energiaAtual = energiaAtual;

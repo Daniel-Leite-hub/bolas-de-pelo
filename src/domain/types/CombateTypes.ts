@@ -4,6 +4,7 @@ export type TipoEventoCombate =
   | "ATAQUE"
   | "HABILIDADE"
   | "AFIAR_GARRAS"
+  | "COCHILO_DA_TARDE"
   | "STATUS_TICK"
   | "STATUS_APLICADO"
   | "CURA"

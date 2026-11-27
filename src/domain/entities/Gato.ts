@@ -11,6 +11,7 @@ import type {
   OpcoesDano,
   ResultadoDano,
 } from "../types/CombateTypes";
+import { RACAS_GATO, RacaGato } from "./RacaGato";
 
 export interface PropsGato {
   readonly id: number;
@@ -19,6 +20,7 @@ export interface PropsGato {
   readonly forcaAtaque: number;
   readonly defesa: number;
   readonly velocidade: number;
+  readonly raca?: RacaGato;
   readonly pontosHabilidadeIniciais?: number;
   readonly pontosHabilidadeMaximos?: number;
   readonly apelidoGangue?: string;
@@ -47,10 +49,12 @@ export abstract class Gato {
   public static readonly PONTOS_MAXIMOS_PADRAO = 5;
   public static readonly GANHO_PONTOS_ATAQUE = 1;
   public static readonly GANHO_PONTOS_AFIAR_GARRAS = 2;
+  public static readonly GANHO_PONTOS_COCHILO_DA_TARDE = 3;
 
   private readonly _id: number;
   private _nome: string;
   private _apelidoGangue: string;
+  private readonly _raca: RacaGato;
   private _vidaMaxima: number;
   private _vida: number;
   private _pontosHabilidadeIniciais: number;
@@ -68,26 +72,32 @@ export abstract class Gato {
     this._id = props.id;
     this._nome = props.nome.trim() || `Gato #${props.id}`;
     this._apelidoGangue = props.apelidoGangue?.trim() || "Gatos Sem Coleira";
-    this._vidaMaxima = Math.max(1, Math.round(props.vidaMaxima));
+    this._raca = props.raca ?? RACAS_GATO.vira_lata;
+    this._vidaMaxima = Math.max(1, Math.round(props.vidaMaxima + this._raca.bonusVidaMaxima));
     this._vida = this._vidaMaxima;
-    this._pontosHabilidadeMaximos = Math.max(
-      1,
-      Math.floor(props.pontosHabilidadeMaximos ?? Gato.PONTOS_MAXIMOS_PADRAO)
+    const pontosMaxBase = Math.floor(props.pontosHabilidadeMaximos ?? Gato.PONTOS_MAXIMOS_PADRAO);
+    this._pontosHabilidadeMaximos = Math.max(1, pontosMaxBase + this._raca.bonusPontosMaximos);
+    const pontosIniciaisBase = Math.floor(
+      props.pontosHabilidadeIniciais ?? Gato.PONTOS_INICIAIS_PADRAO
     );
     this._pontosHabilidadeIniciais = Math.min(
       this._pontosHabilidadeMaximos,
-      Math.max(0, Math.floor(props.pontosHabilidadeIniciais ?? Gato.PONTOS_INICIAIS_PADRAO))
+      Math.max(0, pontosIniciaisBase + this._raca.bonusPontosIniciais)
     );
     this._pontosHabilidade = this._pontosHabilidadeIniciais;
-    this._forcaAtaque = Math.max(1, Math.round(props.forcaAtaque));
-    this._defesa = Math.max(0, Math.round(props.defesa));
-    this._velocidade = Math.max(1, Math.round(props.velocidade));
+    this._forcaAtaque = Math.max(1, Math.round(props.forcaAtaque + this._raca.bonusAtaque));
+    this._defesa = Math.max(0, Math.round(props.defesa + this._raca.bonusDefesa));
+    this._velocidade = Math.max(1, Math.round(props.velocidade + this._raca.bonusVelocidade));
     this._spriteId = props.spriteId ?? "padrao";
     this._geradorAleatorio = props.geradorAleatorio ?? Math.random;
   }
 
   public get id(): number {
     return this._id;
+  }
+
+  public get raca(): RacaGato {
+    return this._raca;
   }
 
   public get nome(): string {
@@ -284,6 +294,26 @@ export abstract class Gato {
       pontosDelta: ganhoPontos,
       statusAplicado: escudo.nome,
       mensagem: `${this._nome} afiou as garras no muro (+${ganhoPontos} pts de habilidade) e ativou ${escudo.nome} por 1 turno!`,
+    };
+  }
+
+  /**
+   * Cochilo da Tarde: recupera +3 Pontos de Garra de uma vez, porém sem escudo defensivo
+   * (alta recompensa de energia com guarda aberta).
+   */
+  public cochiloDaTarde(): EventoCombate {
+    this.validarPodeAgir("tirar um cochilo da tarde");
+
+    const ganhoPontos = this.ganharPontosHabilidade(Gato.GANHO_PONTOS_COCHILO_DA_TARDE);
+
+    return {
+      tipo: "COCHILO_DA_TARDE",
+      atorId: this._id,
+      atorNome: this._nome,
+      alvoId: this._id,
+      alvoNome: this._nome,
+      pontosDelta: ganhoPontos,
+      mensagem: `${this._nome} se esticou ao sol no Cochilo da Tarde e recuperou +${ganhoPontos} pts de habilidade (guarda aberta)!`,
     };
   }
 

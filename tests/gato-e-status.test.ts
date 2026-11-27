@@ -1,11 +1,12 @@
 import { describe, expect, it } from "vitest";
 import {
+  DoenteEffect,
   EscudoPeloEffect,
   FuriaEffect,
   SangramentoEffect,
-  VenenoEffect,
 } from "../src/domain/effects";
 import { Gato, type PropsGato } from "../src/domain/entities/Gato";
+import { RACAS_GATO, RacaGato } from "../src/domain/entities/RacaGato";
 import {
   BatalhaInvalidaError,
   EnergiaInsuficienteError,
@@ -13,10 +14,21 @@ import {
 } from "../src/domain/exceptions";
 import type { EventoCombate } from "../src/domain/types/CombateTypes";
 
+const RACA_NEUTRA = new RacaGato({
+  codigo: "vira_lata",
+  nome: "Neutra de Teste",
+  descricao: "Sem modificadores para testar formulas exatas.",
+  bonusVidaMaxima: 0,
+  bonusAtaque: 0,
+  bonusDefesa: 0,
+  bonusVelocidade: 0,
+});
+
 class GatoTeste extends Gato {
   constructor(props: PropsGato) {
-    super(props);
+    super({ raca: RACA_NEUTRA, ...props });
   }
+
   public get classeNome(): string {
     return "Gato de Teste";
   }
@@ -52,7 +64,7 @@ class GatoTeste extends Gato {
   }
 }
 
-describe("Passo 2A — Classe abstrata Gato, Pontos de Habilidade e EfeitoStatus", () => {
+describe("Passo 2A — Classe abstrata Gato, Racas, Pontos de Garra e EfeitoStatus", () => {
   it("deve preservar encapsulamento, limites e formula linear de defesa", () => {
     const atacante = new GatoTeste({
       id: 1,
@@ -94,7 +106,38 @@ describe("Passo 2A — Classe abstrata Gato, Pontos de Habilidade e EfeitoStatus
     expect(defensor.vida).toBe(100);
   });
 
-  it("deve gerenciar Pontos de Habilidade (escala 0..5), Afiar Garras e EnergiaInsuficienteError", () => {
+  it("deve aplicar modificadores de RacaGato nos atributos iniciais respeitando limites", () => {
+    const maineCoon = new GatoTeste({
+      id: 10,
+      nome: "Thor Peludo",
+      vidaMaxima: 100,
+      forcaAtaque: 18,
+      defesa: 6,
+      velocidade: 10,
+      raca: RACAS_GATO.maine_coon,
+    });
+    expect(maineCoon.raca.nome).toBe("Maine Coon");
+    expect(maineCoon.vidaMaxima).toBe(120);
+    expect(maineCoon.forcaAtaque).toBe(21);
+    expect(maineCoon.defesa).toBe(8);
+    expect(maineCoon.velocidade).toBe(8);
+
+    const sphynx = new GatoTeste({
+      id: 11,
+      nome: "Carequinha",
+      vidaMaxima: 100,
+      forcaAtaque: 15,
+      defesa: 1, // 1 + (-2) deve limitar em 0
+      velocidade: 10,
+      raca: RACAS_GATO.sphynx,
+    });
+    expect(sphynx.vidaMaxima).toBe(90);
+    expect(sphynx.defesa).toBe(0);
+    expect(sphynx.pontosHabilidade).toBe(3); // 2 padrao + 1 bonus inicial
+    expect(sphynx.pontosHabilidadeMaximos).toBe(6); // 5 padrao + 1 bonus maximo
+  });
+
+  it("deve gerenciar Pontos de Garra (ataque +1, Afiar Garras +2 com escudo, Cochilo da Tarde +3 sem escudo)", () => {
     const gato = new GatoTeste({
       id: 1,
       nome: "Paçoca",
@@ -102,7 +145,7 @@ describe("Passo 2A — Classe abstrata Gato, Pontos de Habilidade e EfeitoStatus
       forcaAtaque: 18,
       defesa: 6,
       velocidade: 12,
-      pontosHabilidadeIniciais: 1,
+      pontosHabilidadeIniciais: 0,
       pontosHabilidadeMaximos: 5,
     });
     const alvo = new GatoTeste({
@@ -114,29 +157,35 @@ describe("Passo 2A — Classe abstrata Gato, Pontos de Habilidade e EfeitoStatus
       velocidade: 10,
     });
 
-    // Tenta usar habilidade de custo 2 tendo apenas 1 ponto -> lanca EnergiaInsuficienteError
+    // Sem pontos -> habilidade de custo 2 lanca EnergiaInsuficienteError
     expect(() => gato.usarHabilidadeEspecial(alvo)).toThrow(EnergiaInsuficienteError);
+
+    // Cochilo da Tarde recupera +3 pontos sem ativar escudo
+    const eventoCochilo = gato.cochiloDaTarde();
+    expect(eventoCochilo.tipo).toBe("COCHILO_DA_TARDE");
+    expect(eventoCochilo.pontosDelta).toBe(3);
+    expect(gato.pontosHabilidade).toBe(3);
+    expect(gato.efeitos).toHaveLength(0);
+
+    // Habilidade especial consome 2 pontos (3 -> 1)
+    gato.usarHabilidadeEspecial(alvo);
+    expect(gato.pontosHabilidade).toBe(1);
 
     // Ataque basico gera +1 ponto (1 -> 2)
     gato.atacar(alvo);
     expect(gato.pontosHabilidade).toBe(2);
 
-    // Afiar Garras gera +2 pontos (2 -> 4) e aplica EscudoPeloEffect por 1 turno
+    // Afiar Garras gera +2 pontos (2 -> 4) e ativa EscudoPeloEffect
     const eventoAfiar = gato.afiarGarras();
     expect(eventoAfiar.tipo).toBe("AFIAR_GARRAS");
     expect(eventoAfiar.pontosDelta).toBe(2);
     expect(gato.pontosHabilidade).toBe(4);
-    expect(gato.efeitos).toHaveLength(1);
-    expect(gato.efeitos[0]?.id).toBe("escudo_pelo");
+    expect(gato.efeitos.map((e) => e.id)).toEqual(["escudo_pelo"]);
 
-    // Outro Afiar Garras respeita o teto de 5 pontos (+1 efetivo)
-    const eventoTeto = gato.afiarGarras();
+    // Novo Cochilo da Tarde respeita o teto de 5 (+1 efetivo)
+    const eventoTeto = gato.cochiloDaTarde();
     expect(eventoTeto.pontosDelta).toBe(1);
     expect(gato.pontosHabilidade).toBe(5);
-
-    // Agora habilidade especial funciona e consome 2 pontos (5 -> 3)
-    gato.usarHabilidadeEspecial(alvo);
-    expect(gato.pontosHabilidade).toBe(3);
   });
 
   it("deve lancar BatalhaInvalidaError e JogadorDerrotadoError em acoes ilegais", () => {
@@ -162,10 +211,11 @@ describe("Passo 2A — Classe abstrata Gato, Pontos de Habilidade e EfeitoStatus
     gatoA.atacar(gatoB);
     expect(gatoB.estaVivo()).toBe(false);
     expect(() => gatoB.atacar(gatoA)).toThrow(JogadorDerrotadoError);
+    expect(() => gatoB.cochiloDaTarde()).toThrow(JogadorDerrotadoError);
     expect(() => gatoA.atacar(gatoB)).toThrow(JogadorDerrotadoError);
   });
 
-  it("deve aplicar corretamente os 4 EfeitoStatus polimorficos, duracao e limpeza de debuffs", () => {
+  it("deve diferenciar Sangramento (dano direto por turno) de Adoentado (debuff de ataque, cura e vulnerabilidade)", () => {
     const gato = new GatoTeste({
       id: 1,
       nome: "Chico",
@@ -185,32 +235,46 @@ describe("Passo 2A — Classe abstrata Gato, Pontos de Habilidade e EfeitoStatus
 
     // Furia (+30% ataque): 20 * 1.3 = 26
     gato.aplicarEfeito(new FuriaEffect(2, 0.3));
-    const golpeFurioso = gato.atacar(inimigo);
-    expect(golpeFurioso.dano).toBe(26);
+    expect(gato.atacar(inimigo).dano).toBe(26);
 
     // Escudo de Pelo (-35% dano recebido): 20 * 0.65 = 13 -> menos defesa*0.5 (5) = 8
     gato.aplicarEfeito(new EscudoPeloEffect(1, 0.35));
-    const danoReduzido = gato.receberDano(20);
-    expect(danoReduzido.danoFinal).toBe(8);
+    expect(gato.receberDano(20).danoFinal).toBe(8);
     expect(gato.vida).toBe(92);
 
-    // Sangramento (8 dano direto ignorando defesa) + Veneno (6 dano direto e -35% cura)
+    // Adoentado (debuff puro: sem dano por turno, -20% ataque, -40% cura, +15% dano sofrido)
+    // Sangramento (DoT puro: 8 dano direto ignorando defesa/escudo)
     gato.aplicarEfeito(new SangramentoEffect(1, 8));
-    gato.aplicarEfeito(new VenenoEffect(2, 6, 0.35));
+    gato.aplicarEfeito(new DoenteEffect(3, 0.2, 0.4, 0.15));
 
     const eventosTurno = gato.processarInicioTurno();
-    expect(eventosTurno).toHaveLength(2);
-    // 92 - 8 (sangramento) - 6 (veneno) = 78
+    // Apenas Sangramento gera evento de dano por turno; Doente nao causa DoT!
+    expect(eventosTurno).toHaveLength(1);
+    expect(eventosTurno[0]?.statusAplicado).toBe("Arranhado");
+    expect(gato.vida).toBe(84); // 92 - 8
+
+    // Adoentado reduz cura em 40%: round(20 * 0.60) = 12
+    expect(gato.recuperarVida(20)).toBe(12);
+    expect(gato.vida).toBe(96);
+
+    // Adoentado aumenta dano sofrido em +15%: 20 * 1.15 = 23 -> menos defesa*0.5 (5) = 18
+    expect(gato.receberDano(20).danoFinal).toBe(18);
     expect(gato.vida).toBe(78);
 
-    // Veneno ainda ativo reduz cura de 20 para round(20 * 0.65) = 13
-    const curaEnvenenada = gato.recuperarVida(20);
-    expect(curaEnvenenada).toBe(13);
-    expect(gato.vida).toBe(91);
-
-    // Limpar debuffs remove Veneno, mas mantem Furia (buff)
-    const removidos = gato.limparEfeitosNegativos();
-    expect(removidos).toBe(1);
+    // Limpar debuffs remove Adoentado, mas mantem Furia (buff)
+    expect(gato.limparEfeitosNegativos()).toBe(1);
     expect(gato.efeitos.map((e) => e.id)).toEqual(["furia"]);
+
+    // Confirmando penalidade de ataque de Adoentado isolado em inimigo (20 * 0.8 = 16)
+    inimigo.aplicarEfeito(new DoenteEffect(2, 0.2, 0.4, 0.15));
+    const alvoSemDefesa = new GatoTeste({
+      id: 3,
+      nome: "Alvo",
+      vidaMaxima: 100,
+      forcaAtaque: 10,
+      defesa: 0,
+      velocidade: 5,
+    });
+    expect(inimigo.atacar(alvoSemDefesa).dano).toBe(16);
   });
 });
