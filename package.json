@@ -1,21 +1,20 @@
 {
-  "name": "revisao-heranca-polimorfismo-poo",
-  "version": "1.0.0",
-  "description": "Exercício de Revisão - Herança, Polimorfismo e Sobrescrita em TypeScript (IFPI / ADS - Prof. Ely)",
-  "main": "dist/app.js",
+  "name": "bolas-de-pelo",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Bolas de Pelo: Guerra dos Becos - Jogo web de batalha por territorio em TypeScript (POO - IFPI)",
   "scripts": {
-    "build": "tsc",
-    "start": "npm run build && node dist/app.js",
-    "test": "npm run build && node dist/testes.js"
-  },
-  "keywords": [],
-  "type": "commonjs",
-  "dependencies": {
-    "prompt-sync": "^4.2.0"
+    "dev": "vite",
+    "typecheck": "tsc --noEmit",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "test": "vitest run",
+    "test:watch": "vitest"
   },
   "devDependencies": {
-    "@types/node": "^22.0.0",
-    "@types/prompt-sync": "^4.2.3",
-    "typescript": "^5.9.3"
+    "typescript": "^5.9.3",
+    "vite": "^6.3.5",
+    "vitest": "^3.1.4"
   }
 }
