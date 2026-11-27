@@ -8,8 +8,8 @@ export class EnergiaInsuficienteError extends DominioError {
   constructor(nomeGato: string, energiaAtual: number, energiaNecessaria: number) {
     super(
       "ENERGIA_INSUFICIENTE",
-      "Fôlego insuficiente",
-      `${nomeGato} precisa de ${energiaNecessaria} de energia, mas possui apenas ${energiaAtual}. Use Ronronar ou ataque básico para recuperar fôlego.`
+      "Pontos de Garra insuficientes",
+      `${nomeGato} precisa de ${energiaNecessaria} ponto(s) de habilidade, mas possui apenas ${energiaAtual}. Use ataque básico (+1) ou Afiar Garras (+2).`
     );
     this._nomeGato = nomeGato;
     this._energiaAtual = energiaAtual;
@@ -25,6 +25,14 @@ export class EnergiaInsuficienteError extends DominioError {
   }
 
   public get energiaNecessaria(): number {
+    return this._energiaNecessaria;
+  }
+
+  public get pontosAtuais(): number {
+    return this._energiaAtual;
+  }
+
+  public get pontosNecessarios(): number {
     return this._energiaNecessaria;
   }
 }
