@@ -1,0 +1,21 @@
+{
+  "name": "revisao-heranca-polimorfismo-poo",
+  "version": "1.0.0",
+  "description": "Exercício de Revisão - Herança, Polimorfismo e Sobrescrita em TypeScript (IFPI / ADS - Prof. Ely)",
+  "main": "dist/app.js",
+  "scripts": {
+    "build": "tsc",
+    "start": "npm run build && node dist/app.js",
+    "test": "npm run build && node dist/testes.js"
+  },
+  "keywords": [],
+  "type": "commonjs",
+  "dependencies": {
+    "prompt-sync": "^4.2.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "@types/prompt-sync": "^4.2.3",
+    "typescript": "^5.9.3"
+  }
+}
