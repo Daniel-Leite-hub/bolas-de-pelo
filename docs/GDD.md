@@ -48,29 +48,38 @@ Substitui barras grandes de mana (`0–100`) por pontos discretos (`0–5`, ou `
 
 ---
 
-## 3. Raças (Composição) e Classes (Herança)
+## 3. Os 6 Atributos, Raças (Composição) e Classes (Herança)
 
-- **Composição (`RacaGato`):** Modula os atributos iniciais de qualquer gato independentemente de sua classe (*Vira-Lata*, *Laranja*, *Siamês*, *Maine Coon*, *Persa*, *Bengal*, *Sphynx*).
-- **Herança (`Gato` -> 7 Subclasses):**
-  1. `BriguentoDeBeco` *(evolução de `Guerreiro`)* — Infantaria / Corpo a corpo / `_bonusAtaque` + *Pata Pesada*.
-  2. `GatoDeBruxa` *(evolução de `Mago`)* — Retaguarda / Distância / superstição de gato preto (*Mau-Olhado* drena Ponto de Garra + *Sexta-Feira 13* aplica *Adoentado*).
-  3. `GatoSombra` — Furtivo / esquiva + crítico + *Emboscada do Muro*.
-  4. `GatoGorducho` — Infantaria / tanque com redução percentual de dano + *Pulo de Pança* (escudo em equipe).
+### Os 6 Atributos do Gato
+- **Vida:** durabilidade em combate (sem `set vida` público).
+- **Pontos de Garra (Pontos de Habilidade):** escala discreta `0–5` (ou `0–6`).
+- **Força:** poder de golpes físicos e corpo a corpo.
+- **Velocidade:** ordem de ação na barra de turnos e agilidade em roubos/travessias.
+- **Furtividade:** esquiva, acerto crítico, camuflagem em árvores/mato alto e evitar sustos (motos/carros/cachorro).
+- **Inteligência:** poder das habilidades especiais (`GatoDeBruxa`, `GatoViraLixo`), curas (`GatoDaVovo`) e interações com cenário (*Lixeira* e *Mulher que Alimenta Gatos*).
+
+- **Composição (`RacaGato`):** Modula os 6 atributos iniciais independentemente da classe (*Vira-Lata*, *Laranja*, *Siamês*, *Maine Coon*, *Persa*, *Bengal*, *Sphynx*).
+- **Herança (`Gato` -> 7 Classes Jogáveis + 1 Chefão):**
+  1. `BriguentoDeBeco` *(evolução de `Guerreiro`)* — Infantaria / `_bonusAtaque` + *Pata Pesada*.
+  2. `GatoDeBruxa` *(evolução de `Mago`)* — Retaguarda / superstição de gato preto (*Mau-Olhado* drena Ponto de Garra + *Sexta-Feira 13* escalando com Inteligência aplica *Adoentado*).
+  3. `GatoSombra` — Furtivo / esquiva e crítico escalando com Furtividade + *Emboscada do Telhado* (inverte linha).
+  4. `GatoGorducho` — Infantaria / alta vida + redução de dano + *Pulo de Pança* (escudo em equipe).
   5. `GatoFeral` — Infantaria / fúria proporcional à vida perdida + dreno de vida respeitando `_vidaMaxima`.
-  6. `GatoDaVovo` — Retaguarda / suporte com estoque de petiscos, limpeza de debuffs e debuff *Adoentado*.
-  7. `GatoChefe` (**Don Bigode, O Rei do Beco**) — Chefe final com mecânica própria de 2 fases (ativa Fase 2 abaixo de 50% de vida).
+  6. `GatoDaVovo` — Retaguarda / suporte com estoque de petiscos escalando com Inteligência e limpeza de debuffs.
+  7. `GatoViraLixo` — Infantaria / gato dentro de uma lixeira com *Tampa de Lata* (-30% dano), **imunidade a sustos** (`override reagirAoSusto`) e *Revirar a Lixeira* (cura quando ferido ou arremessa espinha/tampa).
+  8. `GatoChefe` (**Don Bigode, O Rei do Beco**) — Chefe final com mecânica própria de 2 fases (ativa Fase 2 abaixo de 50% de vida).
 
 ---
 
-## 4. Cenário da Cidade Pequena & Arco Narrativo da Campanha
+## 4. Cenário da Cidade Pequena, Elementos Interativos & Campanha
 
-Sequência enxuta de 5 batalhas contra grupos controlados por IA até o chefão final (pequenas falas antes/depois para guiar a ação):
+Cada um dos 5 terrenos da cidade combina regras passivas, perigos ambientais (como sustos de motos/carros — **sempre apenas o susto, nunca atropelamento**) e **Elementos Interativos disputáveis** no turno:
 
-1. **Rua das Casas & Muros:** *“Os gatos recém-chegados desafiam a guarda dos muros para conquistar respeito na rua.”* — Bônus para Infantaria e *Afiar Garras*.
-2. **Área Gramada & Árvores:** *“A Gangue da Sombra não divide a melhor soneca sob as mangueiras sem luta.”* — *Cochilo da Tarde* cura vida extra; bônus de esquiva.
-3. **Terreno Baldio (Terra & Mato Alto):** *“No mato alto, ninguém sabe de onde vem a próxima emboscada.”* — Poeira reduz defesa na Infantaria; Retaguarda ganha esquiva.
-4. **Pequeno Córrego:** *“Gato nenhum gosta de molhar as patas — atravessar as pedras exige cabeça fria.”* — Infantaria perde velocidade; água reduz sangramento e amplia agouros.
-5. **Quintal da Casa com Cachorro (Chefão Final):** *“Don Bigode reina atrás da cerca onde o velho Rex vigia. Quem resistir aos latidos leva o bairro inteiro!”* — Latido periódico ameaça a Infantaria sem escudo + confronto contra **Don Bigode** (2 fases).
+1. **Rua das Casas & Cruzamento:** Susto aleatório de Carros/Motos ao atravessar (evitável com Furtividade ou Tampa de Lata). Itens: **Lixeira da Calçada** + **Mulher que Alimenta Gatos** (de Dia, escala com Inteligência).
+2. **Área Gramada & Árvores:** Sombra reforça *Cochilo da Tarde*. Itens: **Subir nas Árvores** (Furtividade) + **Carne no Varal** (disputada — cura + *Arrepiado*!).
+3. **Terreno Baldio (Terra & Mato Alto):** Poeira e mato favorecem Furtividade na Retaguarda. Item: **Lixeira Enferrujada**.
+4. **Pequeno Córrego:** Gatos odeiam se molhar (Infantaria perde Velocidade; água reduz sangramento e potencializa Inteligência). Item: **Árvores na Margem**.
+5. **Quintal da Casa com Cachorro (Chefão Final):** De Dia, o cachorro late na cerca assustando a Infantaria; de Noite, dorme. Itens: **Carne no Varal do Quintal** + **Lixeira do Portão** + confronto contra **Don Bigode** (2 fases).
 
 ---
 

@@ -34,9 +34,10 @@ export class GatoDeBruxa extends Gato {
       id: opcoes.id,
       nome: opcoes.nome,
       vidaMaxima: 95,
-      forcaAtaque: 16,
-      defesa: 5,
+      forca: 12,
       velocidade: 12,
+      furtividade: 10,
+      inteligencia: 18,
       alcance: "distancia",
       pontosHabilidadeIniciais: 3,
       pontosHabilidadeMaximos: 6,
@@ -139,11 +140,12 @@ export class GatoDeBruxa extends Gato {
     this.validarAlvoOfensivo(alvo);
     this.consumirPontosHabilidade(this.custoPontosEspecial);
 
+    const poderMistico = Math.round(this.inteligencia * this.calcularMultiplicadorPosicao());
     const danoBruto = this.aplicarTerritorioNoDano(
-      Math.round(this.calcularAtaqueEfetivo() + this._nivelAzar * 1.5),
+      Math.round(poderMistico + this._nivelAzar * 1.5),
       territorio
     );
-    const resultado = alvo.receberDano(danoBruto, { ignorarDefesa: true });
+    const resultado = alvo.receberDano(danoBruto, { ignorarEscudo: true });
 
     if (resultado.esquivou) {
       return {

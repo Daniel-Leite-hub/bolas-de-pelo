@@ -19,9 +19,10 @@ export interface PropsGato {
   readonly id: number;
   readonly nome: string;
   readonly vidaMaxima: number;
-  readonly forcaAtaque: number;
-  readonly defesa: number;
+  readonly forca: number;
   readonly velocidade: number;
+  readonly furtividade: number;
+  readonly inteligencia: number;
   readonly raca?: RacaGato;
   readonly alcance?: AlcanceAtaque;
   readonly posicaoInicial?: PosicaoFormacao;
@@ -34,19 +35,24 @@ export interface PropsGato {
 
 export interface BonusReliquia {
   readonly vidaMaxima?: number;
-  readonly forcaAtaque?: number;
-  readonly defesa?: number;
+  readonly forca?: number;
   readonly velocidade?: number;
+  readonly furtividade?: number;
+  readonly inteligencia?: number;
   readonly pontosHabilidadeMaximos?: number;
 }
 
 /**
  * Superclasse abstrata que evolui o `Jogador` do baseline para o universo
- * de gatos de rua disputando territórios no bairro.
+ * de gatos de rua disputando territórios em uma cidade pequena.
  *
- * Regras de encapsulamento preservadas:
- * - Todos os atributos privados seguem o padrão `_nomeAtributo`;
- * - Não existe `set vida`: alterações ocorrem apenas via `receberDano` e `recuperarVida`.
+ * Os 6 atributos de combate:
+ * 1. Vida (`_vida` / `_vidaMaxima`) — sem `set vida`, alterada apenas por `receberDano`/`recuperarVida`;
+ * 2. Pontos de Habilidade / Pontos de Garra (`_pontosHabilidade` / `_pontosHabilidadeMaximos`);
+ * 3. Força (`_forca`);
+ * 4. Velocidade (`_velocidade`);
+ * 5. Furtividade (`_furtividade`);
+ * 6. Inteligência (`_inteligencia`).
  */
 export abstract class Gato {
   public static readonly PONTOS_INICIAIS_PADRAO = 2;
@@ -64,9 +70,10 @@ export abstract class Gato {
   private _pontosHabilidadeIniciais: number;
   private _pontosHabilidadeMaximos: number;
   private _pontosHabilidade: number;
-  private _forcaAtaque: number;
-  private _defesa: number;
+  private _forca: number;
   private _velocidade: number;
+  private _furtividade: number;
+  private _inteligencia: number;
   private _efeitos: EfeitoStatus[] = [];
   private _vitorias: number = 0;
   private readonly _alcance: AlcanceAtaque;
@@ -91,11 +98,16 @@ export abstract class Gato {
       Math.max(0, pontosIniciaisBase + this._raca.bonusPontosIniciais)
     );
     this._pontosHabilidade = this._pontosHabilidadeIniciais;
-    this._forcaAtaque = Math.max(1, Math.round(props.forcaAtaque + this._raca.bonusAtaque));
-    this._defesa = Math.max(0, Math.round(props.defesa + this._raca.bonusDefesa));
+    this._forca = Math.max(1, Math.round(props.forca + this._raca.bonusForca));
     this._velocidade = Math.max(1, Math.round(props.velocidade + this._raca.bonusVelocidade));
+    this._furtividade = Math.max(1, Math.round(props.furtividade + this._raca.bonusFurtividade));
+    this._inteligencia = Math.max(
+      1,
+      Math.round(props.inteligencia + this._raca.bonusInteligencia)
+    );
     this._alcance = props.alcance ?? "corpo_a_corpo";
-    this._posicao = props.posicaoInicial ?? (this._alcance === "distancia" ? "retaguarda" : "infantaria");
+    this._posicao =
+      props.posicaoInicial ?? (this._alcance === "distancia" ? "retaguarda" : "infantaria");
     this._spriteId = props.spriteId ?? "padrao";
     this._geradorAleatorio = props.geradorAleatorio ?? Math.random;
   }
@@ -146,16 +158,25 @@ export abstract class Gato {
     return this._pontosHabilidadeMaximos;
   }
 
-  public get forcaAtaque(): number {
-    return this._forcaAtaque;
+  public get forca(): number {
+    return this._forca;
   }
 
-  public get defesa(): number {
-    return this._defesa;
+  /** Alias de compatibilidade conceitual com o atributo `forcaAtaque` do baseline. */
+  public get forcaAtaque(): number {
+    return this._forca;
   }
 
   public get velocidade(): number {
     return this._velocidade;
+  }
+
+  public get furtividade(): number {
+    return this._furtividade;
+  }
+
+  public get inteligencia(): number {
+    return this._inteligencia;
   }
 
   public get efeitos(): readonly EfeitoStatus[] {
@@ -206,14 +227,17 @@ export abstract class Gato {
       this._vidaMaxima += incremento;
       this._vida = Math.min(this._vidaMaxima, this._vida + incremento);
     }
-    if (bonus.forcaAtaque && bonus.forcaAtaque > 0) {
-      this._forcaAtaque += Math.round(bonus.forcaAtaque);
-    }
-    if (bonus.defesa && bonus.defesa > 0) {
-      this._defesa += Math.round(bonus.defesa);
+    if (bonus.forca && bonus.forca > 0) {
+      this._forca += Math.round(bonus.forca);
     }
     if (bonus.velocidade && bonus.velocidade > 0) {
       this._velocidade += Math.round(bonus.velocidade);
+    }
+    if (bonus.furtividade && bonus.furtividade > 0) {
+      this._furtividade += Math.round(bonus.furtividade);
+    }
+    if (bonus.inteligencia && bonus.inteligencia > 0) {
+      this._inteligencia += Math.round(bonus.inteligencia);
     }
     if (bonus.pontosHabilidadeMaximos && bonus.pontosHabilidadeMaximos > 0) {
       this._pontosHabilidadeMaximos += Math.floor(bonus.pontosHabilidadeMaximos);
@@ -250,7 +274,7 @@ export abstract class Gato {
   }
 
   protected calcularAtaqueEfetivo(): number {
-    let poder = this._forcaAtaque * this.calcularMultiplicadorPosicao();
+    let poder = this._forca * this.calcularMultiplicadorPosicao();
     for (const efeito of this._efeitos) {
       poder = efeito.modificarAtaque(poder);
     }
@@ -268,8 +292,8 @@ export abstract class Gato {
   }
 
   /**
-   * Ataque básico (Arranhão): causa dano baseado em `_forcaAtaque` + efeitos ativos
-   * e gera +1 Ponto de Garra (ponto de habilidade).
+   * Ataque básico (Arranhão): causa dano baseado em `_forca` + posição + efeitos ativos
+   * e gera +1 Ponto de Garra.
    */
   public atacar(
     adversario: Gato,
@@ -309,8 +333,8 @@ export abstract class Gato {
   }
 
   /**
-   * Ação temática de recuperação: o gato afia as garras e eriça o pelo,
-   * ganhando +2 pontos de habilidade e 1 turno de Pelo Blindado.
+   * Ação temática de recuperação segura: afia as garras no muro,
+   * ganhando +2 Pontos de Garra e 1 turno de Pelo Blindado.
    */
   public afiarGarras(): EventoCombate {
     this.validarPodeAgir("afiar as garras");
@@ -332,8 +356,7 @@ export abstract class Gato {
   }
 
   /**
-   * Cochilo da Tarde: recupera +3 Pontos de Garra de uma vez, porém sem escudo defensivo
-   * (alta recompensa de energia com guarda aberta).
+   * Cochilo da Tarde: recupera +3 Pontos de Garra de uma vez, porém sem escudo defensivo.
    */
   public cochiloDaTarde(): EventoCombate {
     this.validarPodeAgir("tirar um cochilo da tarde");
@@ -348,12 +371,58 @@ export abstract class Gato {
       alvoNome: this._nome,
       pontosDelta: ganhoPontos,
       mensagem: `${this._nome} se esticou ao sol no Cochilo da Tarde e recuperou +${ganhoPontos} pts de habilidade (guarda aberta)!`,
+      mensagemHumana: `${this._nome} deitou no sol da calçada para tirar um cochilo tranquilo.`,
     };
   }
 
   /**
-   * Recebe dano aplicando efeitos defensivos ativos e a fórmula linear de defesa:
-   * `Math.max(1, Math.round(valorAposStatus - _defesa * 0.5))`.
+   * Gancho polimórfico para perigos ambientais da cidade (buzina de carro/moto, latido de cachorro).
+   * Jamais representa atropelamento — apenas o susto! Gatos com alta Furtividade têm chance maior
+   * de escapar ilesos; subclasses como `GatoViraLixo` sobrescrevem fechando a tampa da lixeira.
+   */
+  public reagirAoSusto(origem: string, penalidadePontos: number = 1): EventoCombate {
+    if (!this.estaVivo()) {
+      return {
+        tipo: "SUSTO",
+        atorId: this._id,
+        atorNome: this._nome,
+        mensagem: `${this._nome} já estava fora de combate durante ${origem}.`,
+      };
+    }
+
+    const temEscudo = this._efeitos.some((efeito) => efeito.id === "escudo_pelo");
+    const chanceEscapar = Math.min(0.75, this._furtividade * 0.03 + (temEscudo ? 0.25 : 0));
+
+    if (this.gerarAleatorio() < chanceEscapar) {
+      return {
+        tipo: "SUSTO",
+        atorId: this._id,
+        atorNome: this._nome,
+        esquivou: true,
+        mensagem: `${origem}! Mas ${this._nome} usou sua furtividade (Furt ${this._furtividade}) para pular no muro sem se assustar!`,
+        mensagemHumana: `${origem} — ${this._nome} subiu rapidinho na mureta e ficou só olhando.`,
+      };
+    }
+
+    const pontosPerdidos = this.perderPontosHabilidade(penalidadePontos);
+    this._posicao = "retaguarda";
+
+    return {
+      tipo: "SUSTO",
+      atorId: this._id,
+      atorNome: this._nome,
+      alvoId: this._id,
+      alvoNome: this._nome,
+      pontosDelta: -pontosPerdidos,
+      mensagem: `SUSTO! ${origem} assustou ${this._nome}, que recuou para a Retaguarda e perdeu ${pontosPerdidos} pt de habilidade!`,
+      mensagemHumana: `${origem} deu um baita susto em ${this._nome}, que correu se esconder atrás do portão!`,
+    };
+  }
+
+  /**
+   * Recebe dano aplicando efeitos de status (como Pelo Blindado ou vulnerabilidade de Adoentado).
+   * Como não há atributo Defesa genérico, a mitigação física fica a cargo de efeitos e
+   * sobrescritas polimórficas em classes tanques (`GatoGorducho`, `GatoViraLixo`).
    */
   public receberDano(valorBruto: number, opcoes?: OpcoesDano): ResultadoDano {
     if (valorBruto <= 0 || !this.estaVivo()) {
@@ -373,10 +442,7 @@ export abstract class Gato {
       }
     }
 
-    const danoCalculado = opcoes?.ignorarDefesa
-      ? Math.max(1, Math.round(valorAposStatus))
-      : Math.max(1, Math.round(valorAposStatus - this._defesa * 0.5));
-
+    const danoCalculado = Math.max(1, Math.round(valorAposStatus));
     this._vida = Math.max(0, this._vida - danoCalculado);
 
     return {
@@ -425,10 +491,6 @@ export abstract class Gato {
     this._pontosHabilidade -= custoValidado;
   }
 
-  /**
-   * Reduz pontos de habilidade por efeito adverso (ex.: azar de GatoDeBruxa ou latido de cachorro),
-   * sem lançar exceção e limitando em zero.
-   */
   public perderPontosHabilidade(quantidade: number): number {
     if (quantidade <= 0) {
       return 0;

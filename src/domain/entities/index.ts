@@ -13,4 +13,5 @@ export { GatoSombra, type OpcoesGatoSombra } from "./GatoSombra";
 export { GatoGorducho, type OpcoesGatoGorducho } from "./GatoGorducho";
 export { GatoFeral, type OpcoesGatoFeral } from "./GatoFeral";
 export { GatoDaVovo, type OpcoesGatoDaVovo } from "./GatoDaVovo";
+export { GatoViraLixo, type OpcoesGatoViraLixo } from "./GatoViraLixo";
 export { GatoChefe, type OpcoesGatoChefe } from "./GatoChefe";

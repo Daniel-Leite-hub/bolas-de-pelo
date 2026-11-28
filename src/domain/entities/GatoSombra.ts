@@ -38,9 +38,10 @@ export class GatoSombra extends Gato {
       id: opcoes.id,
       nome: opcoes.nome,
       vidaMaxima: 90,
-      forcaAtaque: 18,
-      defesa: 4,
+      forca: 17,
       velocidade: 18,
+      furtividade: 18,
+      inteligencia: 10,
       alcance: "furtivo",
       spriteId: "sombra",
       ...(opcoes.raca ? { raca: opcoes.raca } : {}),
@@ -48,8 +49,12 @@ export class GatoSombra extends Gato {
       ...(opcoes.posicaoInicial ? { posicaoInicial: opcoes.posicaoInicial } : {}),
       ...(opcoes.geradorAleatorio ? { geradorAleatorio: opcoes.geradorAleatorio } : {}),
     });
-    this._chanceEsquiva = this.limitarChance(opcoes.chanceEsquiva ?? 0.25);
-    this._chanceCritico = this.limitarChance(opcoes.chanceCritico ?? 0.25);
+    this._chanceEsquiva = this.limitarChance(
+      opcoes.chanceEsquiva ?? 0.15 + this.furtividade * 0.008
+    );
+    this._chanceCritico = this.limitarChance(
+      opcoes.chanceCritico ?? 0.15 + this.furtividade * 0.008
+    );
   }
 
   private limitarChance(valor: number): number {

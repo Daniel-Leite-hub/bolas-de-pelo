@@ -12,25 +12,27 @@ export interface PropsRacaGato {
   readonly nome: string;
   readonly descricao: string;
   readonly bonusVidaMaxima: number;
-  readonly bonusAtaque: number;
-  readonly bonusDefesa: number;
+  readonly bonusForca: number;
   readonly bonusVelocidade: number;
+  readonly bonusFurtividade: number;
+  readonly bonusInteligencia: number;
   readonly bonusPontosIniciais?: number;
   readonly bonusPontosMaximos?: number;
 }
 
 /**
  * Representa a raça biológica do gato, composta dentro de `Gato`
- * para modular atributos iniciais independentemente da classe de combate (herança).
+ * para modular os 6 atributos iniciais independentemente da classe de combate (herança).
  */
 export class RacaGato {
   private readonly _codigo: CodigoRacaGato;
   private readonly _nome: string;
   private readonly _descricao: string;
   private readonly _bonusVidaMaxima: number;
-  private readonly _bonusAtaque: number;
-  private readonly _bonusDefesa: number;
+  private readonly _bonusForca: number;
   private readonly _bonusVelocidade: number;
+  private readonly _bonusFurtividade: number;
+  private readonly _bonusInteligencia: number;
   private readonly _bonusPontosIniciais: number;
   private readonly _bonusPontosMaximos: number;
 
@@ -39,9 +41,10 @@ export class RacaGato {
     this._nome = props.nome;
     this._descricao = props.descricao;
     this._bonusVidaMaxima = Math.round(props.bonusVidaMaxima);
-    this._bonusAtaque = Math.round(props.bonusAtaque);
-    this._bonusDefesa = Math.round(props.bonusDefesa);
+    this._bonusForca = Math.round(props.bonusForca);
     this._bonusVelocidade = Math.round(props.bonusVelocidade);
+    this._bonusFurtividade = Math.round(props.bonusFurtividade);
+    this._bonusInteligencia = Math.round(props.bonusInteligencia);
     this._bonusPontosIniciais = Math.trunc(props.bonusPontosIniciais ?? 0);
     this._bonusPontosMaximos = Math.trunc(props.bonusPontosMaximos ?? 0);
   }
@@ -62,16 +65,20 @@ export class RacaGato {
     return this._bonusVidaMaxima;
   }
 
-  public get bonusAtaque(): number {
-    return this._bonusAtaque;
-  }
-
-  public get bonusDefesa(): number {
-    return this._bonusDefesa;
+  public get bonusForca(): number {
+    return this._bonusForca;
   }
 
   public get bonusVelocidade(): number {
     return this._bonusVelocidade;
+  }
+
+  public get bonusFurtividade(): number {
+    return this._bonusFurtividade;
+  }
+
+  public get bonusInteligencia(): number {
+    return this._bonusInteligencia;
   }
 
   public get bonusPontosIniciais(): number {
@@ -87,67 +94,74 @@ export const RACAS_GATO: Record<CodigoRacaGato, RacaGato> = {
   vira_lata: new RacaGato({
     codigo: "vira_lata",
     nome: "Vira-Lata (SRD)",
-    descricao: "Sobrevivente raiz do bairro: bônus equilibrados em todos os atributos.",
+    descricao: "Sobrevivente raiz da cidade: malandro, esperto e equilibrado em tudo.",
     bonusVidaMaxima: 5,
-    bonusAtaque: 1,
-    bonusDefesa: 1,
+    bonusForca: 1,
     bonusVelocidade: 1,
+    bonusFurtividade: 2,
+    bonusInteligencia: 2,
   }),
   laranja: new RacaGato({
     codigo: "laranja",
     nome: "Laranja",
-    descricao: "Energia caótica e coragem sem filtro: ataque alto, mais velocidade e +1 Ponto de Garra inicial, porém menos defesa.",
+    descricao: "Energia caótica e zero noção de perigo: força alta e +1 Ponto de Garra inicial, mas barulhento e distraído.",
     bonusVidaMaxima: 5,
-    bonusAtaque: 3,
-    bonusDefesa: -1,
+    bonusForca: 3,
     bonusVelocidade: 2,
+    bonusFurtividade: -2,
+    bonusInteligencia: -1,
     bonusPontosIniciais: 1,
   }),
   siames: new RacaGato({
     codigo: "siames",
     nome: "Siamês",
-    descricao: "Ágil, vocal e impetuoso: muito veloz e ofensivo, porém mais frágil.",
+    descricao: "Ágil, vocal e perspicaz: muito veloz, furtivo e inteligente, porém mais frágil.",
     bonusVidaMaxima: -5,
-    bonusAtaque: 2,
-    bonusDefesa: 0,
+    bonusForca: 1,
     bonusVelocidade: 4,
+    bonusFurtividade: 2,
+    bonusInteligencia: 2,
   }),
   maine_coon: new RacaGato({
     codigo: "maine_coon",
     nome: "Maine Coon",
-    descricao: "Gigante peludo das ruas: alta vida, força e defesa, mas menor velocidade.",
+    descricao: "Gigante peludo das ruas: altíssima vida e força bruta, porém mais lento e pouco discreto.",
     bonusVidaMaxima: 20,
-    bonusAtaque: 3,
-    bonusDefesa: 2,
+    bonusForca: 4,
     bonusVelocidade: -2,
+    bonusFurtividade: -2,
+    bonusInteligencia: 1,
   }),
   persa: new RacaGato({
     codigo: "persa",
     nome: "Persa",
-    descricao: "Pelagem espessa que amortece impactos e aumenta o limite de Pontos de Garra.",
-    bonusVidaMaxima: 10,
-    bonusAtaque: -1,
-    bonusDefesa: 4,
+    descricao: "Nobre e calculista: mais vida, alta inteligência e +1 Ponto de Garra máximo, porém lento.",
+    bonusVidaMaxima: 15,
+    bonusForca: -1,
     bonusVelocidade: -2,
+    bonusFurtividade: 0,
+    bonusInteligencia: 3,
     bonusPontosMaximos: 1,
   }),
   bengal: new RacaGato({
     codigo: "bengal",
     nome: "Bengal",
-    descricao: "Instinto predador feroz: alto ataque e velocidade, com menos defesa.",
+    descricao: "Predador ágil de quintal: excelente força, velocidade e furtividade nas árvores.",
     bonusVidaMaxima: 0,
-    bonusAtaque: 4,
-    bonusDefesa: -1,
+    bonusForca: 3,
     bonusVelocidade: 3,
+    bonusFurtividade: 4,
+    bonusInteligencia: 0,
   }),
   sphynx: new RacaGato({
     codigo: "sphynx",
     nome: "Sphynx",
-    descricao: "Sem pelo para proteção, mas foco extraordinário em habilidades (+1 ponto inicial e máximo).",
+    descricao: "Mente brilhante e foco sobrenatural em habilidades: +5 Inteligência e +1 Ponto de Garra inicial/máximo.",
     bonusVidaMaxima: -10,
-    bonusAtaque: 2,
-    bonusDefesa: -2,
-    bonusVelocidade: 3,
+    bonusForca: 0,
+    bonusVelocidade: 2,
+    bonusFurtividade: 2,
+    bonusInteligencia: 5,
     bonusPontosIniciais: 1,
     bonusPontosMaximos: 1,
   }),

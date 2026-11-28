@@ -33,10 +33,11 @@ export class GatoGorducho extends Gato {
     super({
       id: opcoes.id,
       nome: opcoes.nome,
-      vidaMaxima: 140,
-      forcaAtaque: 14,
-      defesa: 12,
+      vidaMaxima: 150,
+      forca: 15,
       velocidade: 6,
+      furtividade: 4,
+      inteligencia: 8,
       alcance: "corpo_a_corpo",
       spriteId: "gorducho",
       ...(opcoes.raca ? { raca: opcoes.raca } : {}),
@@ -98,7 +99,7 @@ export class GatoGorducho extends Gato {
     this.consumirPontosHabilidade(this.custoPontosEspecial);
 
     const danoBruto = this.aplicarTerritorioNoDano(
-      this.calcularAtaqueEfetivo() + Math.round(this.defesa * 0.8),
+      this.calcularAtaqueEfetivo() + Math.round(this.vidaMaxima * 0.08),
       territorio
     );
     const resultado = alvo.receberDano(danoBruto);

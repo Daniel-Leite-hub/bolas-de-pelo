@@ -9,6 +9,8 @@ export type TipoEventoCombate =
   | "HABILIDADE"
   | "AFIAR_GARRAS"
   | "COCHILO_DA_TARDE"
+  | "SUSTO"
+  | "CENARIO"
   | "STATUS_TICK"
   | "STATUS_APLICADO"
   | "CURA"

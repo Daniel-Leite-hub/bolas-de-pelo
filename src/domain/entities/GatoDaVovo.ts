@@ -37,9 +37,10 @@ export class GatoDaVovo extends Gato {
       id: opcoes.id,
       nome: opcoes.nome,
       vidaMaxima: 100,
-      forcaAtaque: 13,
-      defesa: 7,
+      forca: 11,
       velocidade: 11,
+      furtividade: 8,
+      inteligencia: 16,
       alcance: "distancia",
       pontosHabilidadeIniciais: 3,
       pontosHabilidadeMaximos: 6,
@@ -101,9 +102,8 @@ export class GatoDaVovo extends Gato {
       if (this._estoquePetiscos > 0) {
         this._estoquePetiscos -= 1;
         const debuffsRemovidos = alvo.limparEfeitosNegativos();
-        const curaPlanejada = Math.round(
-          GatoDaVovo.CURA_COM_PETISCO * multiplicadorPosicao * bonusDia
-        );
+        const curaBase = GatoDaVovo.CURA_COM_PETISCO + Math.round(this.inteligencia * 0.5);
+        const curaPlanejada = Math.round(curaBase * multiplicadorPosicao * bonusDia);
         const curaReal = alvo.recuperarVida(curaPlanejada);
 
         return {
