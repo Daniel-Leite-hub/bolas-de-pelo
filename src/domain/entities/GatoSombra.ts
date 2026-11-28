@@ -1,4 +1,3 @@
-import { SangramentoEffect } from "../effects";
 import type {
   EventoCombate,
   GeradorAleatorio,
@@ -22,9 +21,9 @@ export interface OpcoesGatoSombra {
 }
 
 /**
- * Ninja de Telhado (alcance furtivo): atravessa cobertura de Infantaria,
- * pode esquivar de golpes diretos, acertar críticos que geram +1 Ponto de Garra bônus
- * (inspirado em SMT IV) e inverter a posição do alvo na formação 2×2.
+ * Ninja de Telhado (alcance furtivo).
+ * Identidade única: Único especialista em Esquiva, Crítico com ponto bônus de ritmo (Press Turn)
+ * e Inversão de Flanco 180° (`Emboscada do Telhado`, com bônus extra contra alvos na Retaguarda!).
  */
 export class GatoSombra extends Gato {
   public static readonly CUSTO_EMBOSCADA = 2;
@@ -37,11 +36,6 @@ export class GatoSombra extends Gato {
     super({
       id: opcoes.id,
       nome: opcoes.nome,
-      vidaMaxima: 90,
-      forca: 17,
-      velocidade: 18,
-      furtividade: 18,
-      inteligencia: 10,
       alcance: "furtivo",
       spriteId: "sombra",
       ...(opcoes.raca ? { raca: opcoes.raca } : {}),
@@ -50,10 +44,10 @@ export class GatoSombra extends Gato {
       ...(opcoes.geradorAleatorio ? { geradorAleatorio: opcoes.geradorAleatorio } : {}),
     });
     this._chanceEsquiva = this.limitarChance(
-      opcoes.chanceEsquiva ?? 0.15 + this.furtividade * 0.008
+      opcoes.chanceEsquiva ?? 0.12 + this.furtividade * 0.01
     );
     this._chanceCritico = this.limitarChance(
-      opcoes.chanceCritico ?? 0.15 + this.furtividade * 0.008
+      opcoes.chanceCritico ?? 0.12 + this.furtividade * 0.01
     );
   }
 
@@ -86,17 +80,13 @@ export class GatoSombra extends Gato {
   }
 
   public get descricaoHabilidadeEspecial(): string {
-    return "Golpe furtivo com crítico garantido, aplica Arranhado (sangramento) e inverte a posição do alvo (Infantaria ↔ Retaguarda)!";
+    return "Golpe furtivo exclusivo: atravessa cobertura com crítico garantido (+25% se o alvo estiver na Retaguarda) e inverte a linha do alvo (Infantaria ↔ Retaguarda)!";
   }
 
   public get custoPontosEspecial(): number {
     return GatoSombra.CUSTO_EMBOSCADA;
   }
 
-  /**
-   * Sobrescrita de `receberDano()`: golpes diretos (não-DoT) podem ser esquivados
-   * graças ao reflexo felino, evitando chamar `super.receberDano()` quando esquiva.
-   */
   public override receberDano(valorBruto: number, opcoes?: OpcoesDano): ResultadoDano {
     if (
       valorBruto > 0 &&
@@ -116,10 +106,6 @@ export class GatoSombra extends Gato {
     return super.receberDano(valorBruto, opcoes);
   }
 
-  /**
-   * Sobrescrita de `atacar()`: chance de acerto crítico (aumentada à noite),
-   * concedendo +1 Ponto de Garra bônus em caso de crítico.
-   */
   public override atacar(
     adversario: Gato,
     territorio?: ModificadorCombateTerritorio
@@ -136,8 +122,10 @@ export class GatoSombra extends Gato {
 
     const danoBase = Math.round(this.calcularAtaqueEfetivo() * GatoSombra.MULTIPLICADOR_CRITICO);
     const danoBruto = this.aplicarTerritorioNoDano(danoBase, territorio);
-    const resultado = adversario.receberDano(danoBruto);
-    // Crítico concede +1 ponto normal do ataque + 1 ponto bônus de ritmo (Press Turn)
+    const resultado = adversario.receberDano(danoBruto, {
+      atacante: this,
+      ataqueCorpoACorpo: true,
+    });
     const ganhoPontos = this.ganharPontosHabilidade(Gato.GANHO_PONTOS_ATAQUE + 1);
 
     if (resultado.esquivou) {
@@ -151,7 +139,6 @@ export class GatoSombra extends Gato {
         pontosDelta: ganhoPontos,
         esquivou: true,
         mensagem: `${this.nome} tentou um golpe cirúrgico, mas ${adversario.nome} esquivou!`,
-        mensagemHumana: `${this.nome} deu um bote rápido no muro, mas ${adversario.nome} desviou pulando pro lado.`,
       };
     }
 
@@ -165,7 +152,7 @@ export class GatoSombra extends Gato {
       pontosDelta: ganhoPontos,
       critico: true,
       mensagem: `CRÍTICO! ${this.nome} acertou um ponto vital de ${adversario.nome} causando ${resultado.danoFinal} de dano! (+${ganhoPontos} pts de ritmo)`,
-      mensagemHumana: `${this.nome} pulou de surpresa do telhado bem nas costas de ${adversario.nome}!`,
+      mensagemHumana: `${this.nome} pulou silencioso do muro bem nas costas de ${adversario.nome}!`,
     };
   }
 
@@ -178,12 +165,20 @@ export class GatoSombra extends Gato {
     this.validarAlvoOfensivo(alvo);
     this.consumirPontosHabilidade(this.custoPontosEspecial);
 
+    const estavaNaRetaguarda = alvo.posicao === "retaguarda";
+    const bonusRetaguarda = estavaNaRetaguarda ? 1.25 : 1;
     const bonusNoite = territorio?.periodoAtual === "noite" ? 1.15 : 1;
-    const danoBruto = this.aplicarTerritorioNoDano(
-      Math.round(this.calcularAtaqueEfetivo() * GatoSombra.MULTIPLICADOR_CRITICO * bonusNoite),
-      territorio
-    );
-    const resultado = alvo.receberDano(danoBruto);
+    const danoBase =
+      (this.calcularAtaqueEfetivo() + Math.round(this.furtividade * 0.4)) *
+      GatoSombra.MULTIPLICADOR_CRITICO *
+      bonusRetaguarda *
+      bonusNoite;
+
+    const danoBruto = this.aplicarTerritorioNoDano(Math.round(danoBase), territorio);
+    const resultado = alvo.receberDano(danoBruto, {
+      atacante: this,
+      ataqueCorpoACorpo: true,
+    });
 
     if (resultado.esquivou) {
       return {
@@ -199,10 +194,8 @@ export class GatoSombra extends Gato {
       };
     }
 
-    const sangramento = new SangramentoEffect(2, 8);
-    alvo.aplicarEfeito(sangramento);
-    // Inversão de perspectiva tática: força o alvo a trocar de linha (Infantaria <-> Retaguarda)
-    alvo.posicao = alvo.posicao === "infantaria" ? "retaguarda" : "infantaria";
+    // Inversão de perspectiva tática: vira Infantaria <-> Retaguarda do alvo
+    alvo.posicao = estavaNaRetaguarda ? "infantaria" : "retaguarda";
 
     return {
       tipo: "HABILIDADE",
@@ -214,9 +207,10 @@ export class GatoSombra extends Gato {
       pontosDelta: -this.custoPontosEspecial,
       critico: true,
       inverterFlancoAlvo: true,
-      statusAplicado: sangramento.nome,
-      mensagem: `${this.nome} executou ${this.nomeHabilidadeEspecial} em ${alvo.nome} (${resultado.danoFinal} de dano crítico), aplicou ${sangramento.nome} e jogou o alvo para a ${alvo.posicao}!`,
-      mensagemHumana: `${this.nome} surpreendeu ${alvo.nome} por trás da cerca e fez o coitado correr pro outro lado do quintal!`,
+      mensagem: `${this.nome} executou ${this.nomeHabilidadeEspecial} em ${alvo.nome} (${resultado.danoFinal} de dano crítico${
+        estavaNaRetaguarda ? " com bônus de emboscada na Retaguarda" : ""
+      }) e jogou o alvo para a ${alvo.posicao}!`,
+      mensagemHumana: `${this.nome} surpreendeu ${alvo.nome} por trás do muro e fez o rival correr pro outro lado!`,
     };
   }
 }

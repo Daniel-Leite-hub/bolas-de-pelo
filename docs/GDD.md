@@ -48,26 +48,28 @@ Substitui barras grandes de mana (`0–100`) por pontos discretos (`0–5`, ou `
 
 ---
 
-## 3. Os 6 Atributos, Raças (Composição) e Classes (Herança)
+## 3. Os 7 Atributos (Definidos pela Raça) e Classes 100% Únicas (Herança)
 
-### Os 6 Atributos do Gato
-- **Vida:** durabilidade em combate (sem `set vida` público).
-- **Pontos de Garra (Pontos de Habilidade):** escala discreta `0–5` (ou `0–6`).
-- **Força:** poder de golpes físicos e corpo a corpo.
-- **Velocidade:** ordem de ação na barra de turnos e agilidade em roubos/travessias.
-- **Furtividade:** esquiva, acerto crítico, camuflagem em árvores/mato alto e evitar sustos (motos/carros/cachorro).
-- **Inteligência:** poder das habilidades especiais (`GatoDeBruxa`, `GatoViraLixo`), curas (`GatoDaVovo`) e interações com cenário (*Lixeira* e *Mulher que Alimenta Gatos*).
+### Separação Composição (`RacaGato`) × Herança (`Gato`)
+- **Raça (`RacaGato` — Composição)** define os **7 atributos iniciais base** do gato:
+  1. **Vida** (`_vida` / `_vidaMaxima` — sem `set vida`);
+  2. **Pontos de Garra** (`_pontosHabilidade` / `_pontosHabilidadeMaximos`);
+  3. **Força** (`_forca` — dano físico e corpo a corpo);
+  4. **Defesa** (`_defesa` — redução linear `dano - defesa * 0.5`, ignorada por ataques de Inteligência e Sangramento);
+  5. **Velocidade** (`_velocidade` — iniciativa na barra de turnos e agilidade);
+  6. **Furtividade** (`_furtividade` — esquiva, crítico, árvores e evitar sustos);
+  7. **Inteligência** (`_inteligencia` — agouros, curas, achados na lixeira e charme na Tia dos Gatos).
+- **7 Raças disponíveis:** *Vira-Lata (SRD)*, *Laranja*, *Siamês*, *Maine Coon*, *Persa*, *Bengal* e *Sphynx*.
 
-- **Composição (`RacaGato`):** Modula os 6 atributos iniciais independentemente da classe (*Vira-Lata*, *Laranja*, *Siamês*, *Maine Coon*, *Persa*, *Bengal*, *Sphynx*).
-- **Herança (`Gato` -> 7 Classes Jogáveis + 1 Chefão):**
-  1. `BriguentoDeBeco` *(evolução de `Guerreiro`)* — Infantaria / `_bonusAtaque` + *Pata Pesada*.
-  2. `GatoDeBruxa` *(evolução de `Mago`)* — Retaguarda / superstição de gato preto (*Mau-Olhado* drena Ponto de Garra + *Sexta-Feira 13* escalando com Inteligência aplica *Adoentado*).
-  3. `GatoSombra` — Furtivo / esquiva e crítico escalando com Furtividade + *Emboscada do Telhado* (inverte linha).
-  4. `GatoGorducho` — Infantaria / alta vida + redução de dano + *Pulo de Pança* (escudo em equipe).
-  5. `GatoFeral` — Infantaria / fúria proporcional à vida perdida + dreno de vida respeitando `_vidaMaxima`.
-  6. `GatoDaVovo` — Retaguarda / suporte com estoque de petiscos escalando com Inteligência e limpeza de debuffs.
-  7. `GatoViraLixo` — Infantaria / gato dentro de uma lixeira com *Tampa de Lata* (-30% dano), **imunidade a sustos** (`override reagirAoSusto`) e *Revirar a Lixeira* (cura quando ferido ou arremessa espinha/tampa).
-  8. `GatoChefe` (**Don Bigode, O Rei do Beco**) — Chefe final com mecânica própria de 2 fases (ativa Fase 2 abaixo de 50% de vida).
+### As 7 Classes Jogáveis (Zero Sobreposição Mecânica) + 1 Chefão
+1. `BriguentoDeBeco` *(ex-`Guerreiro`)* — **Quebra-Guarda:** `_bonusAtaque` via `super.atacar()` + *Pata Pesada* quebra *Pelo Blindado* do alvo e ativa *Arrepiado*.
+2. `GatoDeBruxa` *(ex-`Mago`)* — **Azar & Maldição:** único especialista jogável em *Adoentado* (`Sexta-Feira 13`, ignora Defesa) e dreno de Pontos de Garra (*Mau-Olhado*).
+3. `GatoSombra` — **Esquiva, Crítico & Inversão 180°:** único com esquiva + crítico (+1 pt Press Turn) + *Emboscada do Telhado* virando `Infantaria ↔ Retaguarda`.
+4. `GatoFeral` — **Berserker Sanguinário:** único especialista jogável em *Arranhado (Sangramento)* + força escalando com vida perdida + roubo de vida.
+5. `GatoDaVovo` — **Curandeiro & Purificador:** único curandeiro/limpador de debuffs de aliados (`_estoquePetiscos`) + *Miar Fofo* com auto-cura no 1v1.
+6. `GatoViraLixo` — **Fortaleza de Lata & Susto:** Tampa de Lata com cargas (absorve 50%, consertável em `afiarGarras`), **imune a sustos** e único que **causa susto** arremessando Lata Barulhenta (ou encontra comida quando ferido).
+7. `GatoGorducho` — **Guarda-Corpo & Rebote:** devolve **Contra-Ataque Elástico** em golpes corpo a corpo e ativa *Pelo Blindado* em toda a gangue aliada.
+8. `GatoChefe` (**Don Bigode, O Rei do Beco**) — Chefão com 2 fases (desperta Fase 2 aos 50% de vida).
 
 ---
 

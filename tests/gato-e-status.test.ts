@@ -14,20 +14,23 @@ import {
 } from "../src/domain/exceptions";
 import type { EventoCombate } from "../src/domain/types/CombateTypes";
 
-const RACA_NEUTRA = new RacaGato({
+const RACA_TESTE = new RacaGato({
   codigo: "vira_lata",
-  nome: "Neutra de Teste",
-  descricao: "Sem modificadores para testar formulas exatas.",
-  bonusVidaMaxima: 0,
-  bonusForca: 0,
-  bonusVelocidade: 0,
-  bonusFurtividade: 0,
-  bonusInteligencia: 0,
+  nome: "Raca de Teste",
+  descricao: "Valores redondos para testar formulas exatas.",
+  vidaBase: 100,
+  forcaBase: 20,
+  defesaBase: 10,
+  velocidadeBase: 10,
+  furtividadeBase: 10,
+  inteligenciaBase: 10,
+  pontosIniciais: 2,
+  pontosMaximos: 5,
 });
 
 class GatoTeste extends Gato {
   constructor(props: PropsGato) {
-    super({ raca: RACA_NEUTRA, alcance: "furtivo", ...props });
+    super({ raca: RACA_TESTE, alcance: "furtivo", ...props });
   }
 
   public get classeNome(): string {
@@ -65,111 +68,52 @@ class GatoTeste extends Gato {
   }
 }
 
-describe("Passo 2A/2D — Classe abstrata Gato (6 atributos), Racas, Pontos de Garra, Susto e EfeitoStatus", () => {
-  it("deve preservar encapsulamento dos 6 atributos e limites de vida", () => {
-    const atacante = new GatoTeste({
-      id: 1,
-      nome: "Frajola",
-      vidaMaxima: 100,
-      forca: 20,
-      velocidade: 10,
-      furtividade: 12,
-      inteligencia: 8,
-    });
-    const defensor = new GatoTeste({
-      id: 2,
-      nome: "Mingau",
-      vidaMaxima: 100,
-      forca: 10,
-      velocidade: 8,
-      furtividade: 10,
-      inteligencia: 14,
-    });
-
-    expect(atacante.forca).toBe(20);
-    expect(atacante.velocidade).toBe(10);
-    expect(atacante.furtividade).toBe(12);
-    expect(atacante.inteligencia).toBe(8);
-
-    const evento = atacante.atacar(defensor);
-    expect(evento.dano).toBe(20);
-    expect(defensor.vida).toBe(80);
-
-    // Cura nunca ultrapassa vidaMaxima
-    expect(defensor.recuperarVida(50)).toBe(20);
-    expect(defensor.vida).toBe(100);
-  });
-
-  it("deve aplicar modificadores de RacaGato nos 6 atributos iniciais respeitando limites", () => {
+describe("Passo 2A/2E — Classe abstrata Gato (7 atributos vindos da Raca), Defesa, Pontos de Garra, Susto e EfeitoStatus", () => {
+  it("deve herdar os 7 atributos iniciais diretamente da RacaGato e aplicar Defesa linear", () => {
     const maineCoon = new GatoTeste({
       id: 10,
       nome: "Thor Peludo",
-      vidaMaxima: 100,
-      forca: 18,
-      velocidade: 10,
-      furtividade: 8,
-      inteligencia: 8,
       raca: RACAS_GATO.maine_coon,
     });
     expect(maineCoon.raca.nome).toBe("Maine Coon");
-    expect(maineCoon.vidaMaxima).toBe(120);
-    expect(maineCoon.forca).toBe(22);
-    expect(maineCoon.velocidade).toBe(8);
-    expect(maineCoon.furtividade).toBe(6);
-    expect(maineCoon.inteligencia).toBe(9);
+    expect(maineCoon.vidaMaxima).toBe(135);
+    expect(maineCoon.forca).toBe(21);
+    expect(maineCoon.defesa).toBe(13);
+    expect(maineCoon.velocidade).toBe(7);
+    expect(maineCoon.furtividade).toBe(5);
+    expect(maineCoon.inteligencia).toBe(10);
+    expect(maineCoon.pontosHabilidade).toBe(2);
 
     const sphynx = new GatoTeste({
       id: 11,
       nome: "Carequinha",
-      vidaMaxima: 100,
-      forca: 15,
-      velocidade: 10,
-      furtividade: 10,
-      inteligencia: 12,
       raca: RACAS_GATO.sphynx,
     });
-    expect(sphynx.vidaMaxima).toBe(90);
-    expect(sphynx.inteligencia).toBe(17);
+    expect(sphynx.vidaMaxima).toBe(85);
+    expect(sphynx.defesa).toBe(5);
+    expect(sphynx.inteligencia).toBe(21);
     expect(sphynx.pontosHabilidade).toBe(3);
     expect(sphynx.pontosHabilidadeMaximos).toBe(6);
 
-    // Garante limite minimo de 1 em furtividade/inteligencia para Laranja com base baixa
-    const laranjaBaseBaixa = new GatoTeste({
-      id: 12,
-      nome: "Tangerina",
-      vidaMaxima: 100,
-      forca: 10,
-      velocidade: 10,
-      furtividade: 1,
-      inteligencia: 1,
-      raca: RACAS_GATO.laranja,
-    });
-    expect(laranjaBaseBaixa.furtividade).toBe(1);
-    expect(laranjaBaseBaixa.inteligencia).toBe(1);
-    expect(laranjaBaseBaixa.pontosHabilidade).toBe(3);
+    // Formula linear de Defesa: atacante forca 20 contra defesa 10 -> round(20 - 10 * 0.5) = 15
+    const atacante = new GatoTeste({ id: 1, nome: "Frajola" });
+    const defensor = new GatoTeste({ id: 2, nome: "Mingau" });
+    const evento = atacante.atacar(defensor);
+    expect(evento.dano).toBe(15);
+    expect(defensor.vida).toBe(85);
+
+    // Cura nunca ultrapassa vidaMaxima
+    expect(defensor.recuperarVida(50)).toBe(15);
+    expect(defensor.vida).toBe(100);
   });
 
   it("deve gerenciar Pontos de Garra (ataque +1, Afiar Garras +2 com escudo, Cochilo da Tarde +3 sem escudo)", () => {
     const gato = new GatoTeste({
       id: 1,
       nome: "Paçoca",
-      vidaMaxima: 100,
-      forca: 18,
-      velocidade: 12,
-      furtividade: 10,
-      inteligencia: 10,
-      pontosHabilidadeIniciais: 0,
-      pontosHabilidadeMaximos: 5,
+      ajustePontosIniciais: -2, // comeca com 0 para testar excecao
     });
-    const alvo = new GatoTeste({
-      id: 2,
-      nome: "Biscoito",
-      vidaMaxima: 100,
-      forca: 14,
-      velocidade: 10,
-      furtividade: 8,
-      inteligencia: 8,
-    });
+    const alvo = new GatoTeste({ id: 2, nome: "Biscoito" });
 
     expect(() => gato.usarHabilidadeEspecial(alvo)).toThrow(EnergiaInsuficienteError);
 
@@ -200,11 +144,6 @@ describe("Passo 2A/2D — Classe abstrata Gato (6 atributos), Racas, Pontos de G
     const assustado = new GatoTeste({
       id: 20,
       nome: "Pipoca",
-      vidaMaxima: 100,
-      forca: 12,
-      velocidade: 10,
-      furtividade: 5,
-      inteligencia: 10,
       posicaoInicial: "infantaria",
       geradorAleatorio: () => 0.99,
     });
@@ -214,16 +153,12 @@ describe("Passo 2A/2D — Classe abstrata Gato (6 atributos), Racas, Pontos de G
     expect(susto.esquivou).toBeUndefined();
     expect(assustado.posicao).toBe("retaguarda");
     expect(assustado.pontosHabilidade).toBe(1);
-    expect(assustado.vida).toBe(100); // somente o susto, nunca atropelamento!
+    expect(assustado.vida).toBe(100);
 
     const furtivo = new GatoTeste({
       id: 21,
       nome: "Ligeiro",
-      vidaMaxima: 100,
-      forca: 12,
-      velocidade: 14,
-      furtividade: 18,
-      inteligencia: 10,
+      raca: RACAS_GATO.bengal,
       posicaoInicial: "infantaria",
       geradorAleatorio: () => 0.1,
     });
@@ -238,20 +173,14 @@ describe("Passo 2A/2D — Classe abstrata Gato (6 atributos), Racas, Pontos de G
     const gatoA = new GatoTeste({
       id: 1,
       nome: "Tom",
-      vidaMaxima: 20,
-      forca: 25,
-      velocidade: 10,
-      furtividade: 8,
-      inteligencia: 8,
+      ajusteVidaMaxima: -85, // 15 vida
+      ajusteDefesa: -10, // 0 defesa
     });
     const gatoB = new GatoTeste({
       id: 2,
       nome: "Garfield",
-      vidaMaxima: 20,
-      forca: 25,
-      velocidade: 10,
-      furtividade: 8,
-      inteligencia: 8,
+      ajusteVidaMaxima: -85,
+      ajusteDefesa: -10,
     });
 
     expect(() => gatoA.atacar(gatoA)).toThrow(BatalhaInvalidaError);
@@ -263,51 +192,39 @@ describe("Passo 2A/2D — Classe abstrata Gato (6 atributos), Racas, Pontos de G
     expect(() => gatoA.atacar(gatoB)).toThrow(JogadorDerrotadoError);
   });
 
-  it("deve diferenciar Sangramento (dano direto) de Adoentado (debuff puro)", () => {
-    const gato = new GatoTeste({
-      id: 1,
-      nome: "Chico",
-      vidaMaxima: 100,
-      forca: 20,
-      velocidade: 10,
-      furtividade: 10,
-      inteligencia: 10,
-    });
+  it("deve diferenciar Sangramento (dano direto ignorando Defesa) de Adoentado (debuff puro)", () => {
+    const gato = new GatoTeste({ id: 1, nome: "Chico" });
     const inimigo = new GatoTeste({
       id: 2,
       nome: "Bento",
-      vidaMaxima: 100,
-      forca: 20,
-      velocidade: 10,
-      furtividade: 10,
-      inteligencia: 10,
+      ajusteDefesa: -10, // 0 defesa para checar ataque puro
     });
 
     // Furia (+30% ataque): 20 * 1.3 = 26
     gato.aplicarEfeito(new FuriaEffect(2, 0.3));
     expect(gato.atacar(inimigo).dano).toBe(26);
 
-    // Escudo de Pelo (-35% dano recebido): round(20 * 0.65) = 13
+    // Escudo de Pelo (-35% dano recebido): 20 * 0.65 = 13 -> menos defesa*0.5 (5) = 8
     gato.aplicarEfeito(new EscudoPeloEffect(1, 0.35));
-    expect(gato.receberDano(20).danoFinal).toBe(13);
-    expect(gato.vida).toBe(87);
+    expect(gato.receberDano(20).danoFinal).toBe(8);
+    expect(gato.vida).toBe(92);
 
-    // Sangramento (8 dano direto) vs Adoentado (zero DoT, debuff puro)
+    // Sangramento (8 dano direto ignorando defesa/escudo) vs Adoentado (zero DoT, debuff puro)
     gato.aplicarEfeito(new SangramentoEffect(1, 8));
     gato.aplicarEfeito(new DoenteEffect(3, 0.2, 0.4, 0.15));
 
     const eventosTurno = gato.processarInicioTurno();
     expect(eventosTurno).toHaveLength(1);
     expect(eventosTurno[0]?.statusAplicado).toBe("Arranhado");
-    expect(gato.vida).toBe(79); // 87 - 8
+    expect(gato.vida).toBe(84); // 92 - 8
 
     // Adoentado reduz cura em 40%: round(20 * 0.60) = 12
     expect(gato.recuperarVida(20)).toBe(12);
-    expect(gato.vida).toBe(91);
+    expect(gato.vida).toBe(96);
 
-    // Adoentado aumenta dano sofrido em +15%: round(20 * 1.15) = 23
-    expect(gato.receberDano(20).danoFinal).toBe(23);
-    expect(gato.vida).toBe(68);
+    // Adoentado aumenta dano sofrido em +15%: 20 * 1.15 = 23 -> menos defesa*0.5 (5) = 18
+    expect(gato.receberDano(20).danoFinal).toBe(18);
+    expect(gato.vida).toBe(78);
 
     // Limpar debuffs remove Adoentado e preserva Furia
     expect(gato.limparEfeitosNegativos()).toBe(1);
@@ -315,15 +232,7 @@ describe("Passo 2A/2D — Classe abstrata Gato (6 atributos), Racas, Pontos de G
 
     // Adoentado reduz ataque em 20%: 20 * 0.8 = 16
     inimigo.aplicarEfeito(new DoenteEffect(2, 0.2, 0.4, 0.15));
-    const alvo = new GatoTeste({
-      id: 3,
-      nome: "Alvo",
-      vidaMaxima: 100,
-      forca: 10,
-      velocidade: 5,
-      furtividade: 5,
-      inteligencia: 5,
-    });
-    expect(inimigo.atacar(alvo).dano).toBe(16);
+    const alvoSemDefesa = new GatoTeste({ id: 3, nome: "Alvo", ajusteDefesa: -10 });
+    expect(inimigo.atacar(alvoSemDefesa).dano).toBe(16);
   });
 });

@@ -19,9 +19,9 @@ export interface OpcoesGatoFeral {
 }
 
 /**
- * Berserker / Vampiro de Terreno Baldio (Infantaria):
- * Fica até +50% mais forte conforme perde vida (`override calcularAtaqueEfetivo`)
- * e drena vida proporcional ao dano real causado (`override atacar`), respeitando `_vidaMaxima`.
+ * Berserker / Sanguinário de Terreno Baldio (Infantaria).
+ * Identidade única: Único especialista jogável em `Arranhado` (Sangramento),
+ * força escalando até +50% conforme perde vida e roubo de vida em todo ataque!
  */
 export class GatoFeral extends Gato {
   public static readonly CUSTO_MORDIDA_SELVAGEM = 3;
@@ -33,11 +33,6 @@ export class GatoFeral extends Gato {
     super({
       id: opcoes.id,
       nome: opcoes.nome,
-      vidaMaxima: 105,
-      forca: 21,
-      velocidade: 14,
-      furtividade: 12,
-      inteligencia: 6,
       alcance: "corpo_a_corpo",
       spriteId: "feral",
       ...(opcoes.raca ? { raca: opcoes.raca } : {}),
@@ -69,17 +64,13 @@ export class GatoFeral extends Gato {
   }
 
   public get descricaoHabilidadeEspecial(): string {
-    return "Fica mais forte quanto menor sua vida; desfere mordida voraz que drena 55% do dano como cura e causa Arranhado (sangramento).";
+    return "Berserker exclusivo: fica até +50% mais forte ao perder vida, drena vida em todo ataque e crava Arranhado (sangramento direto ignorando defesa)!";
   }
 
   public get custoPontosEspecial(): number {
     return GatoFeral.CUSTO_MORDIDA_SELVAGEM;
   }
 
-  /**
-   * Sobrescrita de `calcularAtaqueEfetivo()` com `super`:
-   * ganha até +50% de poder ofensivo proporcional à fração de vida perdida.
-   */
   protected override calcularAtaqueEfetivo(): number {
     const base = super.calcularAtaqueEfetivo();
     const fracaoPerdida = Math.max(0, (this.vidaMaxima - this.vida) / this.vidaMaxima);
@@ -87,10 +78,6 @@ export class GatoFeral extends Gato {
     return Math.max(1, Math.round(base * multiplicadorFuria));
   }
 
-  /**
-   * Sobrescrita de `atacar()` com `super.atacar()`:
-   * recupera vida equivalente a `_taxaDreno` do dano efetivo causado (limitada por `_vidaMaxima`).
-   */
   public override atacar(
     adversario: Gato,
     territorio?: ModificadorCombateTerritorio
@@ -126,7 +113,10 @@ export class GatoFeral extends Gato {
       Math.round(this.calcularAtaqueEfetivo() * 1.35 * bonusNoite),
       territorio
     );
-    const resultado = alvo.receberDano(danoBruto);
+    const resultado = alvo.receberDano(danoBruto, {
+      atacante: this,
+      ataqueCorpoACorpo: true,
+    });
 
     if (resultado.esquivou) {
       return {

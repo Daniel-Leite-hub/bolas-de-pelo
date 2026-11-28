@@ -47,11 +47,20 @@ export interface ResultadoDano {
   readonly esquivou: boolean;
   readonly vidaRestante: number;
   readonly derrotado: boolean;
+  readonly absorvidoPorTampa?: boolean;
+  readonly contraAtaqueDano?: number;
 }
 
 export interface OpcoesDano {
   readonly ignorarDefesa?: boolean;
   readonly ignorarEscudo?: boolean;
+  readonly ataqueCorpoACorpo?: boolean;
+  readonly atacante?: {
+    readonly id: number;
+    readonly nome: string;
+    estaVivo(): boolean;
+    receberDano(valorBruto: number, opcoes?: OpcoesDano): ResultadoDano;
+  };
 }
 
 export interface ModificadorCombateTerritorio {

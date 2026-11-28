@@ -14,30 +14,26 @@ export interface OpcoesGatoGorducho {
   readonly id: number;
   readonly nome: string;
   readonly raca?: RacaGato;
-  readonly reducaoDano?: number;
+  readonly fatorRebote?: number;
   readonly apelidoGangue?: string;
   readonly posicaoInicial?: PosicaoFormacao;
   readonly geradorAleatorio?: GeradorAleatorio;
 }
 
 /**
- * Tanque / Paladino de Sofá (Infantaria): reduz dano direto recebido via `override receberDano()`
- * chamando `super.receberDano()` e protege toda a equipe com Pelo Blindado.
+ * Guarda-Corpo da Gangue (Infantaria).
+ * Identidade única: Contra-Ataque Elástico de barriga (devolve dano proporcional à própria Defesa
+ * quando atacado corpo a corpo) + único capaz de dar `Pelo Blindado` em toda a gangue aliada (`Pulo de Pança`).
  */
 export class GatoGorducho extends Gato {
   public static readonly CUSTO_PULO_DE_PANCA = 2;
 
-  private _reducaoDano: number;
+  private _fatorRebote: number;
 
   constructor(opcoes: OpcoesGatoGorducho) {
     super({
       id: opcoes.id,
       nome: opcoes.nome,
-      vidaMaxima: 150,
-      forca: 15,
-      velocidade: 6,
-      furtividade: 4,
-      inteligencia: 8,
       alcance: "corpo_a_corpo",
       spriteId: "gorducho",
       ...(opcoes.raca ? { raca: opcoes.raca } : {}),
@@ -45,19 +41,19 @@ export class GatoGorducho extends Gato {
       ...(opcoes.posicaoInicial ? { posicaoInicial: opcoes.posicaoInicial } : {}),
       ...(opcoes.geradorAleatorio ? { geradorAleatorio: opcoes.geradorAleatorio } : {}),
     });
-    this._reducaoDano = this.limitarReducao(opcoes.reducaoDano ?? 0.25);
+    this._fatorRebote = this.limitarRebote(opcoes.fatorRebote ?? 0.6);
   }
 
-  private limitarReducao(valor: number): number {
-    return Math.min(0.5, Math.max(0, valor));
+  private limitarRebote(valor: number): number {
+    return Math.min(1.2, Math.max(0.1, valor));
   }
 
-  public get reducaoDano(): number {
-    return this._reducaoDano;
+  public get fatorRebote(): number {
+    return this._fatorRebote;
   }
 
-  public set reducaoDano(valor: number) {
-    this._reducaoDano = this.limitarReducao(valor);
+  public set fatorRebote(valor: number) {
+    this._fatorRebote = this.limitarRebote(valor);
   }
 
   public get classeNome(): string {
@@ -69,7 +65,7 @@ export class GatoGorducho extends Gato {
   }
 
   public get descricaoHabilidadeEspecial(): string {
-    return "Usa o próprio peso e defesa para causar dano ao inimigo e ativa Pelo Blindado (-35% dano) em si e em todos os aliados vivos!";
+    return "Guarda-Corpo exclusivo: devolve contra-ataque elástico contra golpes corpo a corpo e protege toda a gangue aliada com Pelo Blindado (-35% dano) por 2 turnos!";
   }
 
   public get custoPontosEspecial(): number {
@@ -77,16 +73,30 @@ export class GatoGorducho extends Gato {
   }
 
   /**
-   * Sobrescrita de `receberDano()`: pelagem fofa e pança amortecem golpes diretos
-   * antes de delegar o cálculo final a `super.receberDano()`.
+   * Sobrescrita de `receberDano()` usando `super`:
+   * após absorver o golpe com sua Defesa, se for ataque corpo a corpo e sobreviver,
+   * devolve um contra-ataque elástico de barriga no atacante!
    */
   public override receberDano(valorBruto: number, opcoes?: OpcoesDano): ResultadoDano {
-    if (valorBruto <= 0 || !this.estaVivo() || opcoes?.ignorarEscudo) {
-      return super.receberDano(valorBruto, opcoes);
+    const resultado = super.receberDano(valorBruto, opcoes);
+
+    if (
+      resultado.danoFinal > 0 &&
+      this.estaVivo() &&
+      opcoes?.ataqueCorpoACorpo &&
+      opcoes.atacante &&
+      opcoes.atacante.id !== this.id &&
+      opcoes.atacante.estaVivo()
+    ) {
+      const danoRebote = Math.max(4, Math.round(this.defesa * this._fatorRebote));
+      const retorno = opcoes.atacante.receberDano(danoRebote, { ignorarDefesa: true });
+      return {
+        ...resultado,
+        contraAtaqueDano: retorno.danoFinal,
+      };
     }
 
-    const valorAmortecido = Math.max(1, Math.round(valorBruto * (1 - this._reducaoDano)));
-    return super.receberDano(valorAmortecido, opcoes);
+    return resultado;
   }
 
   public usarHabilidadeEspecial(
@@ -99,12 +109,14 @@ export class GatoGorducho extends Gato {
     this.consumirPontosHabilidade(this.custoPontosEspecial);
 
     const danoBruto = this.aplicarTerritorioNoDano(
-      this.calcularAtaqueEfetivo() + Math.round(this.vidaMaxima * 0.08),
+      this.calcularAtaqueEfetivo() + Math.round(this.defesa * 0.8),
       territorio
     );
-    const resultado = alvo.receberDano(danoBruto);
+    const resultado = alvo.receberDano(danoBruto, {
+      atacante: this,
+      ataqueCorpoACorpo: true,
+    });
 
-    // Protege a si mesmo e todos os aliados vivos da formação
     const grupoProtegido = new Set<Gato>([this, ...(aliados ?? [])]);
     let protegidos = 0;
     for (const aliado of grupoProtegido) {

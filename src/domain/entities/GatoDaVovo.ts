@@ -1,4 +1,3 @@
-import { DoenteEffect } from "../effects";
 import { JogadorDerrotadoError } from "../exceptions";
 import type {
   EventoCombate,
@@ -20,9 +19,10 @@ export interface OpcoesGatoDaVovo {
 }
 
 /**
- * Suporte / Alquimista de Sachê (Retaguarda):
- * Gerencia `_estoquePetiscos` para curar aliados e remover debuffs (Sachê Milagroso);
- * quando mira um inimigo (ou em Duelos 1v1), arremessa Bola de Pelo Indigesta causando Adoentado.
+ * Suporte / Curandeiro de Sachê (Retaguarda).
+ * Identidade única: Único especialista em curar aliados e remover debuffs com `_estoquePetiscos`
+ * escalando com Inteligência; contra inimigos (1v1), usa *Miar Fofo* (dano leve + auto-cura + 1 ponto de retorno),
+ * sem sobrepor o debuff Adoentado do GatoDeBruxa.
  */
 export class GatoDaVovo extends Gato {
   public static readonly CUSTO_SACHE = 2;
@@ -36,14 +36,9 @@ export class GatoDaVovo extends Gato {
     super({
       id: opcoes.id,
       nome: opcoes.nome,
-      vidaMaxima: 100,
-      forca: 11,
-      velocidade: 11,
-      furtividade: 8,
-      inteligencia: 16,
       alcance: "distancia",
-      pontosHabilidadeIniciais: 3,
-      pontosHabilidadeMaximos: 6,
+      ajustePontosIniciais: 1,
+      ajustePontosMaximos: 1,
       spriteId: "vovo",
       ...(opcoes.raca ? { raca: opcoes.raca } : {}),
       ...(opcoes.apelidoGangue ? { apelidoGangue: opcoes.apelidoGangue } : {}),
@@ -68,7 +63,7 @@ export class GatoDaVovo extends Gato {
   }
 
   public get descricaoHabilidadeEspecial(): string {
-    return "Em aliados (ou em si): usa 1 petisco para curar 35 de vida (+15% na Retaguarda) e limpar debuffs. Em inimigos: aplica Adoentado.";
+    return "Suporte exclusivo: em aliados (ou em si) gasta 1 petisco para curar (escala com Inteligência) e limpar debuffs; contra inimigos usa Miar Fofo (dano + auto-cura + 1 pt de retorno).";
   }
 
   public get custoPontosEspecial(): number {
@@ -121,7 +116,6 @@ export class GatoDaVovo extends Gato {
         };
       }
 
-      // Sem petiscos no bolso: faz lambida reconfortante de cura menor (evita soft-lock)
       const curaLeve = alvo.recuperarVida(
         Math.round(GatoDaVovo.CURA_SEM_PETISCO * multiplicadorPosicao)
       );
@@ -138,41 +132,27 @@ export class GatoDaVovo extends Gato {
       };
     }
 
-    // Modo ofensivo (útil em Duelo 1v1 ou controle de alvo inimigo): Bola de Pelo Indigesta
+    // Contra inimigo (Duelo 1v1): Miar Fofo — distrai com charme, bate leve, se cura e recupera 1 pt!
     const danoBruto = this.aplicarTerritorioNoDano(
-      Math.round(this.calcularAtaqueEfetivo() * 1.15),
+      Math.round(this.inteligencia * 0.9 + this.forca * 0.4),
       territorio
     );
     const resultado = alvo.receberDano(danoBruto);
-
-    if (resultado.esquivou) {
-      return {
-        tipo: "ESQUIVA",
-        atorId: this.id,
-        atorNome: this.nome,
-        alvoId: alvo.id,
-        alvoNome: alvo.nome,
-        dano: 0,
-        pontosDelta: -this.custoPontosEspecial,
-        esquivou: true,
-        mensagem: `${this.nome} lançou uma Bola de Pelo Indigesta, mas ${alvo.nome} desviou!`,
-      };
-    }
-
-    const doente = new DoenteEffect(2);
-    alvo.aplicarEfeito(doente);
+    const autoCura = this.recuperarVida(Math.round(12 + this.inteligencia * 0.4));
+    const retornoPt = this.ganharPontosHabilidade(1);
 
     return {
-      tipo: "HABILIDADE",
+      tipo: resultado.esquivou ? "ESQUIVA" : "HABILIDADE",
       atorId: this.id,
       atorNome: this.nome,
       alvoId: alvo.id,
       alvoNome: alvo.nome,
       dano: resultado.danoFinal,
-      pontosDelta: -this.custoPontosEspecial,
-      statusAplicado: doente.nome,
-      mensagem: `${this.nome} arremessou Bola de Pelo Indigesta em ${alvo.nome} (${resultado.danoFinal} de dano) e deixou o alvo ${doente.nome}!`,
-      mensagemHumana: `${this.nome} tossiu uma bola de pelo bem na frente de ${alvo.nome}, que ficou com nojo.`,
+      cura: autoCura,
+      pontosDelta: -this.custoPontosEspecial + retornoPt,
+      esquivou: resultado.esquivou,
+      mensagem: `${this.nome} usou Miar Fofo distraindo ${alvo.nome} (${resultado.danoFinal} de dano), recuperou +${autoCura} de vida e reaveu +${retornoPt} pt!`,
+      mensagemHumana: `${this.nome} fez olhinhos pidões para desconcentrar ${alvo.nome} e aproveitou pra comer um petisco escondido.`,
     };
   }
 }

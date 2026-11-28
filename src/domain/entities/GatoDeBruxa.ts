@@ -19,9 +19,9 @@ export interface OpcoesGatoDeBruxa {
 }
 
 /**
- * Evolução direta da classe `Mago` do baseline, adaptada à superstição de gato preto / gato de bruxa.
- * Especialista de Retaguarda (alcance à distância) com teto maior de Pontos de Garra,
- * capaz de dar azar (drenar pontos do alvo) e lançar Sexta-Feira 13 ignorando defesa.
+ * Evolução direta da classe `Mago` do baseline (superstição de gato preto / gato de bruxa).
+ * Identidade única: Único especialista jogável em `Adoentado` (debuff) e drenagem de Pontos de Garra (`Mau-Olhado`),
+ * escalando com Inteligência e ignorando a Defesa física do alvo!
  */
 export class GatoDeBruxa extends Gato {
   public static readonly CUSTO_SEXTA_FEIRA_13 = 2;
@@ -33,14 +33,9 @@ export class GatoDeBruxa extends Gato {
     super({
       id: opcoes.id,
       nome: opcoes.nome,
-      vidaMaxima: 95,
-      forca: 12,
-      velocidade: 12,
-      furtividade: 10,
-      inteligencia: 18,
       alcance: "distancia",
-      pontosHabilidadeIniciais: 3,
-      pontosHabilidadeMaximos: 6,
+      ajustePontosIniciais: 1,
+      ajustePontosMaximos: 1,
       spriteId: "bruxa",
       ...(opcoes.raca ? { raca: opcoes.raca } : {}),
       ...(opcoes.apelidoGangue ? { apelidoGangue: opcoes.apelidoGangue } : {}),
@@ -70,17 +65,13 @@ export class GatoDeBruxa extends Gato {
   }
 
   public get descricaoHabilidadeEspecial(): string {
-    return "Lança um agouro à distância que ignora defesa e cobertura de Infantaria, aplicando Adoentado (-20% ataque, -40% cura, +15% dano sofrido).";
+    return "Agouro exclusivo: dano à distância escalando com Inteligência que ignora Defesa e cobertura de Infantaria, aplicando Adoentado por 3 turnos.";
   }
 
   public get custoPontosEspecial(): number {
     return GatoDeBruxa.CUSTO_SEXTA_FEIRA_13;
   }
 
-  /**
-   * Sobrescrita de `afiarGarras()` usando `super`: sob a superstição da lua,
-   * recupera +1 Ponto de Garra adicional (+3 no total + Pelo Blindado por 1 turno).
-   */
   public override afiarGarras(): EventoCombate {
     const eventoBase = super.afiarGarras();
     const extra = this.ganharPontosHabilidade(1);
@@ -93,11 +84,6 @@ export class GatoDeBruxa extends Gato {
     };
   }
 
-  /**
-   * Sobrescrita de `atacar()` usando `super.atacar()`:
-   * Se o alvo já estiver com algum debuff OU cair no azar (30% controlável pelo RNG),
-   * dispara "Mau-Olhado", causando dano supersticioso extra e drenando 1 Ponto de Garra do alvo.
-   */
   public override atacar(
     adversario: Gato,
     territorio?: ModificadorCombateTerritorio
@@ -128,6 +114,7 @@ export class GatoDeBruxa extends Gato {
       mensagem: `${this.nome} cruzou o caminho de ${adversario.nome} com Mau-Olhado! Causou ${danoTotal} de dano${
         pontosPerdidos > 0 ? ` e deu azar (-${pontosPerdidos} pt de habilidade do alvo)` : ""
       }!`,
+      mensagemHumana: `${this.nome} passou bem na frente de ${adversario.nome}, que travou supersticioso no meio da calçada!`,
     };
   }
 
@@ -145,7 +132,8 @@ export class GatoDeBruxa extends Gato {
       Math.round(poderMistico + this._nivelAzar * 1.5),
       territorio
     );
-    const resultado = alvo.receberDano(danoBruto, { ignorarEscudo: true });
+    // Dano de superstição/inteligência ignora a Defesa física!
+    const resultado = alvo.receberDano(danoBruto, { ignorarDefesa: true });
 
     if (resultado.esquivou) {
       return {
@@ -173,7 +161,8 @@ export class GatoDeBruxa extends Gato {
       dano: resultado.danoFinal,
       pontosDelta: -this.custoPontosEspecial,
       statusAplicado: doente.nome,
-      mensagem: `${this.nome} jogou ${this.nomeHabilidadeEspecial} em ${alvo.nome}: ${resultado.danoFinal} de dano (ignorou defesa) e deixou o alvo ${doente.nome} por 3 turnos!`,
+      mensagem: `${this.nome} jogou ${this.nomeHabilidadeEspecial} em ${alvo.nome}: ${resultado.danoFinal} de dano (ignorou Defesa!) e deixou o alvo ${doente.nome} por 3 turnos!`,
+      mensagemHumana: `${this.nome} encarou ${alvo.nome} de cima do telhado com um olhar sinistro de gato preto.`,
     };
   }
 }

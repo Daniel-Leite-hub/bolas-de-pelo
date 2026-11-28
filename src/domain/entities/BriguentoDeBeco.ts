@@ -20,8 +20,8 @@ export interface OpcoesBriguentoDeBeco {
 
 /**
  * Evolução direta da classe `Guerreiro` do baseline.
- * Especialista de Infantaria (corpo a corpo) que soma `_bonusAtaque` em seus golpes
- * reaproveitando `super.atacar()` e entra em fúria com sua habilidade especial.
+ * Identidade única: Quebra-Guarda & Pressão na Infantaria — soma `_bonusAtaque` via `super.atacar()`,
+ * e sua habilidade **Pata Pesada** despedaça `Pelo Blindado` do alvo antes de atingir e ativa `Arrepiado`.
  */
 export class BriguentoDeBeco extends Gato {
   public static readonly CUSTO_PATA_PESADA = 2;
@@ -32,11 +32,6 @@ export class BriguentoDeBeco extends Gato {
     super({
       id: opcoes.id,
       nome: opcoes.nome,
-      vidaMaxima: 115,
-      forca: 20,
-      velocidade: 10,
-      furtividade: 6,
-      inteligencia: 6,
       alcance: "corpo_a_corpo",
       spriteId: "briguento",
       ...(opcoes.raca ? { raca: opcoes.raca } : {}),
@@ -67,17 +62,13 @@ export class BriguentoDeBeco extends Gato {
   }
 
   public get descricaoHabilidadeEspecial(): string {
-    return "Desfere uma patada brutal usando o dobro do bônus de ataque e fica Arrepiado (+30% ataque) por 2 turnos.";
+    return "Quebra-Guarda exclusivo: despedaça Pelo Blindado do alvo, desfere golpe bruto com o dobro do bônus de ataque e ativa Arrepiado (+30% ataque) em si.";
   }
 
   public get custoPontosEspecial(): number {
     return BriguentoDeBeco.CUSTO_PATA_PESADA;
   }
 
-  /**
-   * Sobrescrita evoluída do `Guerreiro.atacar`: reaproveita `super.atacar()` e,
-   * caso o golpe acerte e o alvo ainda esteja vivo, aplica o impacto adicional de `_bonusAtaque`.
-   */
   public override atacar(
     adversario: Gato,
     territorio?: ModificadorCombateTerritorio
@@ -107,11 +98,17 @@ export class BriguentoDeBeco extends Gato {
     this.validarAlvoOfensivo(alvo);
     this.consumirPontosHabilidade(this.custoPontosEspecial);
 
+    // Identidade única: quebra Pelo Blindado do inimigo antes do impacto!
+    const quebrouEscudo = alvo.removerEfeitoPorId("escudo_pelo");
+
     const danoBruto = this.aplicarTerritorioNoDano(
       this.calcularAtaqueEfetivo() + this._bonusAtaque * 2,
       territorio
     );
-    const resultado = alvo.receberDano(danoBruto);
+    const resultado = alvo.receberDano(danoBruto, {
+      atacante: this,
+      ataqueCorpoACorpo: true,
+    });
     const furia = new FuriaEffect(2, 0.3);
     this.aplicarEfeito(furia);
 
@@ -139,7 +136,10 @@ export class BriguentoDeBeco extends Gato {
       dano: resultado.danoFinal,
       pontosDelta: -this.custoPontosEspecial,
       statusAplicado: furia.nome,
-      mensagem: `${this.nome} esmagou ${alvo.nome} com ${this.nomeHabilidadeEspecial} (${resultado.danoFinal} de dano) e ficou ${furia.nome} por 2 turnos!`,
+      mensagem: `${this.nome} esmagou ${alvo.nome} com ${this.nomeHabilidadeEspecial} (${resultado.danoFinal} de dano)${
+        quebrouEscudo ? " quebrando o Pelo Blindado do alvo" : ""
+      } e ficou ${furia.nome} por 2 turnos!`,
+      mensagemHumana: `${this.nome} deu um tapão firme que abriu a guarda de ${alvo.nome} no meio do beco!`,
     };
   }
 }
