@@ -88,6 +88,14 @@ Sequência enxuta de 5 batalhas contra grupos controlados por IA até o chefão 
 
 ---
 
-## 6. Diferencial de Mudança de Perspectiva *(Em Discussão)*
+## 6. Diferencial Assinatura — Sistema de *Perspectiva do Bairro*
 
-> Seção reservada para formalizar o sistema diferencial de mudança de perspectiva no game design após validação das opções com o autor do projeto.
+Unifica três camadas complementares de mudança de perspectiva (State Pattern + Polimorfismo):
+
+1. **Perspectiva de Horário (`Dia ↔ Noite`):** Alterna a cada 3 turnos (ou por eventos).
+   - **Tarde de Sol (Dia):** `Cochilo da Tarde` ao sol concede `+10` de cura extra; classes domésticas/robustas brilham; o Cachorro do Quintal está acordado.
+   - **Madrugada (Noite):** Paleta noturna e **Visão Noturna** — `GatoDeBruxa`, `GatoSombra` e `GatoFeral` recebem bônus de crítico/esquiva/azar; o cachorro dorme.
+2. **Perspectiva Tática no Campo (`Inversão de Flanco 180°`):** Habilidades como *Emboscada do Telhado* (`GatoSombra`) e *Miado do Chefão* na Fase 2 (`GatoChefe`) invertem posições (`Infantaria ↔ Retaguarda`), expondo linhas protegidas e forçando adaptação tática.
+3. **Perspectiva de Percepção (`Lente Felina ↔ Lente Humana`):** Alternável no HUD a qualquer momento:
+   - **Olhar Felino:** Narrativa épica da guerra territorial dos gatos.
+   - **Olhar Humano:** Mostra o que um vizinho na janela realmente vê (humor cotidiano) **e revela a intenção do próximo movimento da IA + contador do próximo evento do bairro**.

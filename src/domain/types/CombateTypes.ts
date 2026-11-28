@@ -17,6 +17,10 @@ export type TipoEventoCombate =
   | "MUDANCA_FASE"
   | "TERRITORIO";
 
+export type PeriodoDia = "dia" | "noite";
+
+export type LentePercepcao = "felina" | "humana";
+
 export interface EventoCombate {
   readonly tipo: TipoEventoCombate;
   readonly atorId: number;
@@ -28,8 +32,11 @@ export interface EventoCombate {
   readonly pontosDelta?: number;
   readonly critico?: boolean;
   readonly esquivou?: boolean;
+  readonly inverterFlancoAlvo?: boolean;
+  readonly faseDespertada?: number;
   readonly statusAplicado?: string;
   readonly mensagem: string;
+  readonly mensagemHumana?: string;
 }
 
 export interface ResultadoDano {
@@ -47,6 +54,7 @@ export interface OpcoesDano {
 
 export interface ModificadorCombateTerritorio {
   readonly nome: string;
+  readonly periodoAtual?: PeriodoDia;
   modificarDanoCausado(atacante: { readonly classeNome: string }, danoBase: number): number;
 }
 
