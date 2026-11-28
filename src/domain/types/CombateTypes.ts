@@ -1,5 +1,9 @@
 export type TipoEfeitoStatus = "buff" | "debuff";
 
+export type PosicaoFormacao = "infantaria" | "retaguarda";
+
+export type AlcanceAtaque = "corpo_a_corpo" | "distancia" | "furtivo";
+
 export type TipoEventoCombate =
   | "ATAQUE"
   | "HABILIDADE"

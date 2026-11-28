@@ -5,10 +5,12 @@ import {
   JogadorDerrotadoError,
 } from "../exceptions";
 import type {
+  AlcanceAtaque,
   EventoCombate,
   GeradorAleatorio,
   ModificadorCombateTerritorio,
   OpcoesDano,
+  PosicaoFormacao,
   ResultadoDano,
 } from "../types/CombateTypes";
 import { RACAS_GATO, RacaGato } from "./RacaGato";
@@ -21,6 +23,8 @@ export interface PropsGato {
   readonly defesa: number;
   readonly velocidade: number;
   readonly raca?: RacaGato;
+  readonly alcance?: AlcanceAtaque;
+  readonly posicaoInicial?: PosicaoFormacao;
   readonly pontosHabilidadeIniciais?: number;
   readonly pontosHabilidadeMaximos?: number;
   readonly apelidoGangue?: string;
@@ -65,6 +69,8 @@ export abstract class Gato {
   private _velocidade: number;
   private _efeitos: EfeitoStatus[] = [];
   private _vitorias: number = 0;
+  private readonly _alcance: AlcanceAtaque;
+  private _posicao: PosicaoFormacao;
   private readonly _spriteId: string;
   private readonly _geradorAleatorio: GeradorAleatorio;
 
@@ -88,6 +94,8 @@ export abstract class Gato {
     this._forcaAtaque = Math.max(1, Math.round(props.forcaAtaque + this._raca.bonusAtaque));
     this._defesa = Math.max(0, Math.round(props.defesa + this._raca.bonusDefesa));
     this._velocidade = Math.max(1, Math.round(props.velocidade + this._raca.bonusVelocidade));
+    this._alcance = props.alcance ?? "corpo_a_corpo";
+    this._posicao = props.posicaoInicial ?? (this._alcance === "distancia" ? "retaguarda" : "infantaria");
     this._spriteId = props.spriteId ?? "padrao";
     this._geradorAleatorio = props.geradorAleatorio ?? Math.random;
   }
@@ -158,6 +166,22 @@ export abstract class Gato {
     return this._vitorias;
   }
 
+  public get alcance(): AlcanceAtaque {
+    return this._alcance;
+  }
+
+  public get posicao(): PosicaoFormacao {
+    return this._posicao;
+  }
+
+  public set posicao(novaPosicao: PosicaoFormacao) {
+    this._posicao = novaPosicao;
+  }
+
+  public get posicaoPreferida(): PosicaoFormacao {
+    return this._alcance === "distancia" ? "retaguarda" : "infantaria";
+  }
+
   public get spriteId(): string {
     return this._spriteId;
   }
@@ -215,8 +239,18 @@ export abstract class Gato {
     }
   }
 
+  protected calcularMultiplicadorPosicao(): number {
+    if (this._alcance === "corpo_a_corpo") {
+      return this._posicao === "infantaria" ? 1.15 : 0.85;
+    }
+    if (this._alcance === "distancia") {
+      return this._posicao === "retaguarda" ? 1.15 : 0.9;
+    }
+    return 1;
+  }
+
   protected calcularAtaqueEfetivo(): number {
-    let poder = this._forcaAtaque;
+    let poder = this._forcaAtaque * this.calcularMultiplicadorPosicao();
     for (const efeito of this._efeitos) {
       poder = efeito.modificarAtaque(poder);
     }
@@ -389,6 +423,19 @@ export abstract class Gato {
       throw new EnergiaInsuficienteError(this._nome, this._pontosHabilidade, custoValidado);
     }
     this._pontosHabilidade -= custoValidado;
+  }
+
+  /**
+   * Reduz pontos de habilidade por efeito adverso (ex.: azar de GatoDeBruxa ou latido de cachorro),
+   * sem lançar exceção e limitando em zero.
+   */
+  public perderPontosHabilidade(quantidade: number): number {
+    if (quantidade <= 0) {
+      return 0;
+    }
+    const antes = this._pontosHabilidade;
+    this._pontosHabilidade = Math.max(0, this._pontosHabilidade - Math.floor(quantidade));
+    return antes - this._pontosHabilidade;
   }
 
   public aplicarEfeito(efeito: EfeitoStatus): void {

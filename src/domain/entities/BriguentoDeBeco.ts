@@ -1,0 +1,144 @@
+import { FuriaEffect } from "../effects";
+import type {
+  EventoCombate,
+  GeradorAleatorio,
+  ModificadorCombateTerritorio,
+  PosicaoFormacao,
+} from "../types/CombateTypes";
+import { Gato } from "./Gato";
+import type { RacaGato } from "./RacaGato";
+
+export interface OpcoesBriguentoDeBeco {
+  readonly id: number;
+  readonly nome: string;
+  readonly raca?: RacaGato;
+  readonly bonusAtaque?: number;
+  readonly apelidoGangue?: string;
+  readonly posicaoInicial?: PosicaoFormacao;
+  readonly geradorAleatorio?: GeradorAleatorio;
+}
+
+/**
+ * Evolução direta da classe `Guerreiro` do baseline.
+ * Especialista de Infantaria (corpo a corpo) que soma `_bonusAtaque` em seus golpes
+ * reaproveitando `super.atacar()` e entra em fúria com sua habilidade especial.
+ */
+export class BriguentoDeBeco extends Gato {
+  public static readonly CUSTO_PATA_PESADA = 2;
+
+  private _bonusAtaque: number;
+
+  constructor(opcoes: OpcoesBriguentoDeBeco) {
+    super({
+      id: opcoes.id,
+      nome: opcoes.nome,
+      vidaMaxima: 115,
+      forcaAtaque: 20,
+      defesa: 8,
+      velocidade: 10,
+      alcance: "corpo_a_corpo",
+      spriteId: "briguento",
+      ...(opcoes.raca ? { raca: opcoes.raca } : {}),
+      ...(opcoes.apelidoGangue ? { apelidoGangue: opcoes.apelidoGangue } : {}),
+      ...(opcoes.posicaoInicial ? { posicaoInicial: opcoes.posicaoInicial } : {}),
+      ...(opcoes.geradorAleatorio ? { geradorAleatorio: opcoes.geradorAleatorio } : {}),
+    });
+    const bonus = opcoes.bonusAtaque ?? 6;
+    this._bonusAtaque = bonus >= 0 ? Math.round(bonus) : 0;
+  }
+
+  public get bonusAtaque(): number {
+    return this._bonusAtaque;
+  }
+
+  public set bonusAtaque(valor: number) {
+    if (valor >= 0) {
+      this._bonusAtaque = Math.round(valor);
+    }
+  }
+
+  public get classeNome(): string {
+    return "Briguento de Beco";
+  }
+
+  public get nomeHabilidadeEspecial(): string {
+    return "Pata Pesada";
+  }
+
+  public get descricaoHabilidadeEspecial(): string {
+    return "Desfere uma patada brutal usando o dobro do bônus de ataque e fica Arrepiado (+30% ataque) por 2 turnos.";
+  }
+
+  public get custoPontosEspecial(): number {
+    return BriguentoDeBeco.CUSTO_PATA_PESADA;
+  }
+
+  /**
+   * Sobrescrita evoluída do `Guerreiro.atacar`: reaproveita `super.atacar()` e,
+   * caso o golpe acerte e o alvo ainda esteja vivo, aplica o impacto adicional de `_bonusAtaque`.
+   */
+  public override atacar(
+    adversario: Gato,
+    territorio?: ModificadorCombateTerritorio
+  ): EventoCombate {
+    const eventoBase = super.atacar(adversario, territorio);
+
+    if (eventoBase.esquivou || this._bonusAtaque <= 0 || !adversario.estaVivo()) {
+      return eventoBase;
+    }
+
+    const extra = adversario.receberDano(this._bonusAtaque, { ignorarDefesa: true });
+    const danoTotal = (eventoBase.dano ?? 0) + extra.danoFinal;
+
+    return {
+      ...eventoBase,
+      dano: danoTotal,
+      mensagem: `${this.nome} acertou ${adversario.nome} com fúria de beco causando ${danoTotal} de dano (inclui +${extra.danoFinal} de bônus)! (+${eventoBase.pontosDelta ?? 0} pt)`,
+    };
+  }
+
+  public usarHabilidadeEspecial(
+    alvo: Gato,
+    _aliados?: Gato[],
+    territorio?: ModificadorCombateTerritorio
+  ): EventoCombate {
+    this.validarPodeAgir("usar Pata Pesada");
+    this.validarAlvoOfensivo(alvo);
+    this.consumirPontosHabilidade(this.custoPontosEspecial);
+
+    const danoBruto = this.aplicarTerritorioNoDano(
+      this.calcularAtaqueEfetivo() + this._bonusAtaque * 2,
+      territorio
+    );
+    const resultado = alvo.receberDano(danoBruto);
+    const furia = new FuriaEffect(2, 0.3);
+    this.aplicarEfeito(furia);
+
+    if (resultado.esquivou) {
+      return {
+        tipo: "ESQUIVA",
+        atorId: this.id,
+        atorNome: this.nome,
+        alvoId: alvo.id,
+        alvoNome: alvo.nome,
+        dano: 0,
+        pontosDelta: -this.custoPontosEspecial,
+        esquivou: true,
+        statusAplicado: furia.nome,
+        mensagem: `${this.nome} disparou ${this.nomeHabilidadeEspecial}, mas ${alvo.nome} escapou! Ainda assim ${this.nome} ficou ${furia.nome}!`,
+      };
+    }
+
+    return {
+      tipo: "HABILIDADE",
+      atorId: this.id,
+      atorNome: this.nome,
+      alvoId: alvo.id,
+      alvoNome: alvo.nome,
+      dano: resultado.danoFinal,
+      pontosDelta: -this.custoPontosEspecial,
+      statusAplicado: furia.nome,
+      mensagem: `${this.nome} esmagou ${alvo.nome} com ${this.nomeHabilidadeEspecial} (${resultado.danoFinal} de dano) e ficou ${furia.nome} por 2 turnos!`,
+    };
+  }
+}

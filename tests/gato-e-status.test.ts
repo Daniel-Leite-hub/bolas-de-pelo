@@ -26,7 +26,7 @@ const RACA_NEUTRA = new RacaGato({
 
 class GatoTeste extends Gato {
   constructor(props: PropsGato) {
-    super({ raca: RACA_NEUTRA, ...props });
+    super({ raca: RACA_NEUTRA, alcance: "furtivo", ...props });
   }
 
   public get classeNome(): string {

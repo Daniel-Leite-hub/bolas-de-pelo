@@ -1,5 +1,6 @@
 export type CodigoRacaGato =
   | "vira_lata"
+  | "laranja"
   | "siames"
   | "maine_coon"
   | "persa"
@@ -91,6 +92,16 @@ export const RACAS_GATO: Record<CodigoRacaGato, RacaGato> = {
     bonusAtaque: 1,
     bonusDefesa: 1,
     bonusVelocidade: 1,
+  }),
+  laranja: new RacaGato({
+    codigo: "laranja",
+    nome: "Laranja",
+    descricao: "Energia caótica e coragem sem filtro: ataque alto, mais velocidade e +1 Ponto de Garra inicial, porém menos defesa.",
+    bonusVidaMaxima: 5,
+    bonusAtaque: 3,
+    bonusDefesa: -1,
+    bonusVelocidade: 2,
+    bonusPontosIniciais: 1,
   }),
   siames: new RacaGato({
     codigo: "siames",
