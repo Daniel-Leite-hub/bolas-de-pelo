@@ -18,11 +18,83 @@ export type TipoEventoCombate =
   | "ESQUIVA"
   | "CRITICO"
   | "MUDANCA_FASE"
-  | "TERRITORIO";
+  | "TERRITORIO"
+  | "PULO_EM_BANDO"
+  | "RELIQUIA"
+  | "HORA_DA_RACAO"
+  | "VIZINHANCA";
 
 export type PeriodoDia = "dia" | "noite";
 
 export type LentePercepcao = "felina" | "humana";
+
+export type TipoAcaoTurno =
+  | "ATACAR"
+  | "ESPECIAL"
+  | "AFIAR_GARRAS"
+  | "COCHILO_DA_TARDE"
+  | "EXPLORAR_CENARIO"
+  | "REPOSICIONAR";
+
+export type ControladorGato =
+  | "jogador_1"
+  | "jogador_2"
+  | "jogador_3"
+  | "jogador_4"
+  | "ia";
+
+export type CodigoEstrategiaIA = "agressiva" | "tatica" | "suporte";
+
+export type EventoVizinhanca =
+  | "soltar_cachorro"
+  | "jogar_sardinha"
+  | "pancada_chuva"
+  | "virar_horario";
+
+export interface ComandoTurno {
+  readonly tipo: TipoAcaoTurno;
+  readonly atorId: number;
+  readonly alvoId?: number;
+  readonly elementoId?: string;
+  readonly aliadoTrocaId?: number;
+}
+
+export interface PrevisaoAcaoIA {
+  readonly atorId: number;
+  readonly atorNome: string;
+  readonly estrategiaNome: string;
+  readonly comando: ComandoTurno;
+  readonly resumoFelino: string;
+  readonly resumoHumano: string;
+}
+
+export interface AmeacaPublicaPvP {
+  readonly gatoId: number;
+  readonly gatoNome: string;
+  readonly nomeEspecial: string;
+  readonly pontosAtuais: number;
+  readonly custoEspecial: number;
+  readonly prontoParaUsar: boolean;
+  readonly alerta: string;
+}
+
+export interface StatusElementoCenario {
+  readonly id: string;
+  readonly nome: string;
+  readonly disponivelAgora: boolean;
+  readonly usosRestantes: number | null;
+  readonly descricao: string;
+}
+
+export interface PainelLenteHumana {
+  readonly rodadaAtual: number;
+  readonly periodoAtual: PeriodoDia;
+  readonly nivelHoraDaRacao: number;
+  readonly previsaoTerreno: string;
+  readonly elementosCenario: readonly StatusElementoCenario[];
+  readonly previsoesIA: readonly PrevisaoAcaoIA[];
+  readonly ameacasPublicasPvP: readonly AmeacaPublicaPvP[];
+}
 
 export interface EventoCombate {
   readonly tipo: TipoEventoCombate;

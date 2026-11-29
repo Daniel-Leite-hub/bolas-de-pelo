@@ -74,6 +74,12 @@ export class SacerdoteDoSache extends Gato {
     this._estoquePetiscos = this._estoqueInicial;
   }
 
+  public override descansarEntreAtos(percentual: number = 0.5): number {
+    const recuperado = super.descansarEntreAtos(percentual);
+    this._estoquePetiscos = this._estoqueInicial;
+    return recuperado;
+  }
+
   public usarHabilidadeEspecial(
     alvo: Gato,
     aliados?: Gato[],

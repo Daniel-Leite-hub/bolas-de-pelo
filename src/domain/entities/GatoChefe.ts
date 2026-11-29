@@ -16,6 +16,7 @@ export interface OpcoesGatoChefe {
   readonly raca?: RacaGato;
   readonly apelidoGangue?: string;
   readonly posicaoInicial?: PosicaoFormacao;
+  readonly iniciarEmFase2?: boolean;
   readonly geradorAleatorio?: GeradorAleatorio;
 }
 
@@ -27,6 +28,7 @@ export interface OpcoesGatoChefe {
 export class GatoChefe extends Gato {
   public static readonly CUSTO_MIADO_CHEFAO = 3;
 
+  private readonly _iniciarEmFase2: boolean;
   private _faseAtual: 1 | 2 = 1;
   private _eventoTransicaoPendente: EventoCombate | null = null;
 
@@ -46,6 +48,16 @@ export class GatoChefe extends Gato {
       ...(opcoes.posicaoInicial ? { posicaoInicial: opcoes.posicaoInicial } : {}),
       ...(opcoes.geradorAleatorio ? { geradorAleatorio: opcoes.geradorAleatorio } : {}),
     });
+    this._iniciarEmFase2 = opcoes.iniciarEmFase2 ?? false;
+    if (this._iniciarEmFase2) {
+      this.ativarFase2Imediatamente();
+    }
+  }
+
+  private ativarFase2Imediatamente(): void {
+    this._faseAtual = 2;
+    this.aplicarEfeito(new FuriaEffect(4, 0.35));
+    this.ganharPontosHabilidade(2);
   }
 
   public get faseAtual(): 1 | 2 {
@@ -78,6 +90,9 @@ export class GatoChefe extends Gato {
     super.restaurarParaNovaBatalha();
     this._faseAtual = 1;
     this._eventoTransicaoPendente = null;
+    if (this._iniciarEmFase2) {
+      this.ativarFase2Imediatamente();
+    }
   }
 
   public override receberDano(valorBruto: number, opcoes?: OpcoesDano): ResultadoDano {

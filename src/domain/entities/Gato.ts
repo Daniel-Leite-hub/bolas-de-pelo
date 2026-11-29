@@ -41,6 +41,7 @@ export interface BonusReliquia {
   readonly velocidade?: number;
   readonly furtividade?: number;
   readonly inteligencia?: number;
+  readonly pontosHabilidadeIniciais?: number;
   readonly pontosHabilidadeMaximos?: number;
 }
 
@@ -235,6 +236,29 @@ export abstract class Gato {
   }
 
   /**
+   * "Soneca no Muro" entre atos da Campanha:
+   * - Gato vivo recupera `percentual` (padrão 50%) da vida perdida.
+   * - Gato derrotado revive com `percentual` (padrão 50%) da vida máxima.
+   * - Limpa status e recarrega Pontos de Garra iniciais.
+   */
+  public descansarEntreAtos(percentual: number = 0.5): number {
+    const taxa = Math.min(1, Math.max(0.1, percentual));
+    const vidaAntes = this._vida;
+
+    if (this._vida <= 0) {
+      this._vida = Math.max(1, Math.round(this._vidaMaxima * taxa));
+    } else {
+      const vidaPerdida = this._vidaMaxima - this._vida;
+      this._vida = Math.min(this._vidaMaxima, this._vida + Math.round(vidaPerdida * taxa));
+    }
+
+    this._pontosHabilidade = this._pontosHabilidadeIniciais;
+    this._efeitos = [];
+    this._jaAtacouNaBatalha = false;
+    return this._vida - vidaAntes;
+  }
+
+  /**
    * Tenta mover a posição do gato de forma forçada (empurrão, emboscada, susto).
    * Respeita a peculiaridade racial `imuneEmpurraoLinha` (ex: Maine Coon).
    */
@@ -250,28 +274,43 @@ export abstract class Gato {
   }
 
   public aplicarBonusReliquia(bonus: BonusReliquia): void {
-    if (bonus.vidaMaxima && bonus.vidaMaxima > 0) {
+    if (bonus.vidaMaxima) {
       const incremento = Math.round(bonus.vidaMaxima);
-      this._vidaMaxima += incremento;
-      this._vida = Math.min(this._vidaMaxima, this._vida + incremento);
+      this._vidaMaxima = Math.max(10, this._vidaMaxima + incremento);
+      if (this._vida > 0) {
+        this._vida = Math.min(this._vidaMaxima, Math.max(1, this._vida + incremento));
+      }
     }
-    if (bonus.forca && bonus.forca > 0) {
-      this._forca += Math.round(bonus.forca);
+    if (bonus.forca) {
+      this._forca = Math.max(1, this._forca + Math.round(bonus.forca));
     }
-    if (bonus.defesa && bonus.defesa > 0) {
-      this._defesa += Math.round(bonus.defesa);
+    if (bonus.defesa) {
+      this._defesa = Math.max(0, this._defesa + Math.round(bonus.defesa));
     }
-    if (bonus.velocidade && bonus.velocidade > 0) {
-      this._velocidade += Math.round(bonus.velocidade);
+    if (bonus.velocidade) {
+      this._velocidade = Math.max(1, this._velocidade + Math.round(bonus.velocidade));
     }
-    if (bonus.furtividade && bonus.furtividade > 0) {
-      this._furtividade += Math.round(bonus.furtividade);
+    if (bonus.furtividade) {
+      this._furtividade = Math.max(1, this._furtividade + Math.round(bonus.furtividade));
     }
-    if (bonus.inteligencia && bonus.inteligencia > 0) {
-      this._inteligencia += Math.round(bonus.inteligencia);
+    if (bonus.inteligencia) {
+      this._inteligencia = Math.max(1, this._inteligencia + Math.round(bonus.inteligencia));
     }
-    if (bonus.pontosHabilidadeMaximos && bonus.pontosHabilidadeMaximos > 0) {
-      this._pontosHabilidadeMaximos += Math.floor(bonus.pontosHabilidadeMaximos);
+    if (bonus.pontosHabilidadeMaximos) {
+      this._pontosHabilidadeMaximos = Math.max(
+        1,
+        this._pontosHabilidadeMaximos + Math.floor(bonus.pontosHabilidadeMaximos)
+      );
+      this._pontosHabilidade = Math.min(this._pontosHabilidade, this._pontosHabilidadeMaximos);
+    }
+    if (bonus.pontosHabilidadeIniciais) {
+      this._pontosHabilidadeIniciais = Math.min(
+        this._pontosHabilidadeMaximos,
+        Math.max(0, this._pontosHabilidadeIniciais + Math.floor(bonus.pontosHabilidadeIniciais))
+      );
+      if (bonus.pontosHabilidadeIniciais > 0) {
+        this.ganharPontosHabilidade(bonus.pontosHabilidadeIniciais);
+      }
     }
   }
 
@@ -388,6 +427,53 @@ export abstract class Gato {
       pontosDelta: ganhoPontos,
       ...(multPrimeiro > 1 ? { peculiaridadeAtivada: this._raca.peculiaridade.titulo } : {}),
       mensagem: `${this._nome} arranhou ${adversario.nome} causando ${resultado.danoFinal} de dano${textoPrimeiro}${textoTampa}! (+${ganhoPontos} pt de habilidade)`,
+    };
+  }
+
+  /**
+   * Golpe automático de sinergia (**Pulo em Bando**, paródia de Dual Tech / Pair Up):
+   * disparado pelo parceiro vivo na mesma fileira (`1x` por rodada) quando um aliado
+   * executa uma Habilidade Especial ofensiva ou um Crítico.
+   */
+  public executarApoioEmBando(
+    adversario: Gato,
+    territorio?: ModificadorCombateTerritorio,
+    fatorDano: number = 0.35
+  ): EventoCombate {
+    this.validarPodeAgir("executar Pulo em Bando");
+    this.validarAlvoOfensivo(adversario);
+
+    const poderApoio = Math.max(1, Math.round(this.calcularAtaqueEfetivo() * fatorDano));
+    const danoBruto = this.aplicarTerritorioNoDano(poderApoio, territorio);
+    const resultado = adversario.receberDano(danoBruto, {
+      ataqueCorpoACorpo: this._alcance !== "distancia",
+      ataqueDistancia: this._alcance === "distancia",
+      ...(territorio?.ehTerrenoFrio ? { terrenoFrio: true } : {}),
+    });
+
+    if (resultado.esquivou) {
+      return {
+        tipo: "PULO_EM_BANDO",
+        atorId: this._id,
+        atorNome: this._nome,
+        alvoId: adversario.id,
+        alvoNome: adversario.nome,
+        dano: 0,
+        esquivou: true,
+        mensagem: `PULO EM BANDO! ${this._nome} saltou junto na fileira, mas ${adversario.nome} esquivou do golpe combinado!`,
+        mensagemHumana: `${this._nome} tentou ajudar o amigo no bolo, mas ${adversario.nome} saiu correndo pro lado!`,
+      };
+    }
+
+    return {
+      tipo: "PULO_EM_BANDO",
+      atorId: this._id,
+      atorNome: this._nome,
+      alvoId: adversario.id,
+      alvoNome: adversario.nome,
+      dano: resultado.danoFinal,
+      mensagem: `PULO EM BANDO! ${this._nome} combinou o ataque da mesma fileira acertando ${adversario.nome} por +${resultado.danoFinal} de dano extra!`,
+      mensagemHumana: `${this._nome} aproveitou a bagunça e deu um tapinha extra em ${adversario.nome}!`,
     };
   }
 

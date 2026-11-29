@@ -86,6 +86,20 @@ export class Esquadrao {
   }
 
   /**
+   * Retorna o parceiro vivo na mesma fileira (`Infantaria` ou `Retaguarda`)
+   * para disparar a sinergia automática **Pulo em Bando**.
+   */
+  public obterParceiroDeLinha(gatoId: number): Gato | undefined {
+    const gato = this._membros.find((membro) => membro.id === gatoId);
+    if (!gato) {
+      return undefined;
+    }
+    return this._membros.find(
+      (membro) => membro.id !== gatoId && membro.estaVivo() && membro.posicao === gato.posicao
+    );
+  }
+
+  /**
    * Valida se `alvo` (membro deste esquadrão) pode ser atingido por `atacante`,
    * aplicando a regra de cobertura da Infantaria sobre a Retaguarda.
    */
@@ -120,10 +134,15 @@ export class Esquadrao {
 
   /**
    * Ação tática rápida: custa 1 Ponto de Garra (`EnergiaInsuficienteError` se zerado)
-   * e NÃO consome o turno principal do gato. Se a outra linha já tiver 2 vivos,
-   * realiza troca de lugar com `aliadoParaTroca` (ou com o primeiro aliado vivo da linha destino).
+   * e NÃO consome o turno principal do gato (ou custa 0 se `custoZero = true`, via relíquia).
+   * Se a outra linha já tiver 2 vivos, realiza troca de lugar com `aliadoParaTroca`
+   * (ou com o primeiro aliado vivo da linha destino).
    */
-  public reposicionarGato(gato: Gato, aliadoParaTroca?: Gato): EventoCombate {
+  public reposicionarGato(
+    gato: Gato,
+    aliadoParaTroca?: Gato,
+    custoZero: boolean = false
+  ): EventoCombate {
     if (!this.possuiGato(gato.id)) {
       throw new AlvoInvalidoError(`${gato.nome} não faz parte do esquadrão ${this._nome}.`);
     }
@@ -153,8 +172,14 @@ export class Esquadrao {
       }
     }
 
-    gato.consumirPontosHabilidade(Esquadrao.CUSTO_REPOSICIONAR);
+    const custoReal = custoZero ? 0 : Esquadrao.CUSTO_REPOSICIONAR;
+    if (custoReal > 0) {
+      gato.consumirPontosHabilidade(custoReal);
+    }
     gato.posicao = destino;
+
+    const textoCusto = custoReal === 0 ? "sem custo (Parkour do Telhado)" : `gastou ${custoReal} pt`;
+    const pontosDelta = custoReal === 0 ? 0 : -custoReal;
 
     if (aliadoEscolhido) {
       aliadoEscolhido.posicao = origem;
@@ -164,8 +189,8 @@ export class Esquadrao {
         atorNome: gato.nome,
         alvoId: aliadoEscolhido.id,
         alvoNome: aliadoEscolhido.nome,
-        pontosDelta: -Esquadrao.CUSTO_REPOSICIONAR,
-        mensagem: `${gato.nome} gastou 1 pt e trocou de linha com ${aliadoEscolhido.nome} (${gato.nome} → ${destino}, ${aliadoEscolhido.nome} → ${origem}) sem perder o turno!`,
+        pontosDelta,
+        mensagem: `${gato.nome} ${textoCusto} e trocou de linha com ${aliadoEscolhido.nome} (${gato.nome} → ${destino}, ${aliadoEscolhido.nome} → ${origem}) sem perder o turno!`,
         mensagemHumana: `${gato.nome} e ${aliadoEscolhido.nome} trocaram rapidinho de lugar no muro.`,
       };
     }
@@ -176,8 +201,8 @@ export class Esquadrao {
       atorNome: gato.nome,
       alvoId: gato.id,
       alvoNome: gato.nome,
-      pontosDelta: -Esquadrao.CUSTO_REPOSICIONAR,
-      mensagem: `${gato.nome} gastou 1 pt para se reposicionar da ${origem} para a ${destino} (turno livre para agir)!`,
+      pontosDelta,
+      mensagem: `${gato.nome} ${textoCusto} para se reposicionar da ${origem} para a ${destino} (turno livre para agir)!`,
       mensagemHumana: `${gato.nome} deu um pulo ágil mudando de posição no quintal.`,
     };
   }

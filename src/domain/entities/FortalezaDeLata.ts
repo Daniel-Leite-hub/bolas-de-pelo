@@ -79,6 +79,12 @@ export class FortalezaDeLata extends Gato {
     this._cargasTampa = this._cargasTampaIniciais;
   }
 
+  public override descansarEntreAtos(percentual: number = 0.5): number {
+    const recuperado = super.descansarEntreAtos(percentual);
+    this._cargasTampa = this._cargasTampaIniciais;
+    return recuperado;
+  }
+
   public override afiarGarras(): EventoCombate {
     const eventoBase = super.afiarGarras();
     const consertou = this._cargasTampa < FortalezaDeLata.CARGAS_TAMPA_MAX;
