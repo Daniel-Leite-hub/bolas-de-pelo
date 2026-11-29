@@ -3,12 +3,13 @@ import type { EventoCombate } from "../types/CombateTypes";
 import { EfeitoStatus } from "./EfeitoStatus";
 
 /**
- * Arranhado (Sangramento): causa dano direto por turno ignorando defesa.
+ * Arranhado (Sangramento): causa dano direto por turno ignorando defesa e escudo.
+ * Sinaliza `ehSangramento: true` para ativar fraquezas raciais (ex: Sphynx sem pelo).
  */
 export class SangramentoEffect extends EfeitoStatus {
   private readonly _danoPorTurno: number;
 
-  constructor(turnos: number = 2, danoPorTurno: number = 8) {
+  constructor(turnos: number = 2, danoPorTurno: number = 10) {
     super(
       "sangramento",
       "Arranhado",
@@ -31,6 +32,7 @@ export class SangramentoEffect extends EfeitoStatus {
     const resultado = alvo.receberDano(this._danoPorTurno, {
       ignorarDefesa: true,
       ignorarEscudo: true,
+      ehSangramento: true,
     });
     return {
       tipo: "STATUS_TICK",

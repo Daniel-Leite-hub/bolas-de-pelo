@@ -1,6 +1,6 @@
 # Bolas de Pelo: Guerra dos Becos
 
-> Jogo web de batalha tática por turnos em **TypeScript, HTML e CSS**, desenvolvido para a disciplina de **Programação Orientada a Objetos** (Curso de ADS — IFPI, Prof. Ely), evoluindo a partir da implementação original do exercício de revisão (`git tag baseline`).
+> Jogo web de batalha tática por turnos em **TypeScript, HTML e CSS** — concebido como **paródia e homenagem aos JRPGs clássicos** estrelada por gatos de bairro — desenvolvido para a disciplina de **Programação Orientada a Objetos** (Curso de ADS — IFPI, Prof. Ely), evoluindo a partir da implementação original do exercício de revisão (`git tag baseline`).
 
 ---
 
@@ -19,17 +19,17 @@
 
 ## 2. Descrição
 
-**Bolas de Pelo: Guerra dos Becos** simula uma disputa territorial entre gatos de rua em uma cidade pequena (com casas, muros, árvores, área gramada, terreno baldio, pequeno córrego e uma casa com cachorro).
+**Bolas de Pelo: Guerra dos Becos** reimagina os clichês mais icônicos dos JRPGs (*Warrior of Light*, *Black Mage*, *Ninja*, *Dark Knight*, *White Mage*, *Armored Paladin* e o *Final Boss* de duas fases) no cotidiano bem-humorado de gatos disputando territórios em uma cidade pequena (casas, muros, árvores, área gramada, terreno baldio, pequeno córrego e a temida casa com cachorro).
 
-O design do jogo segue os princípios de **Masahiro Sakurai** (*Risk & Reward*, *Push & Pull* e clareza imediata) combinados a referências clássicas de RPG tático (*Unicorn Overlord*, *Shin Megami Tensei IV*, *Sora no Kiseki*, *FF Tactics Advance*, *Fire Emblem*, *Dragon Quest VIII*, *Dofus*, *FFXII*, *Yo-kai Watch* e *NieR Replicant*).
+O design do jogo segue os ensinamentos de **Masahiro Sakurai** (*Risk & Reward*, *Push & Pull*, clareza imediata e lutas rápidas de 3–5 turnos) combinados a referências como *Final Fantasy Tactics Advance*, *Dragon Quest VIII*, *Sora no Kiseki*, *Fire Emblem*, *Shin Megami Tensei IV*, *NieR Replicant*, *Dofus*, *FFXII*, *Yo-kai Watch* e *Unicorn Overlord*.
 
 ### Arquitetura e Princípios de POO
 - **Separação rigorosa em camadas:** regras de negócio puras em `src/domain` (zero acoplamento com DOM/HTML), orquestração em `src/application` e interface web em `src/ui`.
 - **Encapsulamento estrito:** todos os atributos privados seguem o padrão `_nomeAtributo`; não existe `set vida` público (alterações ocorrem apenas via `receberDano()` e `recuperarVida()` com invariantes protegidas).
-- **Composição × Herança:** a **Raça (`RacaGato`)** define os **7 atributos iniciais**, enquanto cada **subclasse de `Gato`** define exclusivamente comportamentos, sobrescritas (`override` + `super`) e habilidades únicas — eliminando classes cosméticas.
+- **Composição × Herança (Elenco 6×6):** as **6 Raças Reimaginadas (`RacaGato`)** definem os **7 atributos iniciais** + uma **Peculiaridade Racial** (1 bônus real + 1 fraqueza cômica estilo Sakurai), enquanto os **6 Jobs (subclasses de `Gato`)** implementam exclusivamente comportamentos polimórficos (`override` + `super`) e habilidades únicas — zero sobreposição mecânica.
 - **Documentação Técnica Viva:**
   - [Game Design Document (docs/GDD.md)](docs/GDD.md)
-  - [Registro de Decisões Técnicas — ADRs 001 a 010 (docs/decisoes-tecnicas.md)](docs/decisoes-tecnicas.md)
+  - [Registro de Decisões Técnicas — ADRs 001 a 011 (docs/decisoes-tecnicas.md)](docs/decisoes-tecnicas.md)
   - [Diário de Utilização de IA (docs/diario-ia.md)](docs/diario-ia.md)
 
 ---
@@ -39,38 +39,36 @@ O design do jogo segue os princípios de **Masahiro Sakurai** (*Risk & Reward*, 
 ### Status do Desenvolvimento (Incremental)
 - [x] **Fase 0:** Repositório GitHub criado com código original da `Atividade Revisao 2` selado na tag `baseline`.
 - [x] **Fase 1:** Infraestrutura web (`Vite + TypeScript strict + Vitest + GitHub Pages`) e hierarquia de **6 exceções personalizadas**.
-- [x] **Fase 2:** Domínio completo de `Gato`, **7 Raças**, **7 Classes Jogáveis únicas + 1 Chefão**, **4 Efeitos de Status** e sistema de **Pontos de Garra** (`19` testes automatizados passando).
+- [x] **Fase 2 (+ Refatoração 2.5):** Domínio completo de `Gato`, **6 Raças Reimaginadas** com trade-offs cômicos, **6 Jobs de Paródia JRPG + Chefão Don Bigode**, **4 Efeitos de Status**, **Pontos de Garra** e calibração de **lutas rápidas** (`20` testes automatizados passando).
 - [ ] **Fase 3 (Próxima):** Formação 2×2 (`Esquadrao`), Ciclo Dia ↔ Noite, Elementos Interativos (*Carne no Varal*, *Lixeira*, *Árvores*, *Mulher que Alimenta Gatos*), 5 Terrenos da Cidade, IA Tática e 4 Modos de Batalha.
 - [ ] **Fase 4:** Pixel Art, ilustrações de cenário, áudio retrô (Web Audio API) e Interface Web completa (Offline-First + porta preparada para modo online).
 - [ ] **Fase 5:** Polimento final, cobertura completa de testes, revisão da documentação e selagem da tag `v1.0.0`.
 
-### 3.1. Os 7 Atributos e as 7 Raças (`RacaGato` — Composição)
-A raça escolhida define diretamente os 7 atributos iniciais do gato (`Vida`, `Pontos de Garra`, `Força`, `Defesa`, `Velocidade`, `Furtividade` e `Inteligência`):
+### 3.1. As 6 Raças Reimaginadas (`RacaGato` — 7 Atributos + Trade-off Sakurai)
+Calibradas para **batalhas rápidas** (`55–95 HP`, fórmula linear de Defesa `defesa × 0,35`), com traços felinos reais transformados em status e trade-offs cômicos:
 
-| Raça | Vida | Pontos de Garra | Força | Defesa | Velocidade | Furtividade | Inteligência | Perfil |
-| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :--- |
-| **Vira-Lata (SRD)** | 105 | 2 / 5 | 16 | 9 | 12 | 12 | 12 | Equilibrado em qualquer papel |
-| **Laranja** | 110 | 3 / 5 | 20 | 7 | 14 | 6 | 7 | Caótico, forte, +1 pt inicial, distraído |
-| **Siamês** | 90 | 2 / 5 | 15 | 6 | 18 | 17 | 14 | Altíssima velocidade e furtividade |
-| **Maine Coon** | 135 | 2 / 5 | 21 | 13 | 7 | 5 | 10 | Gigante resistente e pesado |
-| **Persa** | 115 | 2 / 6 | 13 | 14 | 7 | 8 | 16 | Alta defesa, inteligência e teto de 6 pts |
-| **Bengal** | 98 | 2 / 5 | 19 | 7 | 16 | 18 | 9 | Predador ágil e muito furtivo |
-| **Sphynx** | 85 | 3 / 6 | 12 | 5 | 14 | 13 | 21 | Frágil, porém gênio em habilidades |
+| Raça | Vida | Garra | For | Def | Vel | Furt | Int | Bônus Racial | Fraqueza Cômica |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :--- | :--- |
+| **Vira-Lata (SRD)** | 72 | 2/5 | 18 | 10 | 13 | 13 | 13 | **Estômago de Ferro:** `+20%` em qualquer cura recebida | **Olho Aberto:** `Cochilo da Tarde` dá `+2` pts (em vez de `+3`) |
+| **Laranja** | 74 | 3/5 | 23 | 6 | 15 | 5 | 6 | **Um Neurônio Só:** no susto não perde pontos e ganha `Fúria` (1 turno) | **Borboleta:** `Afiar Garras` não concede `Pelo Blindado` |
+| **Maine Coon** | 95 | 2/5 | 22 | 14 | 7 | 4 | 10 | **Peso Pesado:** imune a empurrão/inversão forçada de linha | **Alvo Gigante:** sofre `+15%` de dano à distância |
+| **Persa** | 80 | 2/6 | 13 | 16 | 6 | 8 | 17 | **Soneca Real:** `Cochilo da Tarde` também cura `+12` HP | **Manicure:** `-10%` de dano em ataques básicos |
+| **Siamês** | 60 | 2/5 | 16 | 6 | 20 | 19 | 15 | **Bote Acrobático:** 1º ataque da luta causa `+25%` de dano | **Corpo Esguio:** sofre `+15%` de dano corpo a corpo |
+| **Sphynx** | 55 | 3/6 | 12 | 4 | 15 | 14 | 23 | **Mente Psiônica:** `+20%` em habilidades de Inteligência | **Sem Pelo:** `+25%` em `Sangramento` e `+15%` no frio do Córrego |
 
-### 3.2. As 7 Classes Jogáveis (Zero Sobreposição) + Chefão Final
-| Classe | Origem / Linha Ideal | Mecânica Exclusiva & Habilidade Especial |
+### 3.2. Os 6 Jobs de Paródia JRPG (Zero Sobreposição) + Chefão Final
+| Classe (`src/domain/entities/`) | Paródia JRPG / Linha Ideal | Mecânica Exclusiva & Habilidade Especial |
 | :--- | :--- | :--- |
-| **`BriguentoDeBeco`** | Evolução de `Guerreiro` · Infantaria | **Quebra-Guarda:** `_bonusAtaque` via `super.atacar()` + *Pata Pesada* (2 pts) despedaça *Pelo Blindado* do alvo e ativa *Arrepiado*. |
-| **`GatoDeBruxa`** | Evolução de `Mago` · Retaguarda | **Superstição & Azar:** único especialista jogável em *Adoentado* (*Sexta-Feira 13* escala com Inteligência e ignora Defesa) + *Mau-Olhado* drena 1 Ponto de Garra do alvo + `afiarGarras` (+3 pts). |
-| **`GatoSombra`** | Novo · Furtivo | **Esquiva, Crítico & Inversão 180°:** esquiva e crítico escalando com Furtividade (+1 pt bônus *Press Turn* no crítico) + *Emboscada do Telhado* inverte `Infantaria ↔ Retaguarda` do alvo. |
-| **`GatoFeral`** | Novo · Infantaria | **Berserker Sanguinário:** único especialista jogável em *Arranhado* (`Sangramento`) + força sobe até `+50%` conforme perde vida + dreno de vida respeitando `_vidaMaxima`. |
-| **`GatoDaVovo`** | Novo · Retaguarda | **Curandeiro & Purificador:** único que cura aliados e remove debuffs com `_estoquePetiscos` (escala com Inteligência); no 1v1 usa *Miar Fofo* (dano + auto-cura + 1 pt de retorno). |
-| **`GatoViraLixo`** | Novo · Infantaria | **Fortaleza na Lixeira:** *Tampa de Lata* com cargas (absorve 50%, recarregável em `afiarGarras`), **imune a sustos** (`override reagirAoSusto` fecha a tampa!) e único que **causa susto** jogando *Lata Barulhenta* (ou acha sardinha quando ferido). |
-| **`GatoGorducho`** | Novo · Infantaria | **Guarda-Corpo & Rebote:** devolve **Contra-Ataque Elástico** em golpes corpo a corpo + *Pulo de Pança* protege toda a gangue aliada com *Pelo Blindado*. |
-| **`GatoChefe` (Don Bigode)** | Chefão Final · Infantaria | **2 Fases:** desperta automaticamente a *Fase 2 (Fúria do Rei)* ao cair para `<= 50%` de vida, liberando *Miado do Rei Furioso* com inversão de linha. |
+| **`GuerreiroDaLuzDePoste`** | *Hero / Warrior of Light* (ex-`Guerreiro`) · Infantaria | **Quebra-Guarda:** `_bonusAtaque` via `super.atacar()` + *Corte da Espinha Sagrada* (2 pts) despedaça *Pelo Blindado* do alvo e ativa *Arrepiado*. |
+| **`MagoNegroDeCaldeirao`** | *Black Mage / Hexer* (ex-`Mago`) · Retaguarda | **Superstição & Azar:** único especialista jogável em *Adoentado* (*Sexta-Feira 13* escala com Inteligência e ignora Defesa) + *Mau-Olhado* drena 1 Ponto de Garra + `afiarGarras` (+3 pts). |
+| **`NinjaDoTelhado`** | *Ninja / Thief* · Furtivo | **Esquiva, Crítico & Inversão 180°:** esquiva e crítico escalando com Furtividade (+1 pt bônus *Press Turn* no crítico) + *Emboscada do Telhado* inverte `Infantaria ↔ Retaguarda` (respeitando *Peso Pesado*). |
+| **`CavaleiroSombrioDoBeco`** | *Dark Knight / Berserker* · Infantaria | **Berserker Sanguinário:** único especialista jogável em *Arranhado* (`Sangramento` 10/turno) + força sobe até `+55%` conforme perde vida + dreno de vida respeitando `_vidaMaxima`. |
+| **`SacerdoteDoSache`** | *White Mage / Cleric* · Retaguarda | **Curandeiro & Purificador:** único que cura aliados e remove debuffs com `_estoquePetiscos` (3 sachês, escala com Inteligência); no 1v1 lança *Miar Sagrado* (dano + auto-cura + 1 pt de retorno). |
+| **`FortalezaDeLata`** | *Heavy Knight / Paladin* (na Lixeira!) · Infantaria | **Armadura de Lixeira & Susto:** *Tampa de Lata* com cargas (absorve 50%, recarregável em `afiarGarras`), **imune a sustos** (`override reagirAoSusto` fecha a tampa!) e único que **causa susto** jogando *Lata Sônica* (ou acha sardinha quando ferido). |
+| **`GatoChefe` (Don Bigode)** | *Final Boss* (`Rei Demônio do Quarteirão`) · Infantaria | **2 Fases (`165 HP`):** desperta automaticamente a *Fase 2 (Fúria do Rei)* ao cair para `<= 50%` de vida, liberando *Miado do Rei Furioso* com sangramento e inversão de linha. |
 
 ### 3.3. Efeitos de Status Polimórficos (`EfeitoStatus`)
-- **Arranhado (`SangramentoEffect`):** dano direto contínuo (`8`/turno) ignorando Defesa e Escudo.
+- **Arranhado (`SangramentoEffect`):** dano direto contínuo (`10`/turno) ignorando Defesa e Escudo (`+25%` contra Sphynx).
 - **Adoentado (`DoenteEffect`):** debuff puro de enfraquecimento (sem DoT) — `-20%` ataque, `-40%` cura recebida e `+15%` dano sofrido.
 - **Arrepiado (`FuriaEffect`):** buff ofensivo de `+30%` de ataque.
 - **Pelo Blindado (`EscudoPeloEffect`):** buff defensivo reduzindo dano direto em `35%`.
@@ -83,13 +81,14 @@ Todas estendem a classe abstrata `DominioError` (`src/domain/exceptions/`):
 
 ## 4. Diferenciais Criativos
 
-1. **Economia Discreta de *Pontos de Garra* (`0–5` / `6`):** substitui barras grandes de mana por um triângulo tático inspirado em Masahiro Sakurai: **Ataque Básico (`+1`)**, **Afiar Garras (`+2` + *Pelo Blindado*)** e **Cochilo da Tarde (`+3`, guarda aberta)**.
-2. **Sistema Integrado de *Perspectiva do Bairro* (ADR-008):**
+1. **Paródia & Homenagem aos JRPGs (6 Raças × 6 Jobs):** combinações hilárias e taticamente válidas (como um *Sphynx Fortaleza de Lata* que usa a lixeira porque não tem pelo, ou um *Maine Coon Ninja do Telhado* imune a empurrões).
+2. **Economia Discreta de *Pontos de Garra* (`0–5` / `6`) & Ritmo Rápido:** substitui barras grandes de mana por um triângulo Sakurai (**Ataque Básico `+1`**, **Afiar Garras `+2` + Escudo**, **Cochilo da Tarde `+3` guarda aberta**) calibrado para lutas intensas de **3–5 turnos**.
+3. **Sistema Integrado de *Perspectiva do Bairro* (ADR-008):**
    - **Ciclo Dia ↔ Noite:** alterna a dinâmica dos terrenos e o comportamento de gatos noturnos e do cachorro.
    - **Inversão de Flanco 180°:** habilidades viram `Infantaria ↔ Retaguarda` no meio da luta.
-   - **Lente Felina ↔ Lente Humana:** alterna entre a narrativa épica dos gatos e a visão bem-humorada de um vizinho na janela (que também revela previsões táticas).
-3. **Sustos do Bairro sem Violência (`reagirAoSusto()`):** carros/motos na rua e latidos de cachorro causam apenas sustos (recuo para a Retaguarda e perda de 1 ponto) evitáveis com `Furtividade` — ou completamente ignorados pelo `GatoViraLixo` fechando a tampa da lixeira!
-4. **Engenharia Documentada com ADRs:** 10 registros formais em [docs/decisoes-tecnicas.md](docs/decisoes-tecnicas.md) explicando cada trade-off de POO e Game Design.
+   - **Lente Felina ↔ Lente Humana:** alterna entre o épico JRPG dos gatos e a visão bem-humorada de um vizinho na janela (que também revela previsões táticas).
+4. **Sustos do Bairro sem Violência (`reagirAoSusto()`):** carros/motos na rua e latidos de cachorro causam apenas sustos — evitáveis com `Furtividade`, ignorados pela `FortalezaDeLata` fechando a tampa ou transformados em `Fúria` pelo gato `Laranja`!
+5. **Engenharia Documentada com ADRs:** 11 registros formais em [docs/decisoes-tecnicas.md](docs/decisoes-tecnicas.md) explicando cada trade-off de POO e Game Design.
 
 ---
 
@@ -122,6 +121,7 @@ classDiagram
         -_inteligenciaBase: number
         -_pontosIniciais: number
         -_pontosMaximos: number
+        -_peculiaridade: PeculiaridadeRacial
     }
 
     class EfeitoStatus {
@@ -161,6 +161,7 @@ classDiagram
         +afiarGarras()
         +cochiloDaTarde()
         +reagirAoSusto(origem: string)
+        +moverPosicaoForcada(posicao: PosicaoFormacao)
         +receberDano(valor: number)
         +recuperarVida(valor: number)
         +usarHabilidadeEspecial(alvo: Gato)*
@@ -169,13 +170,12 @@ classDiagram
     Gato --> "1" RacaGato : possui
     Gato o-- "0..*" EfeitoStatus : sofre
 
-    Gato <|-- BriguentoDeBeco
-    Gato <|-- GatoDeBruxa
-    Gato <|-- GatoSombra
-    Gato <|-- GatoGorducho
-    Gato <|-- GatoFeral
-    Gato <|-- GatoDaVovo
-    Gato <|-- GatoViraLixo
+    Gato <|-- GuerreiroDaLuzDePoste
+    Gato <|-- MagoNegroDeCaldeirao
+    Gato <|-- NinjaDoTelhado
+    Gato <|-- CavaleiroSombrioDoBeco
+    Gato <|-- SacerdoteDoSache
+    Gato <|-- FortalezaDeLata
     Gato <|-- GatoChefe
 ```
 
@@ -187,7 +187,7 @@ Projeto desenvolvido individualmente com histórico progressivo no GitHub a part
 
 | Integrante | GitHub | Responsabilidade | Principais Contribuições (Arquivos / Commits) |
 | :--- | :--- | :--- | :--- |
-| **Daniel Leite** | `@Daniel-Leite-hub` | Arquitetura, Mecânicas, Qualidade, Documentação & Publicação | **Baseline e CI/CD:** selagem da tag `baseline` (`6abeb1b`), setup Vite + TS strict (`noImplicitOverride`) + Vitest + GitHub Pages (`d77babd`).<br>**Exceções e Testes:** hierarquia `DominioError` + 6 exceções (`d2239d1`, `src/domain/exceptions/`).<br>**Domínio POO:** classe abstrata `Gato`, Pontos de Garra, `afiarGarras()`, `cochiloDaTarde()`, `reagirAoSusto()`, 4 `EfeitoStatus` distintos (`36c0bae`, `d58e39b`), composição de 7 `RacaGato` como base dos 7 atributos e 7 classes jogáveis únicas + `GatoChefe` (`6a710e5`, `28a77a4`, `f27d94c`, `6f0473e`).<br>**Documentação Técnica:** `docs/GDD.md`, `docs/decisoes-tecnicas.md` (ADRs 001–010) e `docs/diario-ia.md` (`a011a6c`). |
+| **Daniel Leite** | `@Daniel-Leite-hub` | Arquitetura, Mecânicas, Qualidade, Documentação & Publicação | **Baseline e CI/CD:** selagem da tag `baseline` (`6abeb1b`), setup Vite + TS strict (`noImplicitOverride`) + Vitest + GitHub Pages (`d77babd`).<br>**Exceções e Testes:** hierarquia `DominioError` + 6 exceções (`d2239d1`, `src/domain/exceptions/`).<br>**Domínio POO (6×6 JRPG):** classe abstrata `Gato`, Pontos de Garra, `afiarGarras()`, `cochiloDaTarde()`, `reagirAoSusto()`, 4 `EfeitoStatus` distintos (`36c0bae`, `d58e39b`), composição de 6 `RacaGato` reimaginadas com trade-offs cômicos e 6 Jobs de paródia JRPG + `GatoChefe` calibrados para lutas rápidas (`6a710e5`, `28a77a4`, `f27d94c`, `6f0473e` e Refatoração 2.5).<br>**Documentação Técnica:** `docs/GDD.md`, `docs/decisoes-tecnicas.md` (ADRs 001–011) e `docs/diario-ia.md` (`a011a6c`, `37332b3`). |
 
 ---
 
@@ -198,8 +198,8 @@ Exemplos relevantes de uso incremental da IA com validação técnica (registro 
 | Integrante | Prompt utilizado | Resultado e validação |
 | :--- | :--- | :--- |
 | **Daniel Leite** | *"Configure Vite + TypeScript strict + Vitest + GitHub Pages e crie uma hierarquia de exceções personalizadas seguindo o padrão `_nomeAtributo`."* | Criada `DominioError` com `Object.setPrototypeOf` (corrigindo `instanceof` em subclasses de `Error` no TS) e 6 exceções. Validado com `tsc --noEmit`, `vitest run` e `vite build`. |
-| **Daniel Leite** | *"Simplifique a regeneração de energia para pontos de habilidade discretos adaptados ao tema de gatos e substitua veneno por um debuff `Doente` bem diferente de `Sangramento`."* | Criados os *Pontos de Garra* (`atacar +1`, `afiarGarras +2 + escudo`, `cochiloDaTarde +3`) e `DoenteEffect` (debuff puro sem DoT). Na revisão, verificamos que `Sangramento` deve ignorar defesa e escudo para não perder utilidade contra tanques. |
-| **Daniel Leite** | *"A raça dos gatos deve refletir os atributos iniciais, adicione Defesa e torne todas as classes únicas (incluindo `GatoViraLixo` dentro de uma lixeira)."* | Refatoramos `RacaGato` para definir os 7 atributos iniciais (ADR-010) e eliminamos sobreposições mecânicas (ex.: `GatoGorducho` ganhou Contra-Ataque Elástico; `GatoViraLixo` ganhou Tampa de Lata por cargas, imunidade a sustos e Lata Barulhenta que causa susto). Validado com 19 testes determinísticos no Vitest. |
+| **Daniel Leite** | *"Simplifique a regeneração de energia para pontos de habilidade discretos adaptados ao tema de gatos e substitua veneno por um debuff `Doente` bem diferente de `Sangramento`."* | Criados os *Pontos de Garra* (`atacar +1`, `afiarGarras +2 + escudo`, `cochiloDaTarde +3`) e `DoenteEffect` (debuff puro sem DoT). Na revisão, garantimos que `Sangramento` ignora defesa e escudo. |
+| **Daniel Leite** | *"/grill-me: o jogo é paródia e homenagem aos JRPGs; enxugue para 6 raças reimaginadas com trade-offs únicos e 6 classes únicas adaptadas de clichês do gênero, calibrando para lutas rápidas."* | Definimos via entrevista a ADR-011: 6 raças com `PeculiaridadeRacial` declarativa (bônus + fraqueza cômica estilo Sakurai), 6 Jobs JRPG renomeados 1:1 no código (`GuerreiroDaLuzDePoste` a `FortalezaDeLata`) e calibração `55–95 HP` / Defesa `0,35×`. Validado com 20 testes determinísticos (incluindo simulação real de duelo terminando em 3–5 turnos). |
 
 ---
 
@@ -229,11 +229,11 @@ npm run build
 npm test
 ```
 
-**Cenários automatizados atuais (19 testes em 4 suítes — Vitest):**
+**Cenários automatizados atuais (20 testes em 4 suítes — Vitest):**
 - `tests/excecoes.test.ts` (5 testes): herança, encapsulamento e captura polimórfica das 6 exceções em `DominioError`.
-- `tests/gato-e-status.test.ts` (5 testes): 7 atributos herdados da `RacaGato`, fórmula linear de Defesa, Pontos de Garra (`afiarGarras`, `cochiloDaTarde`), `reagirAoSusto`, exceções em ações ilegais e diferenciação `Sangramento` × `Adoentado`.
-- `tests/classes-base-evoluidas.test.ts` (3 testes): raça `Laranja`, `BriguentoDeBeco` (quebra de escudo + vantagem de Infantaria) e `GatoDeBruxa` (Retaguarda, `Sexta-Feira 13` ignorando Defesa e `Mau-Olhado` drenando ponto).
-- `tests/classes-novas-e-chefe.test.ts` (6 testes): mecânicas exclusivas de `GatoSombra`, `GatoGorducho`, `GatoFeral`, `GatoDaVovo`, `GatoViraLixo` e transição de Fase 2 de `GatoChefe` (**Don Bigode**).
+- `tests/gato-e-status.test.ts` (6 testes): 6 raças calibradas, todos os 6 pares de Bônus + Fraqueza Cômica racial, Defesa `0,35×`, Pontos de Garra, `reagirAoSusto`, exceções e diferenciação `Sangramento` × `Adoentado`.
+- `tests/classes-base-evoluidas.test.ts` (3 testes): `GuerreiroDaLuzDePoste` (quebra de escudo + vantagem Infantaria) e `MagoNegroDeCaldeirao` (`Sexta-Feira 13`, bônus Sphynx `+20%` Inteligência e `Mau-Olhado`).
+- `tests/classes-novas-e-chefe.test.ts` (6 testes): `NinjaDoTelhado` (incluindo imunidade *Peso Pesado* do Maine Coon), `CavaleiroSombrioDoBeco`, `SacerdoteDoSache`, `FortalezaDeLata`, simulação de ritmo rápido em duelo 1v1 (2–5 turnos) e `GatoChefe` (**Don Bigode**, `165 HP` + Fase 2).
 
 ### Publicação Online
 - **URL publicada (GitHub Pages):** https://daniel-leite-hub.github.io/bolas-de-pelo/

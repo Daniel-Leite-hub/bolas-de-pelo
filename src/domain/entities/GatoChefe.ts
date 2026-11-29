@@ -20,9 +20,9 @@ export interface OpcoesGatoChefe {
 }
 
 /**
- * Chefão Final da Campanha — Don Bigode, O Rei do Beco.
- * Possui transição automática de fase ao cair abaixo de 50% da vida máxima em `override receberDano()`,
- * ativando Fúria do Rei e desbloqueando a versão completa de Miado do Chefão (com inversão de flanco).
+ * Chefão Final da Campanha — Don Bigode, O Rei Demônio do Quarteirão (paródia de Final Boss de JRPG!).
+ * Calibrado para 6-8 rodadas (165 HP base com Maine Coon).
+ * Transição automática para Fase 2 ao cair para <= 50% de vida em `override receberDano()`.
  */
 export class GatoChefe extends Gato {
   public static readonly CUSTO_MIADO_CHEFAO = 3;
@@ -36,12 +36,12 @@ export class GatoChefe extends Gato {
       nome: opcoes.nome ?? "Don Bigode",
       alcance: "corpo_a_corpo",
       raca: opcoes.raca ?? RACAS_GATO.maine_coon,
-      ajusteVidaMaxima: 95,
+      ajusteVidaMaxima: 70, // 95 (Maine Coon) + 70 = 165 HP para ritmo ágil de 6-8 rodadas
       ajusteForca: 3,
       ajusteInteligencia: 4,
       ajustePontosIniciais: 1,
       ajustePontosMaximos: 1,
-      apelidoGangue: opcoes.apelidoGangue ?? "Império do Beco",
+      apelidoGangue: opcoes.apelidoGangue ?? "Império do Quarteirão",
       spriteId: "don-bigode",
       ...(opcoes.posicaoInicial ? { posicaoInicial: opcoes.posicaoInicial } : {}),
       ...(opcoes.geradorAleatorio ? { geradorAleatorio: opcoes.geradorAleatorio } : {}),
@@ -59,7 +59,7 @@ export class GatoChefe extends Gato {
   }
 
   public get classeNome(): string {
-    return "Chefão do Bairro";
+    return "Rei Demônio do Quarteirão";
   }
 
   public get nomeHabilidadeEspecial(): string {
@@ -67,7 +67,7 @@ export class GatoChefe extends Gato {
   }
 
   public get descricaoHabilidadeEspecial(): string {
-    return "Fase 1: intimida o alvo causando alto dano e Adoentado. Fase 2 (<50% vida): causa dano devastador, Arranhado e inverte a posição do alvo!";
+    return "Paródia do Chefão Final de 2 fases: Fase 1 causa dano alto e Adoentado. Fase 2 (<=50% vida) desperta Fúria do Rei, aplica Arranhado (10/turno) e arremessa o alvo para a outra linha!";
   }
 
   public get custoPontosEspecial(): number {
@@ -80,10 +80,6 @@ export class GatoChefe extends Gato {
     this._eventoTransicaoPendente = null;
   }
 
-  /**
-   * Sobrescrita de `receberDano()` usando `super`:
-   * ao cair para 50% ou menos da vida máxima (ainda vivo), desperta automaticamente a Fase 2!
-   */
   public override receberDano(valorBruto: number, opcoes?: OpcoesDano): ResultadoDano {
     const resultado = super.receberDano(valorBruto, opcoes);
 
@@ -103,7 +99,7 @@ export class GatoChefe extends Gato {
         faseDespertada: 2,
         statusAplicado: "Arrepiado",
         mensagem: `FASE 2! ${this.nome} eriçou todo o pelo em Fúria do Rei (+35% ataque por 4 turnos e +${pontosGanhos} pts de garra)!`,
-        mensagemHumana: `${this.nome} subiu no muro arqueando as costas e soltou um miado que acordou a rua inteira!`,
+        mensagemHumana: `${this.nome} subiu no muro arqueando as costas e soltou um miado dramático que acordou a rua inteira!`,
       };
     }
 
@@ -115,7 +111,7 @@ export class GatoChefe extends Gato {
     _aliados?: Gato[],
     territorio?: ModificadorCombateTerritorio
   ): EventoCombate {
-    this.validarPodeAgir("usar Miado do Chefão");
+    this.validarPodeAgir(`usar ${this.nomeHabilidadeEspecial}`);
     this.validarAlvoOfensivo(alvo);
     this.consumirPontosHabilidade(this.custoPontosEspecial);
 
@@ -124,7 +120,10 @@ export class GatoChefe extends Gato {
       Math.round(this.calcularAtaqueEfetivo() * multiplicadorFase),
       territorio
     );
-    const resultado = alvo.receberDano(danoBruto);
+    const resultado = alvo.receberDano(danoBruto, {
+      ataqueCorpoACorpo: true,
+      ...(territorio?.ehTerrenoFrio ? { terrenoFrio: true } : {}),
+    });
 
     if (resultado.esquivou) {
       return {
@@ -143,7 +142,8 @@ export class GatoChefe extends Gato {
     if (this._faseAtual === 2) {
       const sangramento = new SangramentoEffect(2, 10);
       alvo.aplicarEfeito(sangramento);
-      alvo.posicao = alvo.posicao === "infantaria" ? "retaguarda" : "infantaria";
+      const novaPosicao = alvo.posicao === "infantaria" ? "retaguarda" : "infantaria";
+      const moveu = alvo.moverPosicaoForcada(novaPosicao);
 
       return {
         tipo: "HABILIDADE",
@@ -153,10 +153,14 @@ export class GatoChefe extends Gato {
         alvoNome: alvo.nome,
         dano: resultado.danoFinal,
         pontosDelta: -this.custoPontosEspecial,
-        inverterFlancoAlvo: true,
+        inverterFlancoAlvo: moveu,
         statusAplicado: sangramento.nome,
-        mensagem: `${this.nome} devastou ${alvo.nome} com ${this.nomeHabilidadeEspecial} (${resultado.danoFinal} de dano), aplicou ${sangramento.nome} e arremessou o alvo para a ${alvo.posicao}!`,
-        mensagemHumana: `${this.nome} deu uma corrida feroz espantando ${alvo.nome} para longe da cerca!`,
+        mensagem: `${this.nome} devastou ${alvo.nome} com ${this.nomeHabilidadeEspecial} (${resultado.danoFinal} de dano), aplicou ${sangramento.nome}${
+          moveu
+            ? ` e arremessou o alvo para a ${alvo.posicao}!`
+            : ` (mas ${alvo.nome} segurou firme na ${alvo.posicao}!)`
+        }`,
+        mensagemHumana: `${this.nome} deu uma corrida feroz espantando ${alvo.nome} pelo quintal inteiro!`,
       };
     }
 

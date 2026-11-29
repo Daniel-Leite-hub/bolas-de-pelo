@@ -35,41 +35,39 @@ Substitui barras grandes de mana (`0–100`) por pontos discretos (`0–5`, ou `
 - **Habilidade Especial:** consome `2` a `3` Pontos de Garra (dispara `EnergiaInsuficienteError` quando insuficientes).
 
 ### Formação Tática (Até 4 Gatos por Esquadrão)
-- **Infantaria (Linha de Frente — até 2 gatos):** Protege a Retaguarda contra ataques de alcance `corpo_a_corpo`. Classes de linha de frente (`BriguentoDeBeco`, `GatoGorducho`, `GatoFeral`) recebem bônus ofensivo/defensivo aqui.
-- **Retaguarda (Linha de Apoio — até 2 gatos):** Protegida contra ataques corpo a corpo enquanto houver Infantaria viva. Classes de alcance `distancia` (`GatoDeBruxa`, `GatoDaVovo`) ganham bônus de eficiência atrás; ataques `furtivo` (`GatoSombra`) atravessam a cobertura.
+- **Infantaria (Linha de Frente — até 2 gatos):** Protege a Retaguarda contra ataques de alcance `corpo_a_corpo`. Jobs de linha de frente (`GuerreiroDaLuzDePoste`, `CavaleiroSombrioDoBeco`, `FortalezaDeLata`) recebem bônus ofensivo aqui.
+- **Retaguarda (Linha de Apoio — até 2 gatos):** Protegida contra ataques corpo a corpo enquanto houver Infantaria viva. Jobs de alcance `distancia` (`MagoNegroDeCaldeirao`, `SacerdoteDoSache`) ganham bônus de eficiência atrás; ataques `furtivo` (`NinjaDoTelhado`) atravessam a cobertura.
 
 ### Efeitos de Status Polimórficos (`EfeitoStatus`)
 | Status | Tipo | Função Tática Distinta |
 | :--- | :---: | :--- |
-| **Arranhado** (`SangramentoEffect`) | Debuff | **Dano contínuo puro:** `8` de dano direto por turno ignorando defesa e escudo. |
+| **Arranhado** (`SangramentoEffect`) | Debuff | **Dano contínuo puro:** `10` de dano direto por turno ignorando defesa e escudo (`+25%` contra Sphynx). |
 | **Adoentado** (`DoenteEffect`) | Debuff | **Enfraquecimento puro (sem DoT):** `-20%` ataque, `-40%` cura recebida e `+15%` dano sofrido. |
 | **Arrepiado** (`FuriaEffect`) | Buff | **Pressão ofensiva:** `+30%` de ataque por 2 turnos. |
 | **Pelo Blindado** (`EscudoPeloEffect`) | Buff | **Mitigação defensiva:** `-35%` de dano direto recebido. |
 
 ---
 
-## 3. Os 7 Atributos (Definidos pela Raça) e Classes 100% Únicas (Herança)
+## 3. 6 Raças Reimaginadas (7 Atributos + Trade-off) e 6 Jobs de Paródia JRPG
 
-### Separação Composição (`RacaGato`) × Herança (`Gato`)
-- **Raça (`RacaGato` — Composição)** define os **7 atributos iniciais base** do gato:
-  1. **Vida** (`_vida` / `_vidaMaxima` — sem `set vida`);
-  2. **Pontos de Garra** (`_pontosHabilidade` / `_pontosHabilidadeMaximos`);
-  3. **Força** (`_forca` — dano físico e corpo a corpo);
-  4. **Defesa** (`_defesa` — redução linear `dano - defesa * 0.5`, ignorada por ataques de Inteligência e Sangramento);
-  5. **Velocidade** (`_velocidade` — iniciativa na barra de turnos e agilidade);
-  6. **Furtividade** (`_furtividade` — esquiva, crítico, árvores e evitar sustos);
-  7. **Inteligência** (`_inteligencia` — agouros, curas, achados na lixeira e charme na Tia dos Gatos).
-- **7 Raças disponíveis:** *Vira-Lata (SRD)*, *Laranja*, *Siamês*, *Maine Coon*, *Persa*, *Bengal* e *Sphynx*.
+### Ritmo Rápido & Separação Composição (`RacaGato`) × Herança (`Gato`)
+- **Ritmo de Combate:** Calibrado para **3–5 turnos** no Duelo 1v1, **4–6 rodadas** no 4v4 e **6–8 rodadas** no Boss (Vida base entre `55–95 HP` e Defesa linear `defesa × 0,35`).
+- **6 Raças Reimaginadas (`RacaGato` — Composição):** cada raça define os **7 atributos iniciais** (`Vida`, `Pontos de Garra`, `Força`, `Defesa`, `Velocidade`, `Furtividade`, `Inteligência`) **+ 1 Bônus e 1 Fraqueza Cômica** baseados na biologia/cultura felina:
+  1. **Vira-Lata (SRD):** equilibrado (`72 HP`); `+20%` curas recebidas / `Cochilo` gera `+2` pts (dorme de olho aberto).
+  2. **Laranja:** caótico (`74 HP`, `For 23`, `3/5` pts); no susto não perde pontos e ganha `Fúria` / `Afiar Garras` sem escudo (se distrai).
+  3. **Maine Coon:** colosso (`95 HP`, `For 22`, `Def 14`, `Vel 7`); imune a empurrão de linha / `+15%` dano sofrido à distância (alvo gigante).
+  4. **Persa:** aristocrata (`80 HP`, `Def 16`, `Int 17`, `2/6` pts); `Cochilo` cura `+12` HP / `-10%` dano em ataques básicos (preserva a manicure).
+  5. **Siamês:** acrobata (`60 HP`, `Vel 20`, `Furt 19`); 1º ataque na luta dá `+25%` de dano / `+15%` dano sofrido corpo a corpo (corpo esguio).
+  6. **Sphynx:** telepata pelado (`55 HP`, `Def 4`, `Int 23`, `3/6` pts); `+20%` potência em habilidades de Inteligência / `+25%` dano de `Sangramento` e `+15%` no frio do `Pequeno Córrego`.
 
-### As 7 Classes Jogáveis (Zero Sobreposição Mecânica) + 1 Chefão
-1. `BriguentoDeBeco` *(ex-`Guerreiro`)* — **Quebra-Guarda:** `_bonusAtaque` via `super.atacar()` + *Pata Pesada* quebra *Pelo Blindado* do alvo e ativa *Arrepiado*.
-2. `GatoDeBruxa` *(ex-`Mago`)* — **Azar & Maldição:** único especialista jogável em *Adoentado* (`Sexta-Feira 13`, ignora Defesa) e dreno de Pontos de Garra (*Mau-Olhado*).
-3. `GatoSombra` — **Esquiva, Crítico & Inversão 180°:** único com esquiva + crítico (+1 pt Press Turn) + *Emboscada do Telhado* virando `Infantaria ↔ Retaguarda`.
-4. `GatoFeral` — **Berserker Sanguinário:** único especialista jogável em *Arranhado (Sangramento)* + força escalando com vida perdida + roubo de vida.
-5. `GatoDaVovo` — **Curandeiro & Purificador:** único curandeiro/limpador de debuffs de aliados (`_estoquePetiscos`) + *Miar Fofo* com auto-cura no 1v1.
-6. `GatoViraLixo` — **Fortaleza de Lata & Susto:** Tampa de Lata com cargas (absorve 50%, consertável em `afiarGarras`), **imune a sustos** e único que **causa susto** arremessando Lata Barulhenta (ou encontra comida quando ferido).
-7. `GatoGorducho` — **Guarda-Corpo & Rebote:** devolve **Contra-Ataque Elástico** em golpes corpo a corpo e ativa *Pelo Blindado* em toda a gangue aliada.
-8. `GatoChefe` (**Don Bigode, O Rei do Beco**) — Chefão com 2 fases (desperta Fase 2 aos 50% de vida).
+### Os 6 Jobs de Paródia JRPG (Zero Sobreposição) + 1 Chefão Final
+1. `GuerreiroDaLuzDePoste` *(ex-`Guerreiro`)* — **Hero / Warrior of Light:** `_bonusAtaque` via `super.atacar()` + *Corte da Espinha Sagrada* quebra *Pelo Blindado* do alvo e ativa *Arrepiado*.
+2. `MagoNegroDeCaldeirao` *(ex-`Mago`)* — **Black Mage / Hexer:** único especialista jogável em *Adoentado* (*Sexta-Feira 13* ignora Defesa) e dreno de Pontos de Garra (*Mau-Olhado*).
+3. `NinjaDoTelhado` — **Ninja / Thief:** único com esquiva + crítico (+1 pt Press Turn) + *Emboscada do Telhado* virando `Infantaria ↔ Retaguarda` (respeitando Peso Pesado do Maine Coon).
+4. `CavaleiroSombrioDoBeco` — **Dark Knight / Berserker:** único especialista jogável em *Arranhado (Sangramento)* + força escalando até `+55%` com vida perdida + roubo de vida.
+5. `SacerdoteDoSache` — **White Mage / Cleric:** único curandeiro/purificador de aliados (`3` sachês por luta) + *Miar Sagrado* com auto-cura e retorno de `1 pt` no 1v1.
+6. `FortalezaDeLata` — **Heavy Knight / Paladin na Lixeira:** Tampa de Lata com cargas (absorve 50%, recarregável em `afiarGarras`), **imune a sustos** e único que **causa susto** jogando *Lata Sônica* (ou acha sardinha quando ferido).
+7. `GatoChefe` (**Don Bigode, Rei Demônio do Quarteirão**) — Paródia de Final Boss com `165 HP` e 2 fases (desperta Fase 2 aos 50% de vida).
 
 ---
 
@@ -105,8 +103,8 @@ Unifica três camadas complementares de mudança de perspectiva (State Pattern +
 
 1. **Perspectiva de Horário (`Dia ↔ Noite`):** Alterna a cada 3 turnos (ou por eventos).
    - **Tarde de Sol (Dia):** `Cochilo da Tarde` ao sol concede `+10` de cura extra; classes domésticas/robustas brilham; o Cachorro do Quintal está acordado.
-   - **Madrugada (Noite):** Paleta noturna e **Visão Noturna** — `GatoDeBruxa`, `GatoSombra` e `GatoFeral` recebem bônus de crítico/esquiva/azar; o cachorro dorme.
-2. **Perspectiva Tática no Campo (`Inversão de Flanco 180°`):** Habilidades como *Emboscada do Telhado* (`GatoSombra`) e *Miado do Chefão* na Fase 2 (`GatoChefe`) invertem posições (`Infantaria ↔ Retaguarda`), expondo linhas protegidas e forçando adaptação tática.
+   - **Madrugada (Noite):** Paleta noturna e **Visão Noturna** — `MagoNegroDeCaldeirao`, `NinjaDoTelhado` e `CavaleiroSombrioDoBeco` recebem bônus de crítico/esquiva/azar; o cachorro dorme.
+2. **Perspectiva Tática no Campo (`Inversão de Flanco 180°`):** Habilidades como *Emboscada do Telhado* (`NinjaDoTelhado`) e *Miado do Rei Furioso* na Fase 2 (`GatoChefe`) invertem posições (`Infantaria ↔ Retaguarda`), expondo linhas protegidas (exceto contra a imunidade *Peso Pesado* do Maine Coon).
 3. **Perspectiva de Percepção (`Lente Felina ↔ Lente Humana`):** Alternável no HUD a qualquer momento:
    - **Olhar Felino:** Narrativa épica da guerra territorial dos gatos.
    - **Olhar Humano:** Mostra o que um vizinho na janela realmente vê (humor cotidiano) **e revela a intenção do próximo movimento da IA + contador do próximo evento do bairro**.

@@ -1,21 +1,20 @@
 import { describe, expect, it } from "vitest";
 import { DoenteEffect } from "../src/domain/effects";
 import {
-  BriguentoDeBeco,
+  CavaleiroSombrioDoBeco,
+  FortalezaDeLata,
   GatoChefe,
-  GatoDaVovo,
-  GatoFeral,
-  GatoGorducho,
-  GatoSombra,
-  GatoViraLixo,
+  GuerreiroDaLuzDePoste,
+  NinjaDoTelhado,
   RACAS_GATO,
   RacaGato,
+  SacerdoteDoSache,
 } from "../src/domain/entities";
 
 const RACA_TESTE = new RacaGato({
   codigo: "vira_lata",
   nome: "Base de Teste",
-  descricao: "Atributos redondos para validar mecanicas exclusivas.",
+  descricao: "Atributos redondos e neutros para validar mecanicas exclusivas.",
   vidaBase: 100,
   forcaBase: 20,
   defesaBase: 10,
@@ -24,11 +23,16 @@ const RACA_TESTE = new RacaGato({
   inteligenciaBase: 16,
   pontosIniciais: 2,
   pontosMaximos: 5,
+  peculiaridade: {
+    titulo: "Neutra",
+    descricaoBonus: "Nenhum.",
+    descricaoFraqueza: "Nenhuma.",
+  },
 });
 
-describe("Passo 2E — 7 Classes Unicas (Zero Sobreposicao) e Chefao Don Bigode", () => {
-  it("deve validar GatoSombra: esquiva, critico com ponto bonus e inversao de flanco com bonus em Retaguarda", () => {
-    const sombra = new GatoSombra({
+describe("6 Jobs JRPG (Zero Sobreposicao) e Rei Demonio do Quarteirao (Don Bigode)", () => {
+  it("deve validar NinjaDoTelhado: esquiva, critico com ponto bonus e Emboscada respeitando Peso Pesado do Maine Coon", () => {
+    const ninja = new NinjaDoTelhado({
       id: 1,
       nome: "Neko",
       raca: RACA_TESTE,
@@ -36,187 +40,213 @@ describe("Passo 2E — 7 Classes Unicas (Zero Sobreposicao) e Chefao Don Bigode"
       chanceCritico: 0.25,
       geradorAleatorio: () => 0.0,
     });
-    const alvo = new BriguentoDeBeco({
+    const alvo = new GuerreiroDaLuzDePoste({
       id: 2,
       nome: "Brutus",
       raca: RACA_TESTE,
       posicaoInicial: "retaguarda",
     });
 
-    expect(sombra.receberDano(30).esquivou).toBe(true);
-    expect(sombra.receberDano(8, { ignorarDefesa: true, ignorarEscudo: true }).danoFinal).toBe(8);
+    expect(ninja.classeNome).toBe("Ninja do Telhado");
+    expect(ninja.receberDano(30).esquivou).toBe(true);
+    expect(ninja.receberDano(10, { ignorarDefesa: true, ignorarEscudo: true }).danoFinal).toBe(10);
 
-    const pontosAntes = sombra.pontosHabilidade;
-    const critico = sombra.atacar(alvo);
+    const pontosAntes = ninja.pontosHabilidade;
+    const critico = ninja.atacar(alvo);
     expect(critico.tipo).toBe("CRITICO");
-    expect(sombra.pontosHabilidade).toBe(pontosAntes + 2);
+    expect(ninja.pontosHabilidade).toBe(pontosAntes + 2);
 
-    // Emboscada inverte flanco (retaguarda -> infantaria) sem duplicar Sangramento do GatoFeral
-    const emboscada = sombra.usarHabilidadeEspecial(alvo);
+    // Emboscada inverte flanco (retaguarda -> infantaria) sem duplicar Sangramento
+    const emboscada = ninja.usarHabilidadeEspecial(alvo);
     expect(emboscada.inverterFlancoAlvo).toBe(true);
     expect(alvo.posicao).toBe("infantaria");
     expect(alvo.efeitos).toHaveLength(0);
-  });
 
-  it("deve validar GatoGorducho: contra-ataque elastico em golpes corpo a corpo e Pelo Blindado em equipe", () => {
-    const gorducho = new GatoGorducho({
+    // Contra Maine Coon (Peso Pesado): recebe o dano critico, mas NAO muda de linha!
+    const colosso = new GuerreiroDaLuzDePoste({
       id: 3,
-      nome: "Bolinha",
-      raca: RACAS_GATO.maine_coon, // Defesa 13
-      fatorRebote: 0.6,
+      nome: "Gigante",
+      raca: RACAS_GATO.maine_coon,
+      posicaoInicial: "infantaria",
     });
-    const atacante = new BriguentoDeBeco({
-      id: 4,
-      nome: "Frajola",
-      raca: RACA_TESTE,
-    });
-    const aliado = new BriguentoDeBeco({
-      id: 5,
-      nome: "Amigo",
-      raca: RACA_TESTE,
-    });
-
-    // Atacante bate corpo a corpo em Gorducho -> recebe contra-ataque elastico de round(13 * 0.6) = 8!
-    const vidaAtacanteAntes = atacante.vida;
-    atacante.atacar(gorducho);
-    expect(atacante.vida).toBe(vidaAtacanteAntes - 8);
-
-    // Pulo de Panca protege a si e ao aliado com EscudoPeloEffect
-    const especial = gorducho.usarHabilidadeEspecial(atacante, [aliado]);
-    expect(especial.tipo).toBe("HABILIDADE");
-    expect(gorducho.efeitos.map((e) => e.id)).toEqual(["escudo_pelo"]);
-    expect(aliado.efeitos.map((e) => e.id)).toEqual(["escudo_pelo"]);
+    ninja.cochiloDaTarde();
+    const emboscadaNoColosso = ninja.usarHabilidadeEspecial(colosso);
+    expect(emboscadaNoColosso.inverterFlancoAlvo).toBe(false);
+    expect(colosso.posicao).toBe("infantaria");
   });
 
-  it("deve validar GatoFeral: unico especialista em Sangramento + furia por vida perdida + roubo de vida", () => {
-    const feral = new GatoFeral({
+  it("deve validar CavaleiroSombrioDoBeco: unico com Sangramento + furia por vida perdida + roubo de vida", () => {
+    const cavaleiro = new CavaleiroSombrioDoBeco({
       id: 6,
       nome: "Garra",
       raca: RACA_TESTE,
       taxaDreno: 0.3,
     });
-    const alvo = new BriguentoDeBeco({
+    const alvo = new GuerreiroDaLuzDePoste({
       id: 7,
       nome: "Alvo",
       raca: RACAS_GATO.maine_coon,
     });
 
-    const golpeCheio = feral.atacar(alvo);
-    expect(feral.vida).toBe(100);
+    expect(cavaleiro.classeNome).toBe("Cavaleiro Sombrio do Beco");
+
+    const golpeCheio = cavaleiro.atacar(alvo);
+    expect(cavaleiro.vida).toBe(100);
     expect(golpeCheio.cura).toBe(0);
 
-    feral.receberDano(50, { ignorarDefesa: true, ignorarEscudo: true });
-    expect(feral.vida).toBe(50);
+    cavaleiro.receberDano(50, { ignorarDefesa: true, ignorarEscudo: true });
+    expect(cavaleiro.vida).toBe(50);
 
-    const golpeFerido = feral.atacar(alvo);
+    const golpeFerido = cavaleiro.atacar(alvo);
     expect(golpeFerido.dano).toBeGreaterThan(golpeCheio.dano ?? 0);
     expect(golpeFerido.cura).toBeGreaterThan(0);
-    expect(feral.vida).toBeLessThanOrEqual(feral.vidaMaxima);
+    expect(cavaleiro.vida).toBeLessThanOrEqual(cavaleiro.vidaMaxima);
 
-    feral.cochiloDaTarde();
-    feral.usarHabilidadeEspecial(alvo);
+    cavaleiro.cochiloDaTarde();
+    cavaleiro.usarHabilidadeEspecial(alvo);
     expect(alvo.efeitos.map((e) => e.id)).toEqual(["sangramento"]);
   });
 
-  it("deve validar GatoDaVovo: cura/purifica aliado e usa Miar Fofo (auto-cura + retorno de ponto) contra inimigo", () => {
-    const vovo = new GatoDaVovo({
+  it("deve validar SacerdoteDoSache: cura/purifica aliado com 3 saches e usa Miar Sagrado contra inimigo", () => {
+    const sacerdote = new SacerdoteDoSache({
       id: 8,
       nome: "Mingau",
       raca: RACA_TESTE,
       estoquePetiscos: 1,
     });
-    const aliado = new BriguentoDeBeco({
+    const aliado = new GuerreiroDaLuzDePoste({
       id: 9,
       nome: "Paçoca",
       raca: RACA_TESTE,
     });
-    const inimigo = new BriguentoDeBeco({
+    const inimigo = new GuerreiroDaLuzDePoste({
       id: 10,
       nome: "Bandido",
       raca: RACA_TESTE,
     });
 
+    expect(sacerdote.classeNome).toBe("Sacerdote do Sachê");
+
     aliado.receberDano(60, { ignorarDefesa: true, ignorarEscudo: true });
     aliado.aplicarEfeito(new DoenteEffect(3));
 
-    const curaEvento = vovo.usarHabilidadeEspecial(aliado, [aliado]);
+    const curaEvento = sacerdote.usarHabilidadeEspecial(aliado, [aliado]);
     expect(curaEvento.tipo).toBe("CURA");
-    expect(vovo.estoquePetiscos).toBe(0);
+    expect(sacerdote.estoquePetiscos).toBe(0);
     expect(aliado.efeitos).toHaveLength(0);
-    expect(curaEvento.cura).toBe(49); // round((35 + 8) * 1.15)
+    expect(curaEvento.cura).toBe(37); // round((24 + 8) * 1.15) = 37
 
-    // Contra inimigo (1v1): Miar Fofo causa dano, cura a si mesmo e devolve 1 pt (sem aplicar Adoentado)
-    vovo.receberDano(30, { ignorarDefesa: true, ignorarEscudo: true });
-    vovo.cochiloDaTarde();
-    const pontosAntes = vovo.pontosHabilidade;
-    const miarFofo = vovo.usarHabilidadeEspecial(inimigo, [aliado]);
-    expect(miarFofo.tipo).toBe("HABILIDADE");
-    expect(miarFofo.cura).toBeGreaterThan(0);
-    expect(vovo.pontosHabilidade).toBe(pontosAntes - 1); // gastou 2, ganhou 1 de retorno
+    // Contra inimigo (1v1): Miar Sagrado causa dano, cura a si mesmo e devolve 1 pt
+    sacerdote.receberDano(30, { ignorarDefesa: true, ignorarEscudo: true });
+    sacerdote.cochiloDaTarde();
+    const pontosAntes = sacerdote.pontosHabilidade;
+    const miarSagrado = sacerdote.usarHabilidadeEspecial(inimigo, [aliado]);
+    expect(miarSagrado.tipo).toBe("HABILIDADE");
+    expect(miarSagrado.cura).toBeGreaterThan(0);
+    expect(sacerdote.pontosHabilidade).toBe(pontosAntes - 1);
     expect(inimigo.efeitos).toHaveLength(0);
   });
 
-  it("deve validar GatoViraLixo: Tampa de Lata por cargas, imunidade a sustos e Lata Barulhenta causando susto", () => {
-    const viraLixo = new GatoViraLixo({
+  it("deve validar FortalezaDeLata: Tampa de Lata por cargas, imunidade a sustos e Lata Sonica causando susto", () => {
+    const fortaleza = new FortalezaDeLata({
       id: 15,
       nome: "Lata-Velha",
       raca: RACA_TESTE,
       cargasTampaIniciais: 2,
     });
-    const rival = new BriguentoDeBeco({
+    const rival = new GuerreiroDaLuzDePoste({
       id: 16,
       nome: "Rival",
       raca: RACA_TESTE,
       posicaoInicial: "infantaria",
-      geradorAleatorio: () => 0.99, // garante que o rival se assuste com a lata
+      geradorAleatorio: () => 0.99,
     });
 
-    // Com carga de tampa: 40 * 0.5 = 20 -> menos defesa*0.5 (5) = 15! Consome 1 carga (2 -> 1)
-    const impacto = viraLixo.receberDano(40);
+    expect(fortaleza.classeNome).toBe("Fortaleza de Lata");
+
+    // Com carga de tampa: 40 * 0.5 = 20 -> menos defesa*0.35 (3.5) = round(16.5) = 17! Consome 1 carga (2 -> 1)
+    const impacto = fortaleza.receberDano(40);
     expect(impacto.absorvidoPorTampa).toBe(true);
-    expect(impacto.danoFinal).toBe(15);
-    expect(viraLixo.cargasTampa).toBe(1);
+    expect(impacto.danoFinal).toBe(17);
+    expect(fortaleza.cargasTampa).toBe(1);
 
     // Afiar garras conserta +1 carga da tampa (1 -> 2)
-    viraLixo.afiarGarras();
-    expect(viraLixo.cargasTampa).toBe(2);
+    fortaleza.afiarGarras();
+    expect(fortaleza.cargasTampa).toBe(2);
 
     // Imunidade a sustos fechando a tampa
-    const susto = viraLixo.reagirAoSusto("Moto barulhenta na esquina");
+    const susto = fortaleza.reagirAoSusto("Moto barulhenta na esquina");
     expect(susto.esquivou).toBe(true);
-    expect(viraLixo.posicao).toBe("infantaria");
+    expect(fortaleza.posicao).toBe("infantaria");
 
-    // Saudavel -> arremessa Lata Barulhenta causando SUSTO no rival (empurra para retaguarda e drena 1 pt!)
+    // Saudavel -> arremessa Lata Sonica causando SUSTO no rival (empurra para retaguarda e drena 1 pt!)
     const pontosRivalAntes = rival.pontosHabilidade;
-    const lata = viraLixo.usarHabilidadeEspecial(rival);
+    const lata = fortaleza.usarHabilidadeEspecial(rival);
     expect(lata.inverterFlancoAlvo).toBe(true);
     expect(rival.posicao).toBe("retaguarda");
     expect(rival.pontosHabilidade).toBe(pontosRivalAntes - 1);
 
     // Ferido (<= 50% HP) -> acha sardinha (cura) e reforca a tampa
-    viraLixo.receberDano(50, { ignorarDefesa: true, ignorarEscudo: true }); // 85 -> 35
-    const recuperacao = viraLixo.usarHabilidadeEspecial(rival);
-    expect(recuperacao.cura).toBeGreaterThan(20);
-    expect(viraLixo.cargasTampa).toBe(3);
+    fortaleza.receberDano(50, { ignorarDefesa: true, ignorarEscudo: true });
+    const recuperacao = fortaleza.usarHabilidadeEspecial(rival);
+    expect(recuperacao.cura).toBeGreaterThan(15);
+    expect(fortaleza.cargasTampa).toBe(3);
   });
 
-  it("deve validar GatoChefe (Don Bigode): transicao automatica para Fase 2 aos 50% de vida", () => {
+  it("deve validar ritmo rapido em duelo 1v1 (terminando em 3 a 5 turnos)", () => {
+    const guerreiro = new GuerreiroDaLuzDePoste({
+      id: 30,
+      nome: "Herói",
+      raca: RACAS_GATO.vira_lata,
+    });
+    const rival = new NinjaDoTelhado({
+      id: 31,
+      nome: "Sombra",
+      raca: RACAS_GATO.siames,
+      geradorAleatorio: () => 0.99, // deterministico sem esquiva
+    });
+
+    let turnos = 0;
+    while (guerreiro.estaVivo() && rival.estaVivo() && turnos < 10) {
+      turnos += 1;
+      if (rival.pontosHabilidade >= rival.custoPontosEspecial) {
+        rival.usarHabilidadeEspecial(guerreiro);
+      } else {
+        rival.atacar(guerreiro);
+      }
+      if (!guerreiro.estaVivo()) break;
+
+      if (guerreiro.pontosHabilidade >= guerreiro.custoPontosEspecial) {
+        guerreiro.usarHabilidadeEspecial(rival);
+      } else {
+        guerreiro.atacar(rival);
+      }
+    }
+
+    expect(turnos).toBeGreaterThanOrEqual(2);
+    expect(turnos).toBeLessThanOrEqual(5);
+    expect(guerreiro.estaVivo() || rival.estaVivo()).toBe(true);
+    expect(guerreiro.estaVivo() && rival.estaVivo()).toBe(false);
+  });
+
+  it("deve validar GatoChefe (Don Bigode): 165 HP calibrado e transicao automatica para Fase 2 aos 50% de vida", () => {
     const chefe = new GatoChefe({
       id: 99,
-      raca: RACAS_GATO.maine_coon, // 135 + 95 ajuste chefe = 230
+      raca: RACAS_GATO.maine_coon, // 95 + 70 ajuste chefe = 165
     });
-    const desafiante = new BriguentoDeBeco({
+    const desafiante = new GuerreiroDaLuzDePoste({
       id: 12,
       nome: "Corajoso",
       raca: RACA_TESTE,
       posicaoInicial: "infantaria",
     });
 
+    expect(chefe.classeNome).toBe("Rei Demônio do Quarteirão");
     expect(chefe.faseAtual).toBe(1);
-    expect(chefe.vidaMaxima).toBe(230);
+    expect(chefe.vidaMaxima).toBe(165);
 
-    chefe.receberDano(120, { ignorarDefesa: true, ignorarEscudo: true });
-    expect(chefe.vida).toBe(110);
+    chefe.receberDano(85, { ignorarDefesa: true, ignorarEscudo: true });
+    expect(chefe.vida).toBe(80);
     expect(chefe.faseAtual).toBe(2);
     expect(chefe.efeitos.map((e) => e.id)).toEqual(["furia"]);
 

@@ -1,4 +1,4 @@
-import { EfeitoStatus, EscudoPeloEffect } from "../effects";
+import { EfeitoStatus, EscudoPeloEffect, FuriaEffect } from "../effects";
 import {
   BatalhaInvalidaError,
   EnergiaInsuficienteError,
@@ -45,17 +45,18 @@ export interface BonusReliquia {
 }
 
 /**
- * Superclasse abstrata que evolui o `Jogador` do baseline para o universo
- * de gatos de rua disputando territórios em uma cidade pequena.
+ * Superclasse abstrata que evolui o `Jogador` do baseline para uma paródia/homenagem
+ * aos JRPGs estrelada por gatos de bairro.
  *
- * Os 7 atributos iniciais vêm diretamente da `RacaGato` composta (Vida, Pontos de Garra,
- * Força, Defesa, Velocidade, Furtividade e Inteligência), enquanto cada subclasse
- * implementa comportamentos polimórficos únicos.
+ * Os 7 atributos iniciais e a peculiaridade racial (bônus + fraqueza cômica estilo Sakurai)
+ * vêm da `RacaGato` composta, enquanto cada um dos 6 Jobs (subclasses) define uma
+ * mecânica exclusiva sem sobreposição.
  */
 export abstract class Gato {
   public static readonly GANHO_PONTOS_ATAQUE = 1;
   public static readonly GANHO_PONTOS_AFIAR_GARRAS = 2;
   public static readonly GANHO_PONTOS_COCHILO_DA_TARDE = 3;
+  public static readonly FATOR_DEFESA_LINEAR = 0.35;
 
   private readonly _id: number;
   private _nome: string;
@@ -77,6 +78,7 @@ export abstract class Gato {
   private _posicao: PosicaoFormacao;
   private readonly _spriteId: string;
   private readonly _geradorAleatorio: GeradorAleatorio;
+  private _jaAtacouNaBatalha: boolean = false;
 
   protected constructor(props: PropsGato) {
     this._id = props.id;
@@ -229,6 +231,22 @@ export abstract class Gato {
     this._vida = this._vidaMaxima;
     this._pontosHabilidade = this._pontosHabilidadeIniciais;
     this._efeitos = [];
+    this._jaAtacouNaBatalha = false;
+  }
+
+  /**
+   * Tenta mover a posição do gato de forma forçada (empurrão, emboscada, susto).
+   * Respeita a peculiaridade racial `imuneEmpurraoLinha` (ex: Maine Coon).
+   */
+  public moverPosicaoForcada(novaPosicao: PosicaoFormacao): boolean {
+    if (this._posicao === novaPosicao) {
+      return false;
+    }
+    if (this._raca.peculiaridade.imuneEmpurraoLinha) {
+      return false;
+    }
+    this._posicao = novaPosicao;
+    return true;
   }
 
   public aplicarBonusReliquia(bonus: BonusReliquia): void {
@@ -286,6 +304,21 @@ export abstract class Gato {
     return 1;
   }
 
+  protected calcularMultiplicadorInteligencia(): number {
+    return this._raca.peculiaridade.multiplicadorHabilidadeInteligencia ?? 1;
+  }
+
+  /**
+   * Consome o bônus do 1º ataque da batalha (ex: Siamês +25%).
+   */
+  protected consumirBonusPrimeiroAtaque(): number {
+    if (this._jaAtacouNaBatalha) {
+      return 1;
+    }
+    this._jaAtacouNaBatalha = true;
+    return this._raca.peculiaridade.multiplicadorPrimeiroAtaque ?? 1;
+  }
+
   protected calcularAtaqueEfetivo(): number {
     let poder = this._forca * this.calcularMultiplicadorPosicao();
     for (const efeito of this._efeitos) {
@@ -306,7 +339,7 @@ export abstract class Gato {
 
   /**
    * Ataque básico (Arranhão): causa dano baseado em `_forca` + posição + efeitos ativos
-   * e gera +1 Ponto de Garra.
+   * + modificadores raciais (Persa -10% básico; Siamês +25% no 1º ataque) e gera +1 Ponto de Garra.
    */
   public atacar(
     adversario: Gato,
@@ -315,11 +348,17 @@ export abstract class Gato {
     this.validarPodeAgir("atacar");
     this.validarAlvoOfensivo(adversario);
 
-    const danoBruto = this.aplicarTerritorioNoDano(this.calcularAtaqueEfetivo(), territorio);
-    const resultado = adversario.receberDano(danoBruto, {
-      atacante: this,
+    const multBasico = this._raca.peculiaridade.multiplicadorAtaqueBasico ?? 1;
+    const multPrimeiro = this.consumirBonusPrimeiroAtaque();
+    const poder = Math.max(1, Math.round(this.calcularAtaqueEfetivo() * multBasico * multPrimeiro));
+    const danoBruto = this.aplicarTerritorioNoDano(poder, territorio);
+
+    const opcoesDano: OpcoesDano = {
       ataqueCorpoACorpo: this._alcance !== "distancia",
-    });
+      ataqueDistancia: this._alcance === "distancia",
+      ...(territorio?.ehTerrenoFrio ? { terrenoFrio: true } : {}),
+    };
+    const resultado = adversario.receberDano(danoBruto, opcoesDano);
     const ganhoPontos = this.ganharPontosHabilidade(Gato.GANHO_PONTOS_ATAQUE);
 
     if (resultado.esquivou) {
@@ -336,11 +375,8 @@ export abstract class Gato {
       };
     }
 
-    const textoRebote =
-      resultado.contraAtaqueDano && resultado.contraAtaqueDano > 0
-        ? ` (${adversario.nome} devolveu ${resultado.contraAtaqueDano} de contra-ataque elástico!)`
-        : "";
     const textoTampa = resultado.absorvidoPorTampa ? " [amortecido pela Tampa de Lata!]" : "";
+    const textoPrimeiro = multPrimeiro > 1 ? " [Bote Acrobático +25%!]" : "";
 
     return {
       tipo: "ATAQUE",
@@ -350,18 +386,35 @@ export abstract class Gato {
       alvoNome: adversario.nome,
       dano: resultado.danoFinal,
       pontosDelta: ganhoPontos,
-      mensagem: `${this._nome} arranhou ${adversario.nome} causando ${resultado.danoFinal} de dano${textoTampa}!${textoRebote} (+${ganhoPontos} pt de habilidade)`,
+      ...(multPrimeiro > 1 ? { peculiaridadeAtivada: this._raca.peculiaridade.titulo } : {}),
+      mensagem: `${this._nome} arranhou ${adversario.nome} causando ${resultado.danoFinal} de dano${textoPrimeiro}${textoTampa}! (+${ganhoPontos} pt de habilidade)`,
     };
   }
 
   /**
    * Ação temática de recuperação segura: afia as garras no muro,
-   * ganhando +2 Pontos de Garra e 1 turno de Pelo Blindado.
+   * ganhando +2 Pontos de Garra e 1 turno de Pelo Blindado
+   * (exceto raças distraídas como Laranja, que não geram escudo!).
    */
   public afiarGarras(): EventoCombate {
     this.validarPodeAgir("afiar as garras");
 
     const ganhoPontos = this.ganharPontosHabilidade(Gato.GANHO_PONTOS_AFIAR_GARRAS);
+
+    if (this._raca.peculiaridade.afiarGarrasSemEscudo) {
+      return {
+        tipo: "AFIAR_GARRAS",
+        atorId: this._id,
+        atorNome: this._nome,
+        alvoId: this._id,
+        alvoNome: this._nome,
+        pontosDelta: ganhoPontos,
+        peculiaridadeAtivada: this._raca.peculiaridade.titulo,
+        mensagem: `${this._nome} afiou as garras (+${ganhoPontos} pts), mas se distraiu com uma borboleta e esqueceu do Pelo Blindado!`,
+        mensagemHumana: `${this._nome} arranhou o muro e logo correu atrás de uma borboleta sem prestar atenção em nada.`,
+      };
+    }
+
     const escudo = new EscudoPeloEffect(1);
     this.aplicarEfeito(escudo);
 
@@ -378,12 +431,18 @@ export abstract class Gato {
   }
 
   /**
-   * Cochilo da Tarde: recupera +3 Pontos de Garra de uma vez, porém sem escudo defensivo.
+   * Cochilo da Tarde: recupera +3 Pontos de Garra (+2 no Vira-Lata que dorme de olho aberto),
+   * sem escudo defensivo. Persa também recupera +12 de Vida (Soneca Real).
    */
   public cochiloDaTarde(): EventoCombate {
     this.validarPodeAgir("tirar um cochilo da tarde");
 
-    const ganhoPontos = this.ganharPontosHabilidade(Gato.GANHO_PONTOS_COCHILO_DA_TARDE);
+    const ganhoEsperado =
+      this._raca.peculiaridade.pontosCochiloDaTarde ?? Gato.GANHO_PONTOS_COCHILO_DA_TARDE;
+    const ganhoPontos = this.ganharPontosHabilidade(ganhoEsperado);
+
+    const curaExtra = this._raca.peculiaridade.curaExtraCochilo ?? 0;
+    const curaReal = curaExtra > 0 ? this.recuperarVida(curaExtra) : 0;
 
     return {
       tipo: "COCHILO_DA_TARDE",
@@ -392,14 +451,20 @@ export abstract class Gato {
       alvoId: this._id,
       alvoNome: this._nome,
       pontosDelta: ganhoPontos,
-      mensagem: `${this._nome} se esticou ao sol no Cochilo da Tarde e recuperou +${ganhoPontos} pts de habilidade (guarda aberta)!`,
+      ...(curaReal > 0 ? { cura: curaReal } : {}),
+      ...(curaExtra > 0 || ganhoEsperado !== Gato.GANHO_PONTOS_COCHILO_DA_TARDE
+        ? { peculiaridadeAtivada: this._raca.peculiaridade.titulo }
+        : {}),
+      mensagem: `${this._nome} se esticou ao sol no Cochilo da Tarde e recuperou +${ganhoPontos} pts de habilidade${
+        curaReal > 0 ? ` e +${curaReal} de vida (Soneca Real!)` : " (guarda aberta)"
+      }!`,
       mensagemHumana: `${this._nome} deitou no sol da calçada para tirar um cochilo tranquilo.`,
     };
   }
 
   /**
    * Gancho polimórfico para perigos ambientais da cidade (buzina de carro/moto, latido de cachorro)
-   * ou lata barulhenta do GatoViraLixo. Jamais representa atropelamento — apenas o susto!
+   * ou lata barulhenta da Fortaleza de Lata. Jamais representa atropelamento — apenas o susto!
    */
   public reagirAoSusto(origem: string, penalidadePontos: number = 1): EventoCombate {
     if (!this.estaVivo()) {
@@ -408,6 +473,23 @@ export abstract class Gato {
         atorId: this._id,
         atorNome: this._nome,
         mensagem: `${this._nome} já estava fora de combate durante ${origem}.`,
+      };
+    }
+
+    // Laranja ("Um Neurônio Só"): não perde pontos nem recua — entra em Fúria!
+    if (this._raca.peculiaridade.furiaNoSustoSemPerda) {
+      const furia = new FuriaEffect(1, 0.3);
+      this.aplicarEfeito(furia);
+      return {
+        tipo: "SUSTO",
+        atorId: this._id,
+        atorNome: this._nome,
+        alvoId: this._id,
+        alvoNome: this._nome,
+        statusAplicado: furia.nome,
+        peculiaridadeAtivada: this._raca.peculiaridade.titulo,
+        mensagem: `${origem}! Mas ${this._nome} tem zero noção do perigo: não perdeu pontos e ficou ${furia.nome} por 1 turno!`,
+        mensagemHumana: `${origem} — em vez de fugir, ${this._nome} arrepiou o rabo e encarou o barulho na coragem!`,
       };
     }
 
@@ -426,7 +508,7 @@ export abstract class Gato {
     }
 
     const pontosPerdidos = this.perderPontosHabilidade(penalidadePontos);
-    this._posicao = "retaguarda";
+    const recuou = this.moverPosicaoForcada("retaguarda");
 
     return {
       tipo: "SUSTO",
@@ -435,15 +517,16 @@ export abstract class Gato {
       alvoId: this._id,
       alvoNome: this._nome,
       pontosDelta: -pontosPerdidos,
-      mensagem: `SUSTO! ${origem} assustou ${this._nome}, que recuou para a Retaguarda e perdeu ${pontosPerdidos} pt de habilidade!`,
-      mensagemHumana: `${origem} deu um baita susto em ${this._nome}, que correu se esconder atrás do portão!`,
+      mensagem: `SUSTO! ${origem} assustou ${this._nome}, que ${
+        recuou ? "recuou para a Retaguarda e " : "fincou as patas no chão mas "
+      }perdeu ${pontosPerdidos} pt de habilidade!`,
+      mensagemHumana: `${origem} deu um baita susto em ${this._nome}, que deu um pulo no meio da calçada!`,
     };
   }
 
   /**
-   * Recebe dano aplicando efeitos de status e a fórmula linear de Defesa:
-   * `Math.max(1, Math.round(valorAposStatus - _defesa * 0.5))`.
-   * Ataques de Inteligência (Sexta-Feira 13) e Sangramento passam `ignorarDefesa: true`.
+   * Recebe dano aplicando fraquezas raciais cômicas, efeitos de status e a fórmula linear
+   * calibrada para lutas rápidas: `Math.max(1, Math.round(valorAposStatus - _defesa * 0.35))`.
    */
   public receberDano(valorBruto: number, opcoes?: OpcoesDano): ResultadoDano {
     if (valorBruto <= 0 || !this.estaVivo()) {
@@ -456,7 +539,23 @@ export abstract class Gato {
       };
     }
 
-    let valorAposStatus = valorBruto;
+    let valorModificado = valorBruto;
+    const pec = this._raca.peculiaridade;
+
+    if (opcoes?.ehSangramento && pec.multiplicadorSangramentoRecebido) {
+      valorModificado *= pec.multiplicadorSangramentoRecebido;
+    }
+    if (opcoes?.ataqueDistancia && pec.multiplicadorDanoDistanciaRecebido) {
+      valorModificado *= pec.multiplicadorDanoDistanciaRecebido;
+    }
+    if (opcoes?.ataqueCorpoACorpo && pec.multiplicadorDanoCorpoACorpoRecebido) {
+      valorModificado *= pec.multiplicadorDanoCorpoACorpoRecebido;
+    }
+    if (opcoes?.terrenoFrio && pec.multiplicadorTerrenoFrioRecebido) {
+      valorModificado *= pec.multiplicadorTerrenoFrioRecebido;
+    }
+
+    let valorAposStatus = valorModificado;
     if (!opcoes?.ignorarEscudo) {
       for (const efeito of this._efeitos) {
         valorAposStatus = efeito.modificarDanoRecebido(valorAposStatus);
@@ -465,7 +564,7 @@ export abstract class Gato {
 
     const danoCalculado = opcoes?.ignorarDefesa
       ? Math.max(1, Math.round(valorAposStatus))
-      : Math.max(1, Math.round(valorAposStatus - this._defesa * 0.5));
+      : Math.max(1, Math.round(valorAposStatus - this._defesa * Gato.FATOR_DEFESA_LINEAR));
 
     this._vida = Math.max(0, this._vida - danoCalculado);
 
@@ -483,7 +582,7 @@ export abstract class Gato {
       return 0;
     }
 
-    let curaModificada = valor;
+    let curaModificada = valor * (this._raca.peculiaridade.multiplicadorCuraRecebida ?? 1);
     for (const efeito of this._efeitos) {
       curaModificada = efeito.modificarCuraRecebida(curaModificada);
     }

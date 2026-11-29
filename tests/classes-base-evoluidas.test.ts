@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { EscudoPeloEffect } from "../src/domain/effects";
 import {
-  BriguentoDeBeco,
   Gato,
-  GatoDeBruxa,
+  GuerreiroDaLuzDePoste,
+  MagoNegroDeCaldeirao,
   RACAS_GATO,
   RacaGato,
 } from "../src/domain/entities";
@@ -12,7 +12,7 @@ import { EnergiaInsuficienteError } from "../src/domain/exceptions";
 const RACA_BASE = new RacaGato({
   codigo: "vira_lata",
   nome: "Base de Teste",
-  descricao: "Atributos base redondos para validar mecanicas das classes.",
+  descricao: "Atributos base redondos e neutros para validar mecanicas das classes.",
   vidaBase: 100,
   forcaBase: 20,
   defesaBase: 10,
@@ -21,102 +21,122 @@ const RACA_BASE = new RacaGato({
   inteligenciaBase: 18,
   pontosIniciais: 2,
   pontosMaximos: 5,
+  peculiaridade: {
+    titulo: "Neutra",
+    descricaoBonus: "Nenhum.",
+    descricaoFraqueza: "Nenhuma.",
+  },
 });
 
-describe("Passo 2B/2E — Raca Laranja, BriguentoDeBeco (Quebra-Guarda) e GatoDeBruxa (Azar/Adoentado)", () => {
-  it("deve refletir exatamente os 7 atributos da raca Laranja no gato criado", () => {
-    const laranja = new BriguentoDeBeco({
+describe("Jobs Base Evoluidos — GuerreiroDaLuzDePoste e MagoNegroDeCaldeirao", () => {
+  it("deve refletir os 7 atributos calibrados da raca Laranja", () => {
+    const laranja = new GuerreiroDaLuzDePoste({
       id: 1,
-      nome: "Garfield do Beco",
+      nome: "Garfield do Poste",
       raca: RACAS_GATO.laranja,
     });
 
     expect(laranja.raca.nome).toBe("Laranja");
-    expect(laranja.vidaMaxima).toBe(110);
-    expect(laranja.forca).toBe(20);
-    expect(laranja.defesa).toBe(7);
-    expect(laranja.velocidade).toBe(14);
-    expect(laranja.furtividade).toBe(6);
-    expect(laranja.inteligencia).toBe(7);
+    expect(laranja.vidaMaxima).toBe(74);
+    expect(laranja.forca).toBe(23);
+    expect(laranja.defesa).toBe(6);
+    expect(laranja.velocidade).toBe(15);
+    expect(laranja.furtividade).toBe(5);
+    expect(laranja.inteligencia).toBe(6);
     expect(laranja.pontosHabilidade).toBe(3);
   });
 
-  it("deve validar BriguentoDeBeco: bonusAtaque, vantagem Infantaria e Pata Pesada quebrando Pelo Blindado", () => {
-    const briguento = new BriguentoDeBeco({
+  it("deve validar GuerreiroDaLuzDePoste: bonusAtaque, vantagem Infantaria e Corte da Espinha Sagrada quebrando escudo", () => {
+    const guerreiro = new GuerreiroDaLuzDePoste({
       id: 2,
       nome: "Tigre",
       raca: RACA_BASE,
-      bonusAtaque: 6,
+      bonusAtaque: 5,
     });
-    const alvo = new BriguentoDeBeco({
+    const alvo = new GuerreiroDaLuzDePoste({
       id: 3,
       nome: "Bolinha",
       raca: RACA_BASE,
     });
 
-    expect(briguento).toBeInstanceOf(Gato);
-    expect(briguento.alcance).toBe("corpo_a_corpo");
-    expect(briguento.posicao).toBe("infantaria");
+    expect(guerreiro).toBeInstanceOf(Gato);
+    expect(guerreiro.classeNome).toBe("Guerreiro da Luz de Poste");
+    expect(guerreiro.alcance).toBe("corpo_a_corpo");
+    expect(guerreiro.posicao).toBe("infantaria");
 
-    briguento.bonusAtaque = -10;
-    expect(briguento.bonusAtaque).toBe(6);
+    guerreiro.bonusAtaque = -10;
+    expect(guerreiro.bonusAtaque).toBe(5);
 
-    // Infantaria: forca 20 * 1.15 = 23 -> menos defesa*0.5 (5) = 18, mais bonus 6 = 24
-    const ataqueFrente = briguento.atacar(alvo);
-    expect(ataqueFrente.dano).toBe(24);
-    expect(alvo.vida).toBe(76);
+    // Infantaria: forca 20 * 1.15 = 23 -> menos defesa*0.35 (3.5) = round(19.5) = 20, mais bonus 5 = 25
+    const ataqueFrente = guerreiro.atacar(alvo);
+    expect(ataqueFrente.dano).toBe(25);
+    expect(alvo.vida).toBe(75);
 
-    // Retaguarda: 20 * 0.85 = 17 -> -5 = 12, +6 = 18
-    briguento.posicao = "retaguarda";
-    expect(briguento.atacar(alvo).dano).toBe(18);
+    // Retaguarda: 20 * 0.85 = 17 -> -3.5 = round(13.5) = 14, +5 = 19
+    guerreiro.posicao = "retaguarda";
+    expect(guerreiro.atacar(alvo).dano).toBe(19);
 
-    // Identidade unica: Pata Pesada QUEBRA Pelo Blindado do alvo e ativa Arrepiado em si!
-    briguento.posicao = "infantaria";
+    // Identidade unica: Corte da Espinha Sagrada QUEBRA Pelo Blindado do alvo e ativa Arrepiado em si!
+    guerreiro.posicao = "infantaria";
     alvo.aplicarEfeito(new EscudoPeloEffect(2, 0.35));
     expect(alvo.efeitos.map((e) => e.id)).toEqual(["escudo_pelo"]);
 
-    const especial = briguento.usarHabilidadeEspecial(alvo);
+    const especial = guerreiro.usarHabilidadeEspecial(alvo);
     expect(especial.tipo).toBe("HABILIDADE");
-    expect(alvo.efeitos).toHaveLength(0); // escudo quebrado!
-    expect(briguento.efeitos.map((e) => e.id)).toEqual(["furia"]);
+    expect(alvo.efeitos).toHaveLength(0);
+    expect(guerreiro.efeitos.map((e) => e.id)).toEqual(["furia"]);
   });
 
-  it("deve validar GatoDeBruxa: unico com Adoentado, Sexta-Feira 13 ignorando Defesa e Mau-Olhado", () => {
-    const bruxa = new GatoDeBruxa({
+  it("deve validar MagoNegroDeCaldeirao: Sexta-Feira 13 ignorando Defesa, Adoentado, bonus Sphynx e Mau-Olhado", () => {
+    const mago = new MagoNegroDeCaldeirao({
       id: 10,
       nome: "Salém",
       raca: RACA_BASE,
-      nivelAzar: 8,
+      nivelAzar: 7,
       geradorAleatorio: () => 0.99,
     });
-    const alvo = new BriguentoDeBeco({
+    const alvo = new GuerreiroDaLuzDePoste({
       id: 11,
       nome: "Thor",
       raca: RACA_BASE,
     });
 
-    expect(bruxa).toBeInstanceOf(Gato);
-    expect(bruxa.alcance).toBe("distancia");
-    expect(bruxa.posicao).toBe("retaguarda");
-    expect(bruxa.pontosHabilidade).toBe(3); // 2 raca + 1 vocacao
-    expect(bruxa.pontosHabilidadeMaximos).toBe(6);
+    expect(mago).toBeInstanceOf(Gato);
+    expect(mago.classeNome).toBe("Mago Negro de Caldeirão");
+    expect(mago.alcance).toBe("distancia");
+    expect(mago.posicao).toBe("retaguarda");
+    expect(mago.pontosHabilidade).toBe(3); // 2 raca + 1 vocacao
+    expect(mago.pontosHabilidadeMaximos).toBe(6);
 
-    // Sexta-Feira 13 na Retaguarda: round(18 * 1.15) = 21 + 8*1.5 (12) = 33 IGNORANDO Defesa (10)!
-    const especial = bruxa.usarHabilidadeEspecial(alvo);
-    expect(especial.dano).toBe(33);
-    expect(alvo.vida).toBe(67);
+    // Sexta-Feira 13 na Retaguarda: 18 * 1.15 = 20.7 + 7 * 1.4 (9.8) = round(30.5) = 31 IGNORANDO Defesa!
+    const especial = mago.usarHabilidadeEspecial(alvo);
+    expect(especial.dano).toBe(31);
+    expect(alvo.vida).toBe(69);
     expect(alvo.efeitos.map((e) => e.id)).toEqual(["doente"]);
-    expect(bruxa.pontosHabilidade).toBe(1);
+    expect(mago.pontosHabilidade).toBe(1);
 
-    expect(() => bruxa.usarHabilidadeEspecial(alvo)).toThrow(EnergiaInsuficienteError);
+    expect(() => mago.usarHabilidadeEspecial(alvo)).toThrow(EnergiaInsuficienteError);
 
     // Alvo Adoentado dispara Mau-Olhado garantido drenando 1 ponto de garra do alvo
     const pontosAlvoAntes = alvo.pontosHabilidade;
-    bruxa.atacar(alvo);
+    mago.atacar(alvo);
     expect(alvo.pontosHabilidade).toBe(pontosAlvoAntes - 1);
 
-    const ritual = bruxa.afiarGarras();
+    const ritual = mago.afiarGarras();
     expect(ritual.pontosDelta).toBe(3);
-    expect(bruxa.pontosHabilidade).toBe(5);
+    expect(mago.pontosHabilidade).toBe(5);
+
+    // Peculiaridade Sphynx (+20% em habilidades de Inteligencia!)
+    const magoSphynx = new MagoNegroDeCaldeirao({
+      id: 12,
+      nome: "Anúbis",
+      raca: RACAS_GATO.sphynx, // Int 23, multInt 1.2
+      nivelAzar: 7,
+    });
+    const alvoNovo = new GuerreiroDaLuzDePoste({ id: 13, nome: "Rival", raca: RACA_BASE });
+    const especialSphynx = magoSphynx.usarHabilidadeEspecial(alvoNovo);
+    // round(23 * 1.15 * 1.2 + 7 * 1.4) = round(31.74 + 9.8) = 42!
+    expect(especialSphynx.dano).toBe(42);
+    expect(especialSphynx.peculiaridadeAtivada).toBe("Mente Psiônica / Sem Pelo");
   });
 });

@@ -1,11 +1,29 @@
 export type CodigoRacaGato =
   | "vira_lata"
   | "laranja"
-  | "siames"
   | "maine_coon"
   | "persa"
-  | "bengal"
+  | "siames"
   | "sphynx";
+
+export interface PeculiaridadeRacial {
+  readonly titulo: string;
+  readonly descricaoBonus: string;
+  readonly descricaoFraqueza: string;
+  readonly multiplicadorCuraRecebida?: number;
+  readonly pontosCochiloDaTarde?: number;
+  readonly furiaNoSustoSemPerda?: boolean;
+  readonly afiarGarrasSemEscudo?: boolean;
+  readonly imuneEmpurraoLinha?: boolean;
+  readonly multiplicadorDanoDistanciaRecebido?: number;
+  readonly curaExtraCochilo?: number;
+  readonly multiplicadorAtaqueBasico?: number;
+  readonly multiplicadorPrimeiroAtaque?: number;
+  readonly multiplicadorDanoCorpoACorpoRecebido?: number;
+  readonly multiplicadorHabilidadeInteligencia?: number;
+  readonly multiplicadorSangramentoRecebido?: number;
+  readonly multiplicadorTerrenoFrioRecebido?: number;
+}
 
 export interface PropsRacaGato {
   readonly codigo: CodigoRacaGato;
@@ -19,13 +37,13 @@ export interface PropsRacaGato {
   readonly inteligenciaBase: number;
   readonly pontosIniciais: number;
   readonly pontosMaximos: number;
+  readonly peculiaridade: PeculiaridadeRacial;
 }
 
 /**
- * Representa a raça biológica do gato (Composição em `Gato`).
- * Define os 7 atributos iniciais do gato (Vida, Pontos de Garra, Força, Defesa,
- * Velocidade, Furtividade e Inteligência), enquanto a subclasse de `Gato` (Herança)
- * define exclusivamente a mecânica, passiva e habilidade única da vocação.
+ * Representa a raça biológica reimaginada do gato (Composição em `Gato`).
+ * Define os 7 atributos iniciais calibrados para lutas rápidas (55-95 HP) e
+ * uma peculiaridade estilo Sakurai (1 bônus real + 1 fraqueza cômica).
  */
 export class RacaGato {
   private readonly _codigo: CodigoRacaGato;
@@ -39,6 +57,7 @@ export class RacaGato {
   private readonly _inteligenciaBase: number;
   private readonly _pontosIniciais: number;
   private readonly _pontosMaximos: number;
+  private readonly _peculiaridade: PeculiaridadeRacial;
 
   constructor(props: PropsRacaGato) {
     this._codigo = props.codigo;
@@ -55,6 +74,7 @@ export class RacaGato {
       this._pontosMaximos,
       Math.max(0, Math.floor(props.pontosIniciais))
     );
+    this._peculiaridade = { ...props.peculiaridade };
   }
 
   public get codigo(): CodigoRacaGato {
@@ -100,99 +120,139 @@ export class RacaGato {
   public get pontosMaximos(): number {
     return this._pontosMaximos;
   }
+
+  public get peculiaridade(): Readonly<PeculiaridadeRacial> {
+    return this._peculiaridade;
+  }
 }
 
 export const RACAS_GATO: Record<CodigoRacaGato, RacaGato> = {
   vira_lata: new RacaGato({
     codigo: "vira_lata",
     nome: "Vira-Lata (SRD)",
-    descricao: "Sobrevivente raiz da cidade: atributos equilibrados para qualquer papel no bairro.",
-    vidaBase: 105,
-    forcaBase: 16,
-    defesaBase: 9,
-    velocidadeBase: 12,
-    furtividadeBase: 12,
-    inteligenciaBase: 12,
+    descricao:
+      "Sobrevivente raiz da cidade pequena: versátil nos 7 atributos e aproveita cada migalha do bairro.",
+    vidaBase: 72,
+    forcaBase: 18,
+    defesaBase: 10,
+    velocidadeBase: 13,
+    furtividadeBase: 13,
+    inteligenciaBase: 13,
     pontosIniciais: 2,
     pontosMaximos: 5,
+    peculiaridade: {
+      titulo: "Estômago de Ferro / Olho Aberto",
+      descricaoBonus: "+20% em qualquer cura recebida.",
+      descricaoFraqueza: "Cochilo da Tarde gera +2 Pontos de Garra (dorme de olho aberto).",
+      multiplicadorCuraRecebida: 1.2,
+      pontosCochiloDaTarde: 2,
+    },
   }),
   laranja: new RacaGato({
     codigo: "laranja",
     nome: "Laranja",
-    descricao: "Energia caótica e zero noção de perigo: alta força, velocidade e 3 Pontos de Garra iniciais, mas barulhento e distraído.",
-    vidaBase: 110,
-    forcaBase: 20,
-    defesaBase: 7,
-    velocidadeBase: 14,
-    furtividadeBase: 6,
-    inteligenciaBase: 7,
+    descricao:
+      "Energia caótica movida a um único neurônio compartilhado: altíssima Força e 3 Pontos iniciais, zero noção do perigo.",
+    vidaBase: 74,
+    forcaBase: 23,
+    defesaBase: 6,
+    velocidadeBase: 15,
+    furtividadeBase: 5,
+    inteligenciaBase: 6,
     pontosIniciais: 3,
     pontosMaximos: 5,
-  }),
-  siames: new RacaGato({
-    codigo: "siames",
-    nome: "Siamês",
-    descricao: "Ágil, vocal e perspicaz: altíssima velocidade e furtividade com boa inteligência, porém mais frágil.",
-    vidaBase: 90,
-    forcaBase: 15,
-    defesaBase: 6,
-    velocidadeBase: 18,
-    furtividadeBase: 17,
-    inteligenciaBase: 14,
-    pontosIniciais: 2,
-    pontosMaximos: 5,
+    peculiaridade: {
+      titulo: "Um Neurônio Só",
+      descricaoBonus: "Ao levar Susto, não perde Pontos e ganha Fúria (Arrepiado) por 1 turno.",
+      descricaoFraqueza: "Afiar Garras não gera Pelo Blindado (se distrai com uma borboleta).",
+      furiaNoSustoSemPerda: true,
+      afiarGarrasSemEscudo: true,
+    },
   }),
   maine_coon: new RacaGato({
     codigo: "maine_coon",
     nome: "Maine Coon",
-    descricao: "Gigante peludo das ruas: altíssima vida, força bruta e defesa robusta, porém lento e pouco discreto.",
-    vidaBase: 135,
-    forcaBase: 21,
-    defesaBase: 13,
+    descricao:
+      "Colosso peludo que parece um lince de quintal: maior Vida e altíssima Força/Defesa, mas lento e enorme.",
+    vidaBase: 95,
+    forcaBase: 22,
+    defesaBase: 14,
     velocidadeBase: 7,
-    furtividadeBase: 5,
+    furtividadeBase: 4,
     inteligenciaBase: 10,
     pontosIniciais: 2,
     pontosMaximos: 5,
+    peculiaridade: {
+      titulo: "Peso Pesado",
+      descricaoBonus: "Imune a empurrão ou inversão forçada de linha (Infantaria ↔ Retaguarda).",
+      descricaoFraqueza: "Alvo gigante: sofre +15% de dano de ataques à distância.",
+      imuneEmpurraoLinha: true,
+      multiplicadorDanoDistanciaRecebido: 1.15,
+    },
   }),
   persa: new RacaGato({
     codigo: "persa",
     nome: "Persa",
-    descricao: "Pelagem espessa e mente calculista: maior defesa base, alta inteligência e teto de 6 Pontos de Garra.",
-    vidaBase: 115,
+    descricao:
+      "Aristocrata de almofada coberto por uma muralha de pelo fofo: maior Defesa base, alta Inteligência e teto de 6 Pontos.",
+    vidaBase: 80,
     forcaBase: 13,
-    defesaBase: 14,
-    velocidadeBase: 7,
+    defesaBase: 16,
+    velocidadeBase: 6,
     furtividadeBase: 8,
-    inteligenciaBase: 16,
+    inteligenciaBase: 17,
     pontosIniciais: 2,
     pontosMaximos: 6,
+    peculiaridade: {
+      titulo: "Soneca Real / Manicure",
+      descricaoBonus: "Cochilo da Tarde também recupera +12 de Vida.",
+      descricaoFraqueza: "Ataques básicos causam -10% de dano (para não estragar a manicure).",
+      curaExtraCochilo: 12,
+      multiplicadorAtaqueBasico: 0.9,
+    },
   }),
-  bengal: new RacaGato({
-    codigo: "bengal",
-    nome: "Bengal",
-    descricao: "Predador selvagem de quintal: topo em furtividade, velocidade e força ofensiva.",
-    vidaBase: 98,
-    forcaBase: 19,
-    defesaBase: 7,
-    velocidadeBase: 16,
-    furtividadeBase: 18,
-    inteligenciaBase: 9,
+  siames: new RacaGato({
+    codigo: "siames",
+    nome: "Siamês",
+    descricao:
+      "Acrobata fofoqueiro dos telhados: líder absoluto em Velocidade e Furtividade, porém esguio e frágil.",
+    vidaBase: 60,
+    forcaBase: 16,
+    defesaBase: 6,
+    velocidadeBase: 20,
+    furtividadeBase: 19,
+    inteligenciaBase: 15,
     pontosIniciais: 2,
     pontosMaximos: 5,
+    peculiaridade: {
+      titulo: "Bote Acrobático / Corpo Esguio",
+      descricaoBonus: "O 1º ataque em cada batalha causa +25% de dano.",
+      descricaoFraqueza: "Sofre +15% de dano de golpes corpo a corpo.",
+      multiplicadorPrimeiroAtaque: 1.25,
+      multiplicadorDanoCorpoACorpoRecebido: 1.15,
+    },
   }),
   sphynx: new RacaGato({
     codigo: "sphynx",
     nome: "Sphynx",
-    descricao: "Sem pelo para amortecer golpes, mas mente genial em habilidades (Inteligência 21 e 3/6 Pontos de Garra).",
-    vidaBase: 85,
+    descricao:
+      "Gato pelado com aura de telepata egípcio: maior Inteligência (23) e 3/6 Pontos de Garra, mas pele totalmente exposta.",
+    vidaBase: 55,
     forcaBase: 12,
-    defesaBase: 5,
-    velocidadeBase: 14,
-    furtividadeBase: 13,
-    inteligenciaBase: 21,
+    defesaBase: 4,
+    velocidadeBase: 15,
+    furtividadeBase: 14,
+    inteligenciaBase: 23,
     pontosIniciais: 3,
     pontosMaximos: 6,
+    peculiaridade: {
+      titulo: "Mente Psiônica / Sem Pelo",
+      descricaoBonus: "+20% de potência em habilidades baseadas em Inteligência (dano ou cura).",
+      descricaoFraqueza: "Sem pelo: sofre +25% de dano de Sangramento e +15% no frio do Córrego.",
+      multiplicadorHabilidadeInteligencia: 1.2,
+      multiplicadorSangramentoRecebido: 1.25,
+      multiplicadorTerrenoFrioRecebido: 1.15,
+    },
   }),
 };
 

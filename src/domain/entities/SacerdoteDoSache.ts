@@ -8,7 +8,7 @@ import type {
 import { Gato } from "./Gato";
 import type { RacaGato } from "./RacaGato";
 
-export interface OpcoesGatoDaVovo {
+export interface OpcoesSacerdoteDoSache {
   readonly id: number;
   readonly nome: string;
   readonly raca?: RacaGato;
@@ -19,27 +19,26 @@ export interface OpcoesGatoDaVovo {
 }
 
 /**
- * Suporte / Curandeiro de Sachê (Retaguarda).
- * Identidade única: Único especialista em curar aliados e remover debuffs com `_estoquePetiscos`
- * escalando com Inteligência; contra inimigos (1v1), usa *Miar Fofo* (dano leve + auto-cura + 1 ponto de retorno),
- * sem sobrepor o debuff Adoentado do GatoDeBruxa.
+ * Paródia do *White Mage / Cleric* de JRPG (o gato mimado da vovó tratando sachê de atum como relíquia!).
+ * Identidade única: Único especialista em curar aliados e purificar debuffs com `_estoquePetiscos` (3 cargas)
+ * escalando com Inteligência; contra inimigos (1v1), lança *Miar Sagrado* (dano mágico + auto-cura + 1 pt de retorno).
  */
-export class GatoDaVovo extends Gato {
+export class SacerdoteDoSache extends Gato {
   public static readonly CUSTO_SACHE = 2;
-  public static readonly CURA_COM_PETISCO = 35;
-  public static readonly CURA_SEM_PETISCO = 15;
+  public static readonly CURA_COM_PETISCO = 24;
+  public static readonly CURA_SEM_PETISCO = 12;
 
   private readonly _estoqueInicial: number;
   private _estoquePetiscos: number;
 
-  constructor(opcoes: OpcoesGatoDaVovo) {
+  constructor(opcoes: OpcoesSacerdoteDoSache) {
     super({
       id: opcoes.id,
       nome: opcoes.nome,
       alcance: "distancia",
       ajustePontosIniciais: 1,
       ajustePontosMaximos: 1,
-      spriteId: "vovo",
+      spriteId: "sacerdote-sache",
       ...(opcoes.raca ? { raca: opcoes.raca } : {}),
       ...(opcoes.apelidoGangue ? { apelidoGangue: opcoes.apelidoGangue } : {}),
       ...(opcoes.posicaoInicial ? { posicaoInicial: opcoes.posicaoInicial } : {}),
@@ -55,19 +54,19 @@ export class GatoDaVovo extends Gato {
   }
 
   public get classeNome(): string {
-    return "Gato da Vovó";
+    return "Sacerdote do Sachê";
   }
 
   public get nomeHabilidadeEspecial(): string {
-    return "Sachê Milagroso";
+    return "Bênção do Sachê";
   }
 
   public get descricaoHabilidadeEspecial(): string {
-    return "Suporte exclusivo: em aliados (ou em si) gasta 1 petisco para curar (escala com Inteligência) e limpar debuffs; contra inimigos usa Miar Fofo (dano + auto-cura + 1 pt de retorno).";
+    return "Paródia do Mago Branco: em aliados (ou em si) abre 1 dos 3 sachês da vovó para curar (escala com Inteligência) e limpar debuffs; contra inimigos usa Miar Sagrado (dano + auto-cura + 1 pt de retorno).";
   }
 
   public get custoPontosEspecial(): number {
-    return GatoDaVovo.CUSTO_SACHE;
+    return SacerdoteDoSache.CUSTO_SACHE;
   }
 
   public override restaurarParaNovaBatalha(): void {
@@ -80,7 +79,7 @@ export class GatoDaVovo extends Gato {
     aliados?: Gato[],
     territorio?: ModificadorCombateTerritorio
   ): EventoCombate {
-    this.validarPodeAgir("usar Sachê Milagroso");
+    this.validarPodeAgir(`usar ${this.nomeHabilidadeEspecial}`);
     if (!alvo.estaVivo()) {
       throw new JogadorDerrotadoError(alvo.nome, "receber a habilidade");
     }
@@ -89,6 +88,7 @@ export class GatoDaVovo extends Gato {
       alvo.id === this.id || (aliados?.some((aliado) => aliado.id === alvo.id) ?? false);
 
     this.consumirPontosHabilidade(this.custoPontosEspecial);
+    const multInt = this.calcularMultiplicadorInteligencia();
 
     if (ehAliado) {
       const multiplicadorPosicao = this.posicao === "retaguarda" ? 1.15 : 1;
@@ -97,7 +97,8 @@ export class GatoDaVovo extends Gato {
       if (this._estoquePetiscos > 0) {
         this._estoquePetiscos -= 1;
         const debuffsRemovidos = alvo.limparEfeitosNegativos();
-        const curaBase = GatoDaVovo.CURA_COM_PETISCO + Math.round(this.inteligencia * 0.5);
+        const curaBase =
+          (SacerdoteDoSache.CURA_COM_PETISCO + Math.round(this.inteligencia * 0.5)) * multInt;
         const curaPlanejada = Math.round(curaBase * multiplicadorPosicao * bonusDia);
         const curaReal = alvo.recuperarVida(curaPlanejada);
 
@@ -109,15 +110,16 @@ export class GatoDaVovo extends Gato {
           alvoNome: alvo.nome,
           cura: curaReal,
           pontosDelta: -this.custoPontosEspecial,
-          mensagem: `${this.nome} serviu ${this.nomeHabilidadeEspecial} para ${alvo.nome}: +${curaReal} de vida${
-            debuffsRemovidos > 0 ? ` e removeu ${debuffsRemovidos} debuff(s)` : ""
-          }! (Restam ${this._estoquePetiscos} petiscos)`,
+          ...(multInt > 1 ? { peculiaridadeAtivada: this.raca.peculiaridade.titulo } : {}),
+          mensagem: `${this.nome} abençoou ${alvo.nome} com ${this.nomeHabilidadeEspecial}: +${curaReal} de vida${
+            debuffsRemovidos > 0 ? ` e purificou ${debuffsRemovidos} debuff(s)` : ""
+          }! (Restam ${this._estoquePetiscos} sachês)`,
           mensagemHumana: `${this.nome} dividiu um sachê fresquinho da cozinha da vovó com ${alvo.nome}.`,
         };
       }
 
       const curaLeve = alvo.recuperarVida(
-        Math.round(GatoDaVovo.CURA_SEM_PETISCO * multiplicadorPosicao)
+        Math.round(SacerdoteDoSache.CURA_SEM_PETISCO * multiplicadorPosicao)
       );
       return {
         tipo: "CURA",
@@ -127,18 +129,22 @@ export class GatoDaVovo extends Gato {
         alvoNome: alvo.nome,
         cura: curaLeve,
         pontosDelta: -this.custoPontosEspecial,
-        mensagem: `${this.nome} estava sem petiscos, mas deu uma lambida reconfortante em ${alvo.nome} (+${curaLeve} de vida)!`,
+        mensagem: `${this.nome} ficou sem sachês, mas deu uma lambida abençoada em ${alvo.nome} (+${curaLeve} de vida)!`,
         mensagemHumana: `${this.nome} lambeu a orelha de ${alvo.nome} para acalmar os ânimos.`,
       };
     }
 
-    // Contra inimigo (Duelo 1v1): Miar Fofo — distrai com charme, bate leve, se cura e recupera 1 pt!
+    // Contra inimigo (Duelo 1v1): Miar Sagrado (paródia de Holy!) — dano + auto-cura + 1 pt de retorno
+    const multPrimeiro = this.consumirBonusPrimeiroAtaque();
     const danoBruto = this.aplicarTerritorioNoDano(
-      Math.round(this.inteligencia * 0.9 + this.forca * 0.4),
+      Math.round((this.inteligencia * 0.95 * multInt + this.forca * 0.4) * multPrimeiro),
       territorio
     );
-    const resultado = alvo.receberDano(danoBruto);
-    const autoCura = this.recuperarVida(Math.round(12 + this.inteligencia * 0.4));
+    const resultado = alvo.receberDano(danoBruto, {
+      ataqueDistancia: true,
+      ...(territorio?.ehTerrenoFrio ? { terrenoFrio: true } : {}),
+    });
+    const autoCura = this.recuperarVida(Math.round((10 + this.inteligencia * 0.35) * multInt));
     const retornoPt = this.ganharPontosHabilidade(1);
 
     return {
@@ -151,8 +157,8 @@ export class GatoDaVovo extends Gato {
       cura: autoCura,
       pontosDelta: -this.custoPontosEspecial + retornoPt,
       esquivou: resultado.esquivou,
-      mensagem: `${this.nome} usou Miar Fofo distraindo ${alvo.nome} (${resultado.danoFinal} de dano), recuperou +${autoCura} de vida e reaveu +${retornoPt} pt!`,
-      mensagemHumana: `${this.nome} fez olhinhos pidões para desconcentrar ${alvo.nome} e aproveitou pra comer um petisco escondido.`,
+      mensagem: `${this.nome} entoou Miar Sagrado contra ${alvo.nome} (${resultado.danoFinal} de dano), recuperou +${autoCura} de vida e reaveu +${retornoPt} pt!`,
+      mensagemHumana: `${this.nome} fez olhinhos pidões brilhantes para desconcentrar ${alvo.nome} enquanto beliscava um petisco.`,
     };
   }
 }

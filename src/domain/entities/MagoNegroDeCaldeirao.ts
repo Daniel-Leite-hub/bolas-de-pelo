@@ -8,7 +8,7 @@ import type {
 import { Gato } from "./Gato";
 import type { RacaGato } from "./RacaGato";
 
-export interface OpcoesGatoDeBruxa {
+export interface OpcoesMagoNegroDeCaldeirao {
   readonly id: number;
   readonly nome: string;
   readonly raca?: RacaGato;
@@ -19,30 +19,31 @@ export interface OpcoesGatoDeBruxa {
 }
 
 /**
- * Evolução direta da classe `Mago` do baseline (superstição de gato preto / gato de bruxa).
- * Identidade única: Único especialista jogável em `Adoentado` (debuff) e drenagem de Pontos de Garra (`Mau-Olhado`),
+ * Evolução direta do `Mago` do baseline (paródia de *Black Mage* / *Hexer* de SMT
+ * misturada com a superstição do gato preto de bruxa).
+ * Identidade única: Único especialista jogável em `Adoentado` (debuff) e drenagem de Pontos (`Mau-Olhado`),
  * escalando com Inteligência e ignorando a Defesa física do alvo!
  */
-export class GatoDeBruxa extends Gato {
+export class MagoNegroDeCaldeirao extends Gato {
   public static readonly CUSTO_SEXTA_FEIRA_13 = 2;
   public static readonly CHANCE_MAU_OLHADO = 0.3;
 
   private _nivelAzar: number;
 
-  constructor(opcoes: OpcoesGatoDeBruxa) {
+  constructor(opcoes: OpcoesMagoNegroDeCaldeirao) {
     super({
       id: opcoes.id,
       nome: opcoes.nome,
       alcance: "distancia",
       ajustePontosIniciais: 1,
       ajustePontosMaximos: 1,
-      spriteId: "bruxa",
+      spriteId: "mago-caldeirao",
       ...(opcoes.raca ? { raca: opcoes.raca } : {}),
       ...(opcoes.apelidoGangue ? { apelidoGangue: opcoes.apelidoGangue } : {}),
       ...(opcoes.posicaoInicial ? { posicaoInicial: opcoes.posicaoInicial } : {}),
       ...(opcoes.geradorAleatorio ? { geradorAleatorio: opcoes.geradorAleatorio } : {}),
     });
-    const azar = opcoes.nivelAzar ?? 8;
+    const azar = opcoes.nivelAzar ?? 7;
     this._nivelAzar = azar >= 0 ? Math.round(azar) : 0;
   }
 
@@ -57,7 +58,7 @@ export class GatoDeBruxa extends Gato {
   }
 
   public get classeNome(): string {
-    return "Gato de Bruxa";
+    return "Mago Negro de Caldeirão";
   }
 
   public get nomeHabilidadeEspecial(): string {
@@ -65,11 +66,11 @@ export class GatoDeBruxa extends Gato {
   }
 
   public get descricaoHabilidadeEspecial(): string {
-    return "Agouro exclusivo: dano à distância escalando com Inteligência que ignora Defesa e cobertura de Infantaria, aplicando Adoentado por 3 turnos.";
+    return "Paródia do Mago Negro de chapéu pontudo: lança agouro à distância escalando com Inteligência, ignora Defesa física e cobertura de Infantaria, aplicando Adoentado por 3 turnos.";
   }
 
   public get custoPontosEspecial(): number {
-    return GatoDeBruxa.CUSTO_SEXTA_FEIRA_13;
+    return MagoNegroDeCaldeirao.CUSTO_SEXTA_FEIRA_13;
   }
 
   public override afiarGarras(): EventoCombate {
@@ -80,7 +81,9 @@ export class GatoDeBruxa extends Gato {
     return {
       ...eventoBase,
       pontosDelta: totalGanho,
-      mensagem: `${this.nome} afiou as garras sob o caldeirão da lua (+${totalGanho} pts de habilidade) e ativou Pelo Blindado!`,
+      mensagem: `${this.nome} conjurou garras no caldeirão (+${totalGanho} pts de habilidade)${
+        eventoBase.statusAplicado ? ` e ativou ${eventoBase.statusAplicado}` : " (sem escudo pela distração!)"
+      }!`,
     };
   }
 
@@ -95,7 +98,8 @@ export class GatoDeBruxa extends Gato {
     }
 
     const alvoComDebuff = adversario.efeitos.some((efeito) => efeito.tipo === "debuff");
-    const disparouAzar = alvoComDebuff || this.gerarAleatorio() < GatoDeBruxa.CHANCE_MAU_OLHADO;
+    const disparouAzar =
+      alvoComDebuff || this.gerarAleatorio() < MagoNegroDeCaldeirao.CHANCE_MAU_OLHADO;
 
     if (!disparouAzar) {
       return eventoBase;
@@ -103,7 +107,11 @@ export class GatoDeBruxa extends Gato {
 
     const danoAgouro =
       this._nivelAzar > 0
-        ? adversario.receberDano(this._nivelAzar, { ignorarDefesa: true }).danoFinal
+        ? adversario.receberDano(this._nivelAzar, {
+            ignorarDefesa: true,
+            ataqueDistancia: true,
+            ...(territorio?.ehTerrenoFrio ? { terrenoFrio: true } : {}),
+          }).danoFinal
         : 0;
     const pontosPerdidos = adversario.perderPontosHabilidade(1);
     const danoTotal = (eventoBase.dano ?? 0) + danoAgouro;
@@ -112,9 +120,9 @@ export class GatoDeBruxa extends Gato {
       ...eventoBase,
       dano: danoTotal,
       mensagem: `${this.nome} cruzou o caminho de ${adversario.nome} com Mau-Olhado! Causou ${danoTotal} de dano${
-        pontosPerdidos > 0 ? ` e deu azar (-${pontosPerdidos} pt de habilidade do alvo)` : ""
+        pontosPerdidos > 0 ? ` e drenou ${pontosPerdidos} pt de habilidade do alvo` : ""
       }!`,
-      mensagemHumana: `${this.nome} passou bem na frente de ${adversario.nome}, que travou supersticioso no meio da calçada!`,
+      mensagemHumana: `${this.nome} passou bem na frente de ${adversario.nome}, que travou supersticioso na calçada!`,
     };
   }
 
@@ -123,17 +131,22 @@ export class GatoDeBruxa extends Gato {
     _aliados?: Gato[],
     territorio?: ModificadorCombateTerritorio
   ): EventoCombate {
-    this.validarPodeAgir("lançar Sexta-Feira 13");
+    this.validarPodeAgir(`lançar ${this.nomeHabilidadeEspecial}`);
     this.validarAlvoOfensivo(alvo);
     this.consumirPontosHabilidade(this.custoPontosEspecial);
 
-    const poderMistico = Math.round(this.inteligencia * this.calcularMultiplicadorPosicao());
+    const multInt = this.calcularMultiplicadorInteligencia();
+    const multPrimeiro = this.consumirBonusPrimeiroAtaque();
+    const poderMistico = this.inteligencia * this.calcularMultiplicadorPosicao() * multInt;
     const danoBruto = this.aplicarTerritorioNoDano(
-      Math.round(poderMistico + this._nivelAzar * 1.5),
+      Math.round((poderMistico + this._nivelAzar * 1.4) * multPrimeiro),
       territorio
     );
-    // Dano de superstição/inteligência ignora a Defesa física!
-    const resultado = alvo.receberDano(danoBruto, { ignorarDefesa: true });
+    const resultado = alvo.receberDano(danoBruto, {
+      ignorarDefesa: true,
+      ataqueDistancia: true,
+      ...(territorio?.ehTerrenoFrio ? { terrenoFrio: true } : {}),
+    });
 
     if (resultado.esquivou) {
       return {
@@ -145,7 +158,7 @@ export class GatoDeBruxa extends Gato {
         dano: 0,
         pontosDelta: -this.custoPontosEspecial,
         esquivou: true,
-        mensagem: `${this.nome} lançou ${this.nomeHabilidadeEspecial}, mas ${alvo.nome} conseguiu fugir do agouro!`,
+        mensagem: `${this.nome} conjurou ${this.nomeHabilidadeEspecial}, mas ${alvo.nome} escapou do agouro!`,
       };
     }
 
@@ -161,7 +174,8 @@ export class GatoDeBruxa extends Gato {
       dano: resultado.danoFinal,
       pontosDelta: -this.custoPontosEspecial,
       statusAplicado: doente.nome,
-      mensagem: `${this.nome} jogou ${this.nomeHabilidadeEspecial} em ${alvo.nome}: ${resultado.danoFinal} de dano (ignorou Defesa!) e deixou o alvo ${doente.nome} por 3 turnos!`,
+      ...(multInt > 1 ? { peculiaridadeAtivada: this.raca.peculiaridade.titulo } : {}),
+      mensagem: `${this.nome} lançou ${this.nomeHabilidadeEspecial} em ${alvo.nome}: ${resultado.danoFinal} de dano mágico (ignorou Defesa!) e deixou o alvo ${doente.nome} por 3 turnos!`,
       mensagemHumana: `${this.nome} encarou ${alvo.nome} de cima do telhado com um olhar sinistro de gato preto.`,
     };
   }

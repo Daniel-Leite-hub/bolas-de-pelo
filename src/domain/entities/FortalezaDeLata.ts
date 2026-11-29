@@ -9,7 +9,7 @@ import type {
 import { Gato } from "./Gato";
 import type { RacaGato } from "./RacaGato";
 
-export interface OpcoesGatoViraLixo {
+export interface OpcoesFortalezaDeLata {
   readonly id: number;
   readonly nome: string;
   readonly raca?: RacaGato;
@@ -20,35 +20,34 @@ export interface OpcoesGatoViraLixo {
 }
 
 /**
- * 7ª classe jogável — Gato Vira-Lixo (gato vivendo dentro de uma lixeira de metal!).
+ * Paródia do *Heavy Knight / Armored Paladin* de JRPG — um gato vivendo dentro de uma lixeira de metal!
  * Identidade 100% única:
- * - **Tampa de Lata com cargas (`_cargasTampa`):** enquanto tiver cargas, absorve 50% do golpe direto
- *   (e `override afiarGarras()` conserta +1 carga da tampa!).
- * - **Imunidade a sustos (`override reagirAoSusto`):** fecha a tampa e ignora motos, carros e cachorros!
- * - **Único que CAUSA susto (`Revirar a Lixeira`):** quando saudável, arremessa uma Lata Barulhenta
- *   que aciona `alvo.reagirAoSusto()` (espantando o rival para a Retaguarda e drenando ponto!);
- *   quando ferido (<= 50% HP), acha sardinha na lata, se cura e conserta a tampa!
+ * - **Tampa de Lata com cargas (`_cargasTampa`):** absorve 50% de cada golpe direto por carga
+ *   (`override afiarGarras()` conserta +1 carga!).
+ * - **Imunidade total a sustos (`override reagirAoSusto`):** fecha a tampa por dentro!
+ * - **Único que CAUSA susto (`Revirar a Lixeira`):** saudável arremessa Lata Sônica acionando
+ *   `alvo.reagirAoSusto()`; ferido (<= 50% HP) encontra sardinha e reforça a tampa!
  */
-export class GatoViraLixo extends Gato {
+export class FortalezaDeLata extends Gato {
   public static readonly CUSTO_REVIRAR_LIXEIRA = 2;
   public static readonly CARGAS_TAMPA_MAX = 3;
 
   private readonly _cargasTampaIniciais: number;
   private _cargasTampa: number;
 
-  constructor(opcoes: OpcoesGatoViraLixo) {
+  constructor(opcoes: OpcoesFortalezaDeLata) {
     super({
       id: opcoes.id,
       nome: opcoes.nome,
       alcance: "corpo_a_corpo",
-      spriteId: "vira-lixo",
+      spriteId: "fortaleza-lata",
       ...(opcoes.raca ? { raca: opcoes.raca } : {}),
       ...(opcoes.apelidoGangue ? { apelidoGangue: opcoes.apelidoGangue } : {}),
       ...(opcoes.posicaoInicial ? { posicaoInicial: opcoes.posicaoInicial } : {}),
       ...(opcoes.geradorAleatorio ? { geradorAleatorio: opcoes.geradorAleatorio } : {}),
     });
     const cargas = Math.min(
-      GatoViraLixo.CARGAS_TAMPA_MAX,
+      FortalezaDeLata.CARGAS_TAMPA_MAX,
       Math.max(1, Math.floor(opcoes.cargasTampaIniciais ?? 2))
     );
     this._cargasTampaIniciais = cargas;
@@ -60,7 +59,7 @@ export class GatoViraLixo extends Gato {
   }
 
   public get classeNome(): string {
-    return "Gato Vira-Lixo";
+    return "Fortaleza de Lata";
   }
 
   public get nomeHabilidadeEspecial(): string {
@@ -68,11 +67,11 @@ export class GatoViraLixo extends Gato {
   }
 
   public get descricaoHabilidadeEspecial(): string {
-    return "Fortaleza exclusiva: Tampa de Lata absorve 50% de golpes por carga e ignora sustos. Revirar a Lixeira (escala com Inteligência) arremessa lata barulhenta que ASSUSTA o rival — ou encontra comida e conserta a tampa quando ferido!";
+    return "Paródia do Cavaleiro de Armadura Pesada (dentro de uma lixeira!): Tampa de Lata absorve 50% de golpes por carga e ignora sustos. Revirar a Lixeira joga Lata Sônica que ASSUSTA o rival — ou acha sardinha e conserta a tampa quando ferido!";
   }
 
   public get custoPontosEspecial(): number {
-    return GatoViraLixo.CUSTO_REVIRAR_LIXEIRA;
+    return FortalezaDeLata.CUSTO_REVIRAR_LIXEIRA;
   }
 
   public override restaurarParaNovaBatalha(): void {
@@ -80,29 +79,25 @@ export class GatoViraLixo extends Gato {
     this._cargasTampa = this._cargasTampaIniciais;
   }
 
-  /**
-   * Sobrescrita de `afiarGarras()`: além de +2 pts e Pelo Blindado,
-   * bate a pata na lata e conserta +1 carga da Tampa de Lata!
-   */
   public override afiarGarras(): EventoCombate {
     const eventoBase = super.afiarGarras();
-    const consertou = this._cargasTampa < GatoViraLixo.CARGAS_TAMPA_MAX;
+    const consertou = this._cargasTampa < FortalezaDeLata.CARGAS_TAMPA_MAX;
     if (consertou) {
       this._cargasTampa += 1;
     }
 
     return {
       ...eventoBase,
-      mensagem: `${this.nome} afiou as garras na lata de lixo (+${eventoBase.pontosDelta ?? 0} pts, Pelo Blindado)${
-        consertou ? ` e ajeitou a Tampa de Lata (${this._cargasTampa}/${GatoViraLixo.CARGAS_TAMPA_MAX})!` : "!"
+      mensagem: `${this.nome} afiou as garras na lata de lixo (+${eventoBase.pontosDelta ?? 0} pts${
+        eventoBase.statusAplicado ? `, ${eventoBase.statusAplicado}` : ""
+      })${
+        consertou
+          ? ` e reforçou a Tampa de Lata (${this._cargasTampa}/${FortalezaDeLata.CARGAS_TAMPA_MAX})!`
+          : "!"
       }`,
     };
   }
 
-  /**
-   * Sobrescrita de `receberDano()`: enquanto houver cargas na Tampa de Lata,
-   * absorve 50% do dano direto e consome 1 carga antes de delegar a `super.receberDano()`.
-   */
   public override receberDano(valorBruto: number, opcoes?: OpcoesDano): ResultadoDano {
     if (valorBruto > 0 && this.estaVivo() && !opcoes?.ignorarEscudo && this._cargasTampa > 0) {
       this._cargasTampa -= 1;
@@ -117,18 +112,14 @@ export class GatoViraLixo extends Gato {
     return super.receberDano(valorBruto, opcoes);
   }
 
-  /**
-   * Sobrescrita de `reagirAoSusto()`: simplesmente fecha a tampa da lixeira e ignora
-   * completamente sustos de carros, motos e latidos de cachorro!
-   */
   public override reagirAoSusto(origem: string, _penalidadePontos?: number): EventoCombate {
     return {
       tipo: "SUSTO",
       atorId: this.id,
       atorNome: this.nome,
       esquivou: true,
-      mensagem: `${origem}! Mas ${this.nome} fechou a tampa da lixeira por dentro e nem piscou!`,
-      mensagemHumana: `${origem} — a tampa da lixeira bateu por dentro; ${this.nome} continuou seguro lá dentro.`,
+      mensagem: `${origem}! Mas ${this.nome} bateu a tampa da lixeira por dentro e ignorou tudo como uma fortaleza!`,
+      mensagemHumana: `${origem} — a tampa da lixeira fechou sozinha com um CLANG; ${this.nome} nem saiu lá de dentro.`,
     };
   }
 
@@ -141,20 +132,23 @@ export class GatoViraLixo extends Gato {
     this.validarAlvoOfensivo(alvo);
     this.consumirPontosHabilidade(this.custoPontosEspecial);
 
-    // Ferido (<= 50% vida): encontra comida boa com Inteligência, conserta a tampa e bate leve
+    const multInt = this.calcularMultiplicadorInteligencia();
+    const multPrimeiro = this.consumirBonusPrimeiroAtaque();
+
+    // Ferido (<= 50% vida): encontra sardinha com Inteligência, reforça a tampa e dá tampada
     const estaFerido = this.vida <= Math.floor(this.vidaMaxima * 0.5);
     if (estaFerido) {
-      const curaAchado = this.recuperarVida(18 + Math.round(this.inteligencia * 0.8));
-      if (this._cargasTampa < GatoViraLixo.CARGAS_TAMPA_MAX) {
+      const curaAchado = this.recuperarVida(Math.round((14 + this.inteligencia * 0.6) * multInt));
+      if (this._cargasTampa < FortalezaDeLata.CARGAS_TAMPA_MAX) {
         this._cargasTampa += 1;
       }
       const danoTampa = this.aplicarTerritorioNoDano(
-        Math.round(this.calcularAtaqueEfetivo() * 0.85),
+        Math.round(this.calcularAtaqueEfetivo() * 0.85 * multPrimeiro),
         territorio
       );
       const resultado = alvo.receberDano(danoTampa, {
-        atacante: this,
         ataqueCorpoACorpo: true,
+        ...(territorio?.ehTerrenoFrio ? { terrenoFrio: true } : {}),
       });
 
       return {
@@ -166,15 +160,18 @@ export class GatoViraLixo extends Gato {
         dano: resultado.danoFinal,
         cura: curaAchado,
         pontosDelta: -this.custoPontosEspecial,
-        mensagem: `${this.nome} revirou a lixeira, achou sardinha (+${curaAchado} vida), reforçou a tampa (${this._cargasTampa} cargas) e bateu em ${alvo.nome} (${resultado.danoFinal} de dano)!`,
-        mensagemHumana: `${this.nome} comeu um petisco perdido dentro da lata e empurrou a tampa de metal contra ${alvo.nome}.`,
+        mensagem: `${this.nome} revirou a lixeira, achou sardinha (+${curaAchado} vida), reforçou a tampa (${this._cargasTampa} cargas) e acertou ${alvo.nome} (${resultado.danoFinal} de dano)!`,
+        mensagemHumana: `${this.nome} encontrou um petisco dentro da lata e empurrou a tampa de metal contra ${alvo.nome}.`,
       };
     }
 
-    // Saudável: arremessa Lata Barulhenta causando dano por Inteligência + Força e provocando SUSTO no alvo!
-    const danoBase = Math.round(this.forca * 0.85 + this.inteligencia * 0.9);
+    // Saudável: arremessa Lata Sônica causando dano (Força + Inteligência) e provocando SUSTO no alvo!
+    const danoBase = Math.round((this.forca * 0.75 + this.inteligencia * 0.85 * multInt) * multPrimeiro);
     const danoBruto = this.aplicarTerritorioNoDano(danoBase, territorio);
-    const resultado = alvo.receberDano(danoBruto);
+    const resultado = alvo.receberDano(danoBruto, {
+      ataqueDistancia: true,
+      ...(territorio?.ehTerrenoFrio ? { terrenoFrio: true } : {}),
+    });
 
     if (resultado.esquivou) {
       return {
@@ -186,14 +183,22 @@ export class GatoViraLixo extends Gato {
         dano: 0,
         pontosDelta: -this.custoPontosEspecial,
         esquivou: true,
-        mensagem: `${this.nome} arremessou uma Lata Barulhenta, mas ${alvo.nome} desviou!`,
+        mensagem: `${this.nome} arremessou uma Lata Sônica, mas ${alvo.nome} desviou!`,
       };
     }
 
     let assustouAlvo = false;
+    let reacaoSustoTexto = "!";
     if (alvo.estaVivo()) {
-      const reacao = alvo.reagirAoSusto(`Lata barulhenta arremessada por ${this.nome}`, 1);
-      assustouAlvo = !reacao.esquivou;
+      const posicaoAntes = alvo.posicao;
+      const reacao = alvo.reagirAoSusto(`Lata Sônica arremessada por ${this.nome}`, 1);
+      assustouAlvo = !reacao.esquivou && alvo.posicao !== posicaoAntes;
+      if (!reacao.esquivou) {
+        reacaoSustoTexto =
+          reacao.statusAplicado === "Arrepiado"
+            ? ` — CLANG! Mas ${alvo.nome} ficou Arrepiado em vez de recuar!`
+            : ` — CLANG! O barulhão assustou ${alvo.nome}!`;
+      }
     }
 
     return {
@@ -205,9 +210,7 @@ export class GatoViraLixo extends Gato {
       dano: resultado.danoFinal,
       pontosDelta: -this.custoPontosEspecial,
       inverterFlancoAlvo: assustouAlvo,
-      mensagem: `${this.nome} arremessou uma Lata Barulhenta em ${alvo.nome} (${resultado.danoFinal} de dano)${
-        assustouAlvo ? " — CLANG! O barulhão assustou o rival para a Retaguarda (-1 pt)!" : "!"
-      }`,
+      mensagem: `${this.nome} arremessou uma Lata Sônica em ${alvo.nome} (${resultado.danoFinal} de dano)${reacaoSustoTexto}`,
       mensagemHumana: `${this.nome} jogou uma latinha vazia fazendo um barulhão no asfalto para espantar ${alvo.nome}!`,
     };
   }

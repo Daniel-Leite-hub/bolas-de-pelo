@@ -8,7 +8,7 @@ import type {
 import { Gato } from "./Gato";
 import type { RacaGato } from "./RacaGato";
 
-export interface OpcoesGatoFeral {
+export interface OpcoesCavaleiroSombrioDoBeco {
   readonly id: number;
   readonly nome: string;
   readonly raca?: RacaGato;
@@ -19,22 +19,22 @@ export interface OpcoesGatoFeral {
 }
 
 /**
- * Berserker / Sanguinário de Terreno Baldio (Infantaria).
+ * Paródia do *Dark Knight / Berserker* de JRPG (Infantaria).
  * Identidade única: Único especialista jogável em `Arranhado` (Sangramento),
- * força escalando até +50% conforme perde vida e roubo de vida em todo ataque!
+ * poder de ataque escalando até +55% conforme perde vida e roubo de vida em todo ataque!
  */
-export class GatoFeral extends Gato {
-  public static readonly CUSTO_MORDIDA_SELVAGEM = 3;
-  public static readonly TAXA_DRENO_ESPECIAL = 0.55;
+export class CavaleiroSombrioDoBeco extends Gato {
+  public static readonly CUSTO_MORDIDA_CARMESIM = 3;
+  public static readonly TAXA_DRENO_ESPECIAL = 0.5;
 
   private _taxaDreno: number;
 
-  constructor(opcoes: OpcoesGatoFeral) {
+  constructor(opcoes: OpcoesCavaleiroSombrioDoBeco) {
     super({
       id: opcoes.id,
       nome: opcoes.nome,
       alcance: "corpo_a_corpo",
-      spriteId: "feral",
+      spriteId: "cavaleiro-sombrio",
       ...(opcoes.raca ? { raca: opcoes.raca } : {}),
       ...(opcoes.apelidoGangue ? { apelidoGangue: opcoes.apelidoGangue } : {}),
       ...(opcoes.posicaoInicial ? { posicaoInicial: opcoes.posicaoInicial } : {}),
@@ -56,25 +56,25 @@ export class GatoFeral extends Gato {
   }
 
   public get classeNome(): string {
-    return "Gato Feral";
+    return "Cavaleiro Sombrio do Beco";
   }
 
   public get nomeHabilidadeEspecial(): string {
-    return "Mordida Selvagem";
+    return "Mordida Carmesim";
   }
 
   public get descricaoHabilidadeEspecial(): string {
-    return "Berserker exclusivo: fica até +50% mais forte ao perder vida, drena vida em todo ataque e crava Arranhado (sangramento direto ignorando defesa)!";
+    return "Paródia do Dark Knight/Berserker: fica até +55% mais forte ao perder vida, drena vida em todo ataque e crava Arranhado (10 de sangramento direto ignorando defesa)!";
   }
 
   public get custoPontosEspecial(): number {
-    return GatoFeral.CUSTO_MORDIDA_SELVAGEM;
+    return CavaleiroSombrioDoBeco.CUSTO_MORDIDA_CARMESIM;
   }
 
   protected override calcularAtaqueEfetivo(): number {
     const base = super.calcularAtaqueEfetivo();
     const fracaoPerdida = Math.max(0, (this.vidaMaxima - this.vida) / this.vidaMaxima);
-    const multiplicadorFuria = 1 + fracaoPerdida * 0.5;
+    const multiplicadorFuria = 1 + fracaoPerdida * 0.55;
     return Math.max(1, Math.round(base * multiplicadorFuria));
   }
 
@@ -94,8 +94,8 @@ export class GatoFeral extends Gato {
     return {
       ...eventoBase,
       cura: curaEfetiva,
-      mensagem: `${this.nome} atacou ferozmente ${adversario.nome} (${eventoBase.dano} de dano) e drenou +${curaEfetiva} de vida! (+${eventoBase.pontosDelta ?? 0} pt)`,
-      mensagemHumana: `${this.nome} avançou rosnando sobre ${adversario.nome} e saiu do embate ainda mais disposto.`,
+      mensagem: `${this.nome} atacou sombriamente ${adversario.nome} (${eventoBase.dano} de dano) e drenou +${curaEfetiva} de vida! (+${eventoBase.pontosDelta ?? 0} pt)`,
+      mensagemHumana: `${this.nome} avançou rosnando dramático sobre ${adversario.nome} no beco.`,
     };
   }
 
@@ -104,18 +104,19 @@ export class GatoFeral extends Gato {
     _aliados?: Gato[],
     territorio?: ModificadorCombateTerritorio
   ): EventoCombate {
-    this.validarPodeAgir("usar Mordida Selvagem");
+    this.validarPodeAgir(`usar ${this.nomeHabilidadeEspecial}`);
     this.validarAlvoOfensivo(alvo);
     this.consumirPontosHabilidade(this.custoPontosEspecial);
 
     const bonusNoite = territorio?.periodoAtual === "noite" ? 1.15 : 1;
+    const multPrimeiro = this.consumirBonusPrimeiroAtaque();
     const danoBruto = this.aplicarTerritorioNoDano(
-      Math.round(this.calcularAtaqueEfetivo() * 1.35 * bonusNoite),
+      Math.round(this.calcularAtaqueEfetivo() * 1.4 * bonusNoite * multPrimeiro),
       territorio
     );
     const resultado = alvo.receberDano(danoBruto, {
-      atacante: this,
       ataqueCorpoACorpo: true,
+      ...(territorio?.ehTerrenoFrio ? { terrenoFrio: true } : {}),
     });
 
     if (resultado.esquivou) {
@@ -132,9 +133,12 @@ export class GatoFeral extends Gato {
       };
     }
 
-    const sangramento = new SangramentoEffect(2, 8);
+    const sangramento = new SangramentoEffect(2, 10);
     alvo.aplicarEfeito(sangramento);
-    const curaDesejada = Math.max(1, Math.round(resultado.danoFinal * GatoFeral.TAXA_DRENO_ESPECIAL));
+    const curaDesejada = Math.max(
+      1,
+      Math.round(resultado.danoFinal * CavaleiroSombrioDoBeco.TAXA_DRENO_ESPECIAL)
+    );
     const curaEfetiva = this.recuperarVida(curaDesejada);
 
     return {
@@ -147,8 +151,8 @@ export class GatoFeral extends Gato {
       cura: curaEfetiva,
       pontosDelta: -this.custoPontosEspecial,
       statusAplicado: sangramento.nome,
-      mensagem: `${this.nome} cravou ${this.nomeHabilidadeEspecial} em ${alvo.nome} (${resultado.danoFinal} de dano), aplicou ${sangramento.nome} e recuperou +${curaEfetiva} de vida!`,
-      mensagemHumana: `${this.nome} deu uma mordida forte em ${alvo.nome} e arrepiou o pelo todo no terreno baldio!`,
+      mensagem: `${this.nome} cravou ${this.nomeHabilidadeEspecial} em ${alvo.nome} (${resultado.danoFinal} de dano), aplicou ${sangramento.nome} e drenou +${curaEfetiva} de vida!`,
+      mensagemHumana: `${this.nome} deu uma mordida feroz em ${alvo.nome} e arrepiou o pelo todo no terreno baldio!`,
     };
   }
 }

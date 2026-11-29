@@ -37,6 +37,7 @@ export interface EventoCombate {
   readonly inverterFlancoAlvo?: boolean;
   readonly faseDespertada?: number;
   readonly statusAplicado?: string;
+  readonly peculiaridadeAtivada?: string;
   readonly mensagem: string;
   readonly mensagemHumana?: string;
 }
@@ -48,24 +49,21 @@ export interface ResultadoDano {
   readonly vidaRestante: number;
   readonly derrotado: boolean;
   readonly absorvidoPorTampa?: boolean;
-  readonly contraAtaqueDano?: number;
 }
 
 export interface OpcoesDano {
   readonly ignorarDefesa?: boolean;
   readonly ignorarEscudo?: boolean;
   readonly ataqueCorpoACorpo?: boolean;
-  readonly atacante?: {
-    readonly id: number;
-    readonly nome: string;
-    estaVivo(): boolean;
-    receberDano(valorBruto: number, opcoes?: OpcoesDano): ResultadoDano;
-  };
+  readonly ataqueDistancia?: boolean;
+  readonly ehSangramento?: boolean;
+  readonly terrenoFrio?: boolean;
 }
 
 export interface ModificadorCombateTerritorio {
   readonly nome: string;
   readonly periodoAtual?: PeriodoDia;
+  readonly ehTerrenoFrio?: boolean;
   modificarDanoCausado(atacante: { readonly classeNome: string }, danoBase: number): number;
 }
 
