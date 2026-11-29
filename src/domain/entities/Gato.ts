@@ -432,17 +432,20 @@ export abstract class Gato {
 
   /**
    * Cochilo da Tarde: recupera +3 Pontos de Garra (+2 no Vira-Lata que dorme de olho aberto),
-   * sem escudo defensivo. Persa também recupera +12 de Vida (Soneca Real).
+   * sem escudo defensivo. Persa também recupera +12 de Vida (Soneca Real), e o horário/terreno
+   * (sol do Dia ou sombra da Área Gramada) pode somar cura extra.
    */
-  public cochiloDaTarde(): EventoCombate {
+  public cochiloDaTarde(territorio?: ModificadorCombateTerritorio): EventoCombate {
     this.validarPodeAgir("tirar um cochilo da tarde");
 
     const ganhoEsperado =
       this._raca.peculiaridade.pontosCochiloDaTarde ?? Gato.GANHO_PONTOS_COCHILO_DA_TARDE;
     const ganhoPontos = this.ganharPontosHabilidade(ganhoEsperado);
 
-    const curaExtra = this._raca.peculiaridade.curaExtraCochilo ?? 0;
-    const curaReal = curaExtra > 0 ? this.recuperarVida(curaExtra) : 0;
+    const curaRacial = this._raca.peculiaridade.curaExtraCochilo ?? 0;
+    const curaTerritorio = territorio?.calcularCuraExtraCochilo?.() ?? 0;
+    const curaPlanejada = curaRacial + curaTerritorio;
+    const curaReal = curaPlanejada > 0 ? this.recuperarVida(curaPlanejada) : 0;
 
     return {
       tipo: "COCHILO_DA_TARDE",
@@ -452,13 +455,13 @@ export abstract class Gato {
       alvoNome: this._nome,
       pontosDelta: ganhoPontos,
       ...(curaReal > 0 ? { cura: curaReal } : {}),
-      ...(curaExtra > 0 || ganhoEsperado !== Gato.GANHO_PONTOS_COCHILO_DA_TARDE
+      ...(curaRacial > 0 || ganhoEsperado !== Gato.GANHO_PONTOS_COCHILO_DA_TARDE
         ? { peculiaridadeAtivada: this._raca.peculiaridade.titulo }
         : {}),
-      mensagem: `${this._nome} se esticou ao sol no Cochilo da Tarde e recuperou +${ganhoPontos} pts de habilidade${
-        curaReal > 0 ? ` e +${curaReal} de vida (Soneca Real!)` : " (guarda aberta)"
+      mensagem: `${this._nome} se esticou no Cochilo da Tarde e recuperou +${ganhoPontos} pts de habilidade${
+        curaReal > 0 ? ` e +${curaReal} de vida` : " (guarda aberta)"
       }!`,
-      mensagemHumana: `${this._nome} deitou no sol da calçada para tirar um cochilo tranquilo.`,
+      mensagemHumana: `${this._nome} deitou confortável para tirar um cochilo no meio da briga.`,
     };
   }
 

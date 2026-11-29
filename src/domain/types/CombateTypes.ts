@@ -9,6 +9,7 @@ export type TipoEventoCombate =
   | "HABILIDADE"
   | "AFIAR_GARRAS"
   | "COCHILO_DA_TARDE"
+  | "REPOSICIONAR"
   | "SUSTO"
   | "CENARIO"
   | "STATUS_TICK"
@@ -60,11 +61,18 @@ export interface OpcoesDano {
   readonly terrenoFrio?: boolean;
 }
 
+export interface ContextoAtacanteTerritorio {
+  readonly classeNome: string;
+  readonly posicao: PosicaoFormacao;
+  readonly alcance: AlcanceAtaque;
+}
+
 export interface ModificadorCombateTerritorio {
   readonly nome: string;
   readonly periodoAtual?: PeriodoDia;
   readonly ehTerrenoFrio?: boolean;
-  modificarDanoCausado(atacante: { readonly classeNome: string }, danoBase: number): number;
+  modificarDanoCausado(atacante: ContextoAtacanteTerritorio, danoBase: number): number;
+  calcularCuraExtraCochilo?(): number;
 }
 
 export type GeradorAleatorio = () => number;
