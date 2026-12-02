@@ -6,6 +6,7 @@ import {
 } from "../exceptions";
 import type {
   AlcanceAtaque,
+  CodigoJobGato,
   EventoCombate,
   GeradorAleatorio,
   ModificadorCombateTerritorio,
@@ -19,6 +20,7 @@ export interface PropsGato {
   readonly id: number;
   readonly nome: string;
   readonly raca?: RacaGato;
+  readonly codigoJob?: CodigoJobGato;
   readonly alcance?: AlcanceAtaque;
   readonly posicaoInicial?: PosicaoFormacao;
   readonly ajusteVidaMaxima?: number;
@@ -63,6 +65,7 @@ export abstract class Gato {
   private _nome: string;
   private _apelidoGangue: string;
   private readonly _raca: RacaGato;
+  private readonly _codigoJob: CodigoJobGato | null;
   private _vidaMaxima: number;
   private _vida: number;
   private _pontosHabilidadeIniciais: number;
@@ -86,6 +89,12 @@ export abstract class Gato {
     this._nome = props.nome.trim() || `Gato #${props.id}`;
     this._apelidoGangue = props.apelidoGangue?.trim() || "Gatos Sem Coleira";
     this._raca = props.raca ?? RACAS_GATO.vira_lata;
+    this._codigoJob = props.codigoJob ?? null;
+
+    // Blindagem de domínio: impede instanciar qualquer combinação Raça × Classe proibida
+    if (this._codigoJob !== null) {
+      this._raca.validarClassePermitida(this._codigoJob);
+    }
 
     this._vidaMaxima = Math.max(1, Math.round(this._raca.vidaBase + (props.ajusteVidaMaxima ?? 0)));
     this._vida = this._vidaMaxima;
@@ -218,6 +227,21 @@ export abstract class Gato {
 
   public get spriteId(): string {
     return this._spriteId;
+  }
+
+  public get codigoJob(): CodigoJobGato | null {
+    return this._codigoJob;
+  }
+
+  /**
+   * Identificador visual único combinando Raça + Classe (ex.: `"vira-lata-guerreiro-poste"`),
+   * cobrindo exatamente as 13 combinações válidas + `"don-bigode"` para o Chefão.
+   */
+  public get spriteVarianteId(): string {
+    if (this._codigoJob === null) {
+      return this._spriteId;
+    }
+    return `${this._raca.codigo.replace(/_/g, "-")}-${this._spriteId}`;
   }
 
   public estaVivo(): boolean {

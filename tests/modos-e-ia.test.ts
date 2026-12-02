@@ -51,7 +51,7 @@ describe("Petiscos/Relíquias, IA Tática (Lente Humana) e 4 Modos de Batalha", 
     const g1 = new GuerreiroDaLuzDePoste({
       id: 10,
       nome: "Léo",
-      raca: RACAS_GATO.siames,
+      raca: RACAS_GATO.laranja,
       geradorAleatorio: () => 0.99,
     });
     const g2 = new MagoNegroDeCaldeirao({
@@ -107,7 +107,7 @@ describe("Petiscos/Relíquias, IA Tática (Lente Humana) e 4 Modos de Batalha", 
     const guerreiroInimigo = new GuerreiroDaLuzDePoste({
       id: 21,
       nome: "Brutamontes",
-      raca: RACAS_GATO.maine_coon, // Velocidade 7 — age depois!
+      raca: RACAS_GATO.vira_lata, // Velocidade 13 — age depois do Siamês (20)!
       geradorAleatorio: () => 0.99,
     });
 
@@ -143,14 +143,14 @@ describe("Petiscos/Relíquias, IA Tática (Lente Humana) e 4 Modos de Batalha", 
     const guerreiro = new GuerreiroDaLuzDePoste({
       id: 30,
       nome: "Arthur",
-      raca: RACAS_GATO.siames,
+      raca: RACAS_GATO.laranja,
       posicaoInicial: "infantaria",
       geradorAleatorio: () => 0.99,
     });
     const cavaleiro = new CavaleiroSombrioDoBeco({
       id: 31,
       nome: "Garra",
-      raca: RACAS_GATO.vira_lata,
+      raca: RACAS_GATO.maine_coon,
       posicaoInicial: "infantaria",
       geradorAleatorio: () => 0.99,
     });
@@ -224,7 +224,7 @@ describe("Petiscos/Relíquias, IA Tática (Lente Humana) e 4 Modos de Batalha", 
     const suporteRetaguarda = new SacerdoteDoSache({
       id: 41,
       nome: "Bento",
-      raca: RACAS_GATO.vira_lata, // Vel 13 na Retaguarda = 13!
+      raca: RACAS_GATO.sphynx, // Vel 15 na Retaguarda > Vira-Lata (13 - 3 = 10 no Córrego)!
       posicaoInicial: "retaguarda",
       geradorAleatorio: () => 0.99,
     });
@@ -281,8 +281,8 @@ describe("Petiscos/Relíquias, IA Tática (Lente Humana) e 4 Modos de Batalha", 
     const heroi1 = new GuerreiroDaLuzDePoste({
       id: 50,
       nome: "Arthur de Poste",
-      raca: RACAS_GATO.maine_coon,
-      bonusAtaque: 18, // Calibrado para garantir vitória rápida no teste end-to-end da campanha
+      raca: RACAS_GATO.laranja,
+      bonusAtaque: 35, // Calibrado para garantir vitória rápida no teste end-to-end da campanha
       posicaoInicial: "infantaria",
       geradorAleatorio: () => 0.99,
     });
@@ -290,7 +290,7 @@ describe("Petiscos/Relíquias, IA Tática (Lente Humana) e 4 Modos de Batalha", 
       id: 51,
       nome: "Yennefer de Telha",
       raca: RACAS_GATO.sphynx,
-      nivelAzar: 20,
+      nivelAzar: 25,
       posicaoInicial: "retaguarda",
       geradorAleatorio: () => 0.99,
     });
@@ -407,7 +407,7 @@ describe("Petiscos/Relíquias, IA Tática (Lente Humana) e 4 Modos de Batalha", 
     const campeao1 = new GuerreiroDaLuzDePoste({
       id: 60,
       nome: "Lenda 1",
-      raca: RACAS_GATO.siames,
+      raca: RACAS_GATO.laranja,
       bonusAtaque: 30,
       geradorAleatorio: () => 0.99,
     });
@@ -435,14 +435,14 @@ describe("Petiscos/Relíquias, IA Tática (Lente Humana) e 4 Modos de Batalha", 
     const a1 = new GuerreiroDaLuzDePoste({
       id: 70,
       nome: "Zorro",
-      raca: RACAS_GATO.siames,
+      raca: RACAS_GATO.laranja,
       posicaoInicial: "infantaria",
       geradorAleatorio: () => 0.99,
     });
     const a2 = new CavaleiroSombrioDoBeco({
       id: 71,
       nome: "Fumaça",
-      raca: RACAS_GATO.vira_lata,
+      raca: RACAS_GATO.maine_coon,
       posicaoInicial: "infantaria",
       geradorAleatorio: () => 0.99,
     });
@@ -496,7 +496,7 @@ describe("Petiscos/Relíquias, IA Tática (Lente Humana) e 4 Modos de Batalha", 
     const gatoTeste = new GuerreiroDaLuzDePoste({
       id: 74,
       nome: "Parkour",
-      raca: RACAS_GATO.siames,
+      raca: RACAS_GATO.laranja,
       posicaoInicial: "infantaria",
       geradorAleatorio: () => 0.99,
     });

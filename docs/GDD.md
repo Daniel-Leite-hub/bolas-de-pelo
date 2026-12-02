@@ -52,13 +52,13 @@ Substitui barras grandes de mana (`0–100`) por pontos discretos (`0–5`, ou `
 
 ### Ritmo Rápido & Separação Composição (`RacaGato`) × Herança (`Gato`)
 - **Ritmo de Combate:** Calibrado para **3–5 turnos** no Duelo 1v1, **4–6 rodadas** no 4v4 e **6–8 rodadas** no Boss (Vida base entre `55–95 HP` e Defesa linear `defesa × 0,35`).
-- **6 Raças Reimaginadas (`RacaGato` — Composição):** cada raça define os **7 atributos iniciais** (`Vida`, `Pontos de Garra`, `Força`, `Defesa`, `Velocidade`, `Furtividade`, `Inteligência`) **+ 1 Bônus e 1 Fraqueza Cômica** baseados na biologia/cultura felina:
-  1. **Vira-Lata (SRD):** equilibrado (`72 HP`); `+20%` curas recebidas / `Cochilo` gera `+2` pts (dorme de olho aberto).
-  2. **Laranja:** caótico (`74 HP`, `For 23`, `3/5` pts); no susto não perde pontos e ganha `Fúria` / `Afiar Garras` sem escudo (se distrai).
-  3. **Maine Coon:** colosso (`95 HP`, `For 22`, `Def 14`, `Vel 7`); imune a empurrão de linha / `+15%` dano sofrido à distância (alvo gigante).
-  4. **Persa:** aristocrata (`80 HP`, `Def 16`, `Int 17`, `2/6` pts); `Cochilo` cura `+12` HP / `-10%` dano em ataques básicos (preserva a manicure).
-  5. **Siamês:** acrobata (`60 HP`, `Vel 20`, `Furt 19`); 1º ataque na luta dá `+25%` de dano / `+15%` dano sofrido corpo a corpo (corpo esguio).
-  6. **Sphynx:** telepata pelado (`55 HP`, `Def 4`, `Int 23`, `3/6` pts); `+20%` potência em habilidades de Inteligência / `+25%` dano de `Sangramento` e `+15%` no frio do `Pequeno Córrego`.
+- **6 Raças Reimaginadas (`RacaGato` — Composição) e Restrição de Classes (13 Combinações Blindadas):** cada raça define os **7 atributos iniciais** (`Vida`, `Pontos de Garra`, `Força`, `Defesa`, `Velocidade`, `Furtividade`, `Inteligência`), **1 Bônus + 1 Fraqueza Cômica** e a lista **blindada no domínio** de classes permitidas (lançando `CombinacaoRacaClasseError` para as 23 combinações proibidas):
+  1. **Vira-Lata (SRD)** *(versátil da rua — 3 classes: Guerreiro, Fortaleza, Ninja)*: equilibrado (`72 HP`); `+20%` curas recebidas / `Cochilo` gera `+2` pts (dorme de olho aberto).
+  2. **Laranja** *(2 classes: Cavaleiro Sombrio, Guerreiro)*: caótico (`74 HP`, `For 23`, `3/5` pts); no susto não perde pontos e ganha `Fúria` / `Afiar Garras` sem escudo (se distrai).
+  3. **Maine Coon** *(2 classes: Fortaleza, Cavaleiro Sombrio)*: colosso (`95 HP`, `For 22`, `Def 14`, `Vel 7`); imune a empurrão de linha / `+15%` dano sofrido à distância (alvo gigante).
+  4. **Persa** *(2 classes: Sacerdote, Mago Negro)*: aristocrata (`80 HP`, `Def 16`, `Int 17`, `2/6` pts); `Cochilo` cura `+12` HP / `-10%` dano em ataques básicos (preserva a manicure).
+  5. **Siamês** *(2 classes: Ninja, Mago Negro)*: acrobata (`60 HP`, `Vel 20`, `Furt 19`); 1º ataque na luta dá `+25%` de dano / `+15%` dano sofrido corpo a corpo (corpo esguio).
+  6. **Sphynx** *(2 classes: Mago Negro, Sacerdote)*: telepata pelado (`55 HP`, `Def 4`, `Int 23`, `3/6` pts); `+20%` potência em habilidades de Inteligência / `+25%` dano de `Sangramento` e `+15%` no frio do `Pequeno Córrego`.
 
 ### Os 6 Jobs de Paródia JRPG (Zero Sobreposição) + 1 Chefão Final
 1. `GuerreiroDaLuzDePoste` *(ex-`Guerreiro`)* — **Hero / Warrior of Light:** `_bonusAtaque` via `super.atacar()` + *Corte da Espinha Sagrada* quebra *Pelo Blindado* do alvo e ativa *Arrepiado*.

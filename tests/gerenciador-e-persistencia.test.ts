@@ -6,11 +6,23 @@ import {
   criarGato,
   GerenciadorJogo,
   LISTA_JOBS_GATO,
+  listarCombinacoesRacaClasseValidas,
+  listarJobsPermitidosParaRaca,
   PersistenciaService,
   type MensagemCanalPartida,
 } from "../src/application";
 import {
+  FortalezaDeLata,
+  GatoChefe,
+  LISTA_RACAS_GATO,
+  MagoNegroDeCaldeirao,
+  NinjaDoTelhado,
+  RACAS_GATO,
+  TODOS_CODIGOS_JOB_GATO,
+} from "../src/domain/entities";
+import {
   BatalhaInvalidaError,
+  CombinacaoRacaClasseError,
   JogadorDuplicadoError,
   JogadorNaoEncontradoError,
 } from "../src/domain/exceptions";
@@ -214,5 +226,90 @@ describe("Camada de Aplicação — GerenciadorJogo, FabricaGatos, PersistenciaS
     cancelar();
     await canal.desconectar();
     expect(canal.conectado).toBe(false);
+  });
+
+  it("blinda a matriz de exatamente 13 combinações Raça×Classe (bloqueando as 23 inválidas no domínio e na fábrica)", () => {
+    const validas = listarCombinacoesRacaClasseValidas();
+    expect(validas).toHaveLength(13);
+
+    // Cada uma das 6 classes deve ser acessível por pelo menos 2 raças
+    for (const codigoJob of TODOS_CODIGOS_JOB_GATO) {
+      const qtdRacas = validas.filter((c) => c.codigoJob === codigoJob).length;
+      expect(qtdRacas).toBeGreaterThanOrEqual(2);
+    }
+
+    // Vira-Lata tem 3 classes (versátil da rua); demais 5 raças têm exatamente 2
+    expect(listarJobsPermitidosParaRaca("vira_lata")).toHaveLength(3);
+    expect(listarJobsPermitidosParaRaca("laranja")).toHaveLength(2);
+    expect(listarJobsPermitidosParaRaca("maine_coon")).toHaveLength(2);
+    expect(listarJobsPermitidosParaRaca("persa")).toHaveLength(2);
+    expect(listarJobsPermitidosParaRaca("siames")).toHaveLength(2);
+    expect(listarJobsPermitidosParaRaca("sphynx")).toHaveLength(2);
+
+    // Testa exaustivamente todos os 36 pares (6 raças × 6 classes) via fábrica
+    let criadas = 0;
+    let bloqueadas = 0;
+    let proximoId = 500;
+    const spritesVariantes = new Set<string>();
+
+    for (const raca of LISTA_RACAS_GATO) {
+      for (const codigoJob of TODOS_CODIGOS_JOB_GATO) {
+        proximoId += 1;
+        if (raca.permiteClasse(codigoJob)) {
+          const gato = criarGato({
+            id: proximoId,
+            nome: `Teste ${raca.codigo} ${codigoJob}`,
+            codigoRaca: raca.codigo,
+            codigoJob,
+          });
+          expect(gato.codigoJob).toBe(codigoJob);
+          spritesVariantes.add(gato.spriteVarianteId);
+          criadas += 1;
+        } else {
+          expect(() =>
+            criarGato({
+              id: proximoId,
+              nome: `Proibido ${raca.codigo} ${codigoJob}`,
+              codigoRaca: raca.codigo,
+              codigoJob,
+            })
+          ).toThrow(CombinacaoRacaClasseError);
+          bloqueadas += 1;
+        }
+      }
+    }
+
+    expect(criadas).toBe(13);
+    expect(bloqueadas).toBe(23);
+    expect(spritesVariantes.size).toBe(13);
+
+    // Blindagem direta nos construtores de domínio (impossível burlar mesmo fora da fábrica!)
+    expect(
+      () => new MagoNegroDeCaldeirao({ id: 801, nome: "Laranja Mago", raca: RACAS_GATO.laranja })
+    ).toThrow(CombinacaoRacaClasseError);
+    expect(
+      () => new FortalezaDeLata({ id: 802, nome: "Persa Lixeira", raca: RACAS_GATO.persa })
+    ).toThrow(CombinacaoRacaClasseError);
+    expect(
+      () => new NinjaDoTelhado({ id: 803, nome: "Maine Coon Ninja", raca: RACAS_GATO.maine_coon })
+    ).toThrow(CombinacaoRacaClasseError);
+
+    // Chefão preserva sprite próprio
+    const chefe = new GatoChefe({ id: 900 });
+    expect(chefe.spriteVarianteId).toBe("don-bigode");
+
+    // GerenciadorJogo também propaga CombinacaoRacaClasseError sem cadastrar o gato
+    const gerenciador = new GerenciadorJogo({
+      persistencia: new PersistenciaService(new ArmazenamentoMemoria()),
+    });
+    expect(() =>
+      gerenciador.cadastrarGato({
+        id: 77,
+        nome: "Sphynx Tanque",
+        codigoRaca: "sphynx",
+        codigoJob: "fortaleza_lata",
+      })
+    ).toThrow(CombinacaoRacaClasseError);
+    expect(gerenciador.listarGatos()).toHaveLength(0);
   });
 });

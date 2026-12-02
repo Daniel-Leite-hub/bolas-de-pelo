@@ -6,7 +6,7 @@ import type {
   PosicaoFormacao,
 } from "../types/CombateTypes";
 import { Gato } from "./Gato";
-import type { RacaGato } from "./RacaGato";
+import { RACAS_GATO, type RacaGato } from "./RacaGato";
 
 export interface OpcoesGuerreiroDaLuzDePoste {
   readonly id: number;
@@ -32,9 +32,10 @@ export class GuerreiroDaLuzDePoste extends Gato {
     super({
       id: opcoes.id,
       nome: opcoes.nome,
+      codigoJob: "guerreiro_luz_poste",
+      raca: opcoes.raca ?? RACAS_GATO.vira_lata,
       alcance: "corpo_a_corpo",
       spriteId: "guerreiro-poste",
-      ...(opcoes.raca ? { raca: opcoes.raca } : {}),
       ...(opcoes.apelidoGangue ? { apelidoGangue: opcoes.apelidoGangue } : {}),
       ...(opcoes.posicaoInicial ? { posicaoInicial: opcoes.posicaoInicial } : {}),
       ...(opcoes.geradorAleatorio ? { geradorAleatorio: opcoes.geradorAleatorio } : {}),

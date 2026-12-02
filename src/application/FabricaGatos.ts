@@ -3,6 +3,7 @@ import {
   FortalezaDeLata,
   Gato,
   GuerreiroDaLuzDePoste,
+  LISTA_RACAS_GATO,
   MagoNegroDeCaldeirao,
   NinjaDoTelhado,
   obterRacaPorCodigo,
@@ -12,17 +13,21 @@ import {
 import { BatalhaInvalidaError } from "../domain/exceptions";
 import type {
   AlcanceAtaque,
+  CodigoJobGato,
   GeradorAleatorio,
   PosicaoFormacao,
 } from "../domain/types/CombateTypes";
 
-export type CodigoJobGato =
-  | "guerreiro_luz_poste"
-  | "mago_negro_caldeirao"
-  | "ninja_telhado"
-  | "cavaleiro_sombrio_beco"
-  | "sacerdote_sache"
-  | "fortaleza_lata";
+export type { CodigoJobGato };
+
+export interface CombinacaoRacaClasseInfo {
+  readonly codigoRaca: CodigoRacaGato;
+  readonly nomeRaca: string;
+  readonly codigoJob: CodigoJobGato;
+  readonly nomeJob: string;
+  readonly spriteBaseId: string;
+  readonly spriteVarianteId: string;
+}
 
 export interface MetadadosJobGato {
   readonly codigo: CodigoJobGato;
@@ -137,6 +142,29 @@ export function obterMetadadosJob(codigo: CodigoJobGato): MetadadosJobGato {
   return JOBS_GATO[codigo];
 }
 
+export function listarJobsPermitidosParaRaca(codigoRaca: CodigoRacaGato): MetadadosJobGato[] {
+  const raca = obterRacaPorCodigo(codigoRaca);
+  return raca.classesPermitidas.map((codigoJob) => JOBS_GATO[codigoJob]);
+}
+
+export function listarCombinacoesRacaClasseValidas(): CombinacaoRacaClasseInfo[] {
+  const combinacoes: CombinacaoRacaClasseInfo[] = [];
+  for (const raca of LISTA_RACAS_GATO) {
+    for (const codigoJob of raca.classesPermitidas) {
+      const meta = JOBS_GATO[codigoJob];
+      combinacoes.push({
+        codigoRaca: raca.codigo,
+        nomeRaca: raca.nome,
+        codigoJob,
+        nomeJob: meta.nome,
+        spriteBaseId: meta.spriteId,
+        spriteVarianteId: `${raca.codigo.replace(/_/g, "-")}-${meta.spriteId}`,
+      });
+    }
+  }
+  return combinacoes;
+}
+
 export function criarGato(
   dados: DadosCadastroGato,
   geradorAleatorio?: GeradorAleatorio
@@ -151,6 +179,7 @@ export function criarGato(
   }
 
   const raca = obterRacaPorCodigo(dados.codigoRaca);
+  raca.validarClassePermitida(dados.codigoJob);
   const opcoesBase = {
     id: dados.id,
     nome: nomeLimpo,

@@ -335,7 +335,7 @@ export const ATOS_CAMPANHA: readonly DefinicaoAtoCampanha[] = [
     },
     criarInimigos: (rng) =>
       new Esquadrao("Guarda Real do Córrego", [
-        new GuerreiroDaLuzDePoste({
+        new CavaleiroSombrioDoBeco({
           id: 9401,
           nome: "General Paçoca",
           raca: RACAS_GATO.maine_coon,

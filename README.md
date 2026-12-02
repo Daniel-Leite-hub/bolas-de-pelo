@@ -36,7 +36,7 @@ O design do jogo segue os ensinamentos de **Masahiro Sakurai** (*Risk & Reward*,
   - **Factory & Port/Adapter:** `FabricaGatos`, `PersistenciaService` e `CanalPartida` (`CanalLocal` pronto para adaptador online).
 - **Documentação Técnica Viva:**
   - [Game Design Document (docs/GDD.md)](docs/GDD.md)
-  - [Registro de Decisões Técnicas — ADRs 001 a 014 (docs/decisoes-tecnicas.md)](docs/decisoes-tecnicas.md)
+  - [Registro de Decisões Técnicas — ADRs 001 a 015 (docs/decisoes-tecnicas.md)](docs/decisoes-tecnicas.md)
   - [Diário de Utilização de IA (docs/diario-ia.md)](docs/diario-ia.md)
 
 ---
@@ -45,23 +45,23 @@ O design do jogo segue os ensinamentos de **Masahiro Sakurai** (*Risk & Reward*,
 
 ### Status do Desenvolvimento (Incremental)
 - [x] **Fase 0:** Repositório GitHub criado com código original da `Atividade Revisao 2` selado na tag `baseline`.
-- [x] **Fase 1:** Infraestrutura web (`Vite + TypeScript strict + Vitest + GitHub Pages`) e hierarquia de **6 exceções personalizadas**.
+- [x] **Fase 1:** Infraestrutura web (`Vite + TypeScript strict + Vitest + GitHub Pages`) e hierarquia de exceções personalizadas (`DominioError`).
 - [x] **Fase 2 (+ Refatoração 2.5):** Domínio completo de `Gato`, **6 Raças Reimaginadas** com trade-offs cômicos, **6 Jobs de Paródia JRPG + Chefão Don Bigode**, **4 Efeitos de Status**, **Pontos de Garra** e calibração de **lutas rápidas**.
-- [x] **Fase 3 (Completa — Passos 3A, 3B e 3C):** Formação 2×2 (`Esquadrao`), Ciclo Dia ↔ Noite, 4 Elementos Interativos, 5 Terrenos da Cidade, 6 Relíquias Passivas, IA Tática (com previsão para Lente Humana), **Pulo em Bando**, **Hora da Ração**, **4 Modos de Jogo** (`Duelo`, `Campanha Épica`, `5 Desafios Táticos` e `Multiplayer Solo/Equipe/Co-op`), `GerenciadorJogo`, `PersistenciaService`, `CanalPartida` e limpeza do código legado (**37 testes automatizados em 7 suítes**).
-- [ ] **Fase 4 (Próxima):** Arte em Pixel Art + ilustrações de cenários, áudio retrô 8-bit (Web Audio API) e Interface Web completa (Offline-First + porta preparada para sala online).
+- [x] **Fase 3 (Completa — Passos 3A, 3B, 3C + Blindagem Raça×Classe):** Formação 2×2 (`Esquadrao`), Ciclo Dia ↔ Noite, 4 Elementos Interativos, 5 Terrenos da Cidade, 6 Relíquias Passivas, IA Tática (com previsão para Lente Humana), **Pulo em Bando**, **Hora da Ração**, **4 Modos de Jogo** (`Duelo`, `Campanha Épica`, `5 Desafios Táticos` e `Multiplayer Solo/Equipe/Co-op`), `GerenciadorJogo`, `PersistenciaService`, `CanalPartida` e **matriz blindada de 13 combinações Raça×Classe** com `CombinacaoRacaClasseError` (**39 testes automatizados em 7 suítes**).
+- [ ] **Fase 4 (Próxima):** Arte visual (13 variantes Raça+Classe + Don Bigode + 5 cenários + mapa), áudio retrô 8-bit (Web Audio API) e Interface Web completa (Offline-First + porta preparada para sala online).
 - [ ] **Fase 5:** Polimento final, verificação E2E, revisão da documentação e selagem da tag `v1.0.0`.
 
-### 3.1. As 6 Raças Reimaginadas (`RacaGato` — 7 Atributos + Trade-off Sakurai)
-Calibradas para **batalhas rápidas** (`55–95 HP`, fórmula linear de Defesa `defesa × 0,35`), com traços felinos reais transformados em status e trade-offs cômicos:
+### 3.1. As 6 Raças Reimaginadas (`RacaGato` — 7 Atributos, Trade-off e 13 Combinações Blindadas)
+Calibradas para **batalhas rápidas** (`55–95 HP`, fórmula linear de Defesa `defesa × 0,35`), cada raça define sua lista **blindada no domínio** de classes permitidas (reduzindo de 36 para **13 combinações** de alta identidade; as 23 combinações proibidas lançam `CombinacaoRacaClasseError`):
 
-| Raça | Vida | Garra | For | Def | Vel | Furt | Int | Bônus Racial | Fraqueza Cômica |
+| Raça | Vida | Garra | For | Def | Vel | Furt | Int | Classes Permitidas | Bônus Racial / Fraqueza Cômica |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :--- | :--- |
-| **Vira-Lata (SRD)** | 72 | 2/5 | 18 | 10 | 13 | 13 | 13 | **Estômago de Ferro:** `+20%` em qualquer cura recebida | **Olho Aberto:** `Cochilo da Tarde` dá `+2` pts (em vez de `+3`) |
-| **Laranja** | 74 | 3/5 | 23 | 6 | 15 | 5 | 6 | **Um Neurônio Só:** no susto não perde pontos e ganha `Fúria` (1 turno) | **Borboleta:** `Afiar Garras` não concede `Pelo Blindado` |
-| **Maine Coon** | 95 | 2/5 | 22 | 14 | 7 | 4 | 10 | **Peso Pesado:** imune a empurrão/inversão forçada de linha | **Alvo Gigante:** sofre `+15%` de dano à distância |
-| **Persa** | 80 | 2/6 | 13 | 16 | 6 | 8 | 17 | **Soneca Real:** `Cochilo da Tarde` também cura `+12` HP | **Manicure:** `-10%` de dano em ataques básicos |
-| **Siamês** | 60 | 2/5 | 16 | 6 | 20 | 19 | 15 | **Bote Acrobático:** 1º ataque da luta causa `+25%` de dano | **Corpo Esguio:** sofre `+15%` de dano corpo a corpo |
-| **Sphynx** | 55 | 3/6 | 12 | 4 | 15 | 14 | 23 | **Mente Psiônica:** `+20%` em habilidades de Inteligência | **Sem Pelo:** `+25%` em `Sangramento` e `+15%` no frio do Córrego |
+| **Vira-Lata (SRD)** | 72 | 2/5 | 18 | 10 | 13 | 13 | 13 | **Guerreiro**, **Fortaleza**, **Ninja** *(versátil — 3)* | **+20%** em curas / `Cochilo` dá `+2` pts (olho aberto) |
+| **Laranja** | 74 | 3/5 | 23 | 6 | 15 | 5 | 6 | **Cavaleiro Sombrio**, **Guerreiro** | Susto vira **Fúria** sem perder pts / `Afiar` sem escudo |
+| **Maine Coon** | 95 | 2/5 | 22 | 14 | 7 | 4 | 10 | **Fortaleza**, **Cavaleiro Sombrio** | **Imune** a empurrão de linha / `+15%` dano à distância |
+| **Persa** | 80 | 2/6 | 13 | 16 | 6 | 8 | 17 | **Sacerdote**, **Mago Negro** | `Cochilo` cura **+12 HP** / `-10%` ataque básico (manicure) |
+| **Siamês** | 60 | 2/5 | 16 | 6 | 20 | 19 | 15 | **Ninja**, **Mago Negro** | 1º ataque **+25%** dano / `+15%` dano corpo a corpo |
+| **Sphynx** | 55 | 3/6 | 12 | 4 | 15 | 14 | 23 | **Mago Negro**, **Sacerdote** | **+20%** poder em Int / `+25%` Sangramento e `+15%` frio |
 
 ### 3.2. Os 6 Jobs de Paródia JRPG (Zero Sobreposição) + Chefão Final
 | Classe (`src/domain/entities/`) | Paródia JRPG / Linha Ideal | Mecânica Exclusiva & Habilidade Especial |
@@ -87,7 +87,7 @@ Calibradas para **batalhas rápidas** (`55–95 HP`, fórmula linear de Defesa `
 - **5 Terrenos (`src/domain/territories/`):** `RuaDasCasas` (sustos não-letais de trânsito ao cruzar corpo a corpo), `AreaGramada` (`+10` cura no Cochilo + bônus Infantaria), `TerrenoBaldio` (`+15%` furtivo/Retaguarda), `PequenoCorrego` (terreno frio que pune Sphynx, `-3` Velocidade na Infantaria, `+15%` distância e lava `Sangramento`) e `QuintalDoCachorro` (Rex late nas rodadas pares de Dia e dorme à Noite).
 - **4 Elementos Disputáveis (`ElementoCenario`):** `CarneNoVaral`, `LixeiraDoBeco`, `ArvoreDaPraca` e `MulherQueAlimentaGatos` (*Dona Lurdes*, exclusiva do Dia).
 - **4 Efeitos de Status (`EfeitoStatus`):** `SangramentoEffect` (*Arranhado*, 10 DoT direto), `DoenteEffect` (*Adoentado*, debuff puro sem DoT), `FuriaEffect` (*Arrepiado*, +30% atk) e `EscudoPeloEffect` (*Pelo Blindado*, -35% dano direto).
-- **6 Exceções Personalizadas (`DominioError`):** `JogadorDuplicadoError`, `JogadorNaoEncontradoError`, `JogadorDerrotadoError`, `EnergiaInsuficienteError`, `BatalhaInvalidaError` e `AlvoInvalidoError`.
+- **7 Exceções Personalizadas (`DominioError`):** `JogadorDuplicadoError`, `JogadorNaoEncontradoError`, `JogadorDerrotadoError`, `EnergiaInsuficienteError`, `BatalhaInvalidaError`, `AlvoInvalidoError` e `CombinacaoRacaClasseError`.
 
 ---
 
@@ -100,7 +100,7 @@ Calibradas para **batalhas rápidas** (`55–95 HP`, fórmula linear de Defesa `
    - **Inversão de Flanco 180°:** habilidades viram `Infantaria ↔ Retaguarda` no meio da luta.
    - **Lente Felina ↔ Lente Humana:** alterna entre a saga épica e o humor cotidiano — revelando a **intenção exata sabotável da IA** (PvE) ou o **Radar do Bairro + Alerta de Ameaças Públicas** (PvP).
 4. **Sustos do Bairro sem Violência (`reagirAoSusto()`):** carros/motos e latidos causam apenas sustos — evitáveis com `Furtividade`, bloqueados pela `FortalezaDeLata` ou convertidos em `Fúria` pelo gato `Laranja`.
-5. **Engenharia Documentada com ADRs:** 14 registros formais em [docs/decisoes-tecnicas.md](docs/decisoes-tecnicas.md) + arquitetura hexagonal pronta para sala online (`CanalPartida`).
+5. **Engenharia Documentada com ADRs:** 15 registros formais em [docs/decisoes-tecnicas.md](docs/decisoes-tecnicas.md) + arquitetura hexagonal pronta para sala online (`CanalPartida`).
 
 ---
 
@@ -119,6 +119,7 @@ classDiagram
     DominioError <|-- EnergiaInsuficienteError
     DominioError <|-- BatalhaInvalidaError
     DominioError <|-- AlvoInvalidoError
+    DominioError <|-- CombinacaoRacaClasseError
 
     class RacaGato {
         -_codigo: CodigoRacaGato
@@ -129,6 +130,9 @@ classDiagram
         -_furtividadeBase: number
         -_inteligenciaBase: number
         -_peculiaridade: PeculiaridadeRacial
+        -_classesPermitidas: CodigoJobGato[]
+        +permiteClasse(codigoJob)
+        +validarClassePermitida(codigoJob)
     }
 
     class EfeitoStatus {
@@ -343,14 +347,14 @@ npm run build
 npm test
 ```
 
-**Cenários automatizados atuais (37 testes em 7 suítes — Vitest):**
-- `tests/excecoes.test.ts` (5 testes): herança, encapsulamento e captura polimórfica das 6 exceções em `DominioError`.
+**Cenários automatizados atuais (39 testes em 7 suítes — Vitest):**
+- `tests/excecoes.test.ts` (6 testes): herança, encapsulamento e captura polimórfica das 7 exceções em `DominioError` (incluindo `CombinacaoRacaClasseError`).
 - `tests/gato-e-status.test.ts` (6 testes): 6 raças calibradas, todos os 6 pares de Bônus + Fraqueza Cômica racial, Defesa `0,35×`, Pontos de Garra, `reagirAoSusto`, exceções e diferenciação `Sangramento` × `Adoentado`.
 - `tests/classes-base-evoluidas.test.ts` (3 testes): `GuerreiroDaLuzDePoste` (quebra de escudo + vantagem Infantaria) e `MagoNegroDeCaldeirao` (`Sexta-Feira 13`, bônus Sphynx `+20%` Inteligência e `Mau-Olhado`).
 - `tests/classes-novas-e-chefe.test.ts` (6 testes): `NinjaDoTelhado` (incluindo imunidade *Peso Pesado* do Maine Coon), `CavaleiroSombrioDoBeco`, `SacerdoteDoSache`, `FortalezaDeLata`, simulação de ritmo rápido em duelo 1v1 e `GatoChefe` (**Don Bigode**, `165 HP` + Fase 2).
 - `tests/formacao-ciclo-terrenos.test.ts` (5 testes): `Esquadrao` 2×2 (cobertura + `REPOSICIONAR` sem perder turno), `CicloDiaNoite` (virada a cada 2 rodadas), 4 `ElementoCenario` e regras específicas dos 5 `TerrenoCidade`.
 - `tests/modos-e-ia.test.ts` (8 testes): Draft de `PetiscoReliquia`, previsão sabotável da `EstrategiaIA` na Lente Humana, **Pulo em Bando**, **Hora da Ração**, `ModoDuelo`, Campanha completa de 5 atos até o **Epílogo do Dono**, **5 Desafios Táticos** (incluindo Don Bigode Fase 2 e Rank S/A/B) e `ModoMultiplayer` Co-op + Vizinhança.
-- `tests/gerenciador-e-persistencia.test.ts` (4 testes): `FabricaGatos` + Elenco Demo 6×6, `GerenciadorJogo` (`JogadorDuplicadoError`, `JogadorNaoEncontradoError`, Ranking), round-trip de `PersistenciaService` (incluindo recuperação de JSON corrompido) e `CanalLocal` + `ContadorVotosVizinhanca`.
+- `tests/gerenciador-e-persistencia.test.ts` (5 testes): `FabricaGatos` + Elenco Demo 6×6, **validação exaustiva dos 36 pares Raça×Classe (13 permitidos, 23 bloqueados por `CombinacaoRacaClasseError`)**, `GerenciadorJogo`, round-trip de `PersistenciaService` e `CanalLocal` + `ContadorVotosVizinhanca`.
 
 ### Publicação Online
 - **URL publicada (GitHub Pages):** https://daniel-leite-hub.github.io/bolas-de-pelo/

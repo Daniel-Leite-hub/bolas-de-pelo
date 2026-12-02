@@ -208,14 +208,14 @@ export const CATALOGO_DESAFIOS: readonly DefinicaoDesafioTatico[] = [
       new MagoNegroDeCaldeirao({
         id: 7302,
         nome: "Sábio da Margem",
-        raca: RACAS_GATO.persa,
+        raca: RACAS_GATO.siames,
         posicaoInicial: "retaguarda",
         geradorAleatorio: rng,
       }),
       new SacerdoteDoSache({
         id: 7303,
         nome: "Irmão Caldo Quente",
-        raca: RACAS_GATO.vira_lata,
+        raca: RACAS_GATO.persa,
         posicaoInicial: "retaguarda",
         geradorAleatorio: rng,
       }),
@@ -232,7 +232,7 @@ export const CATALOGO_DESAFIOS: readonly DefinicaoDesafioTatico[] = [
         new CavaleiroSombrioDoBeco({
           id: 7922,
           nome: "Garra Rubra",
-          raca: RACAS_GATO.vira_lata,
+          raca: RACAS_GATO.maine_coon,
           posicaoInicial: "infantaria",
           geradorAleatorio: rng,
         }),
@@ -302,7 +302,7 @@ export const CATALOGO_DESAFIOS: readonly DefinicaoDesafioTatico[] = [
         new CavaleiroSombrioDoBeco({
           id: 7932,
           nome: "Mordida Noturna",
-          raca: RACAS_GATO.vira_lata,
+          raca: RACAS_GATO.maine_coon,
           posicaoInicial: "infantaria",
           geradorAleatorio: rng,
         }),

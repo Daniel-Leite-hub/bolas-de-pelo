@@ -88,3 +88,18 @@ Este documento registra as decisões críticas de arquitetura, modelagem POO e e
   3. **Porta Hexagonal `CanalPartida` (`src/application/CanalPartida.ts`):** Define mensagens serializáveis (`COMANDO_TURNO`, `VOTO_PLATEIA`, `EVENTO_VIZINHANCA`) com implementação padrão `CanalLocal` + `ContadorVotosVizinhanca` (apurando votos de até 40 espectadores), permitindo plugar Supabase Realtime / Firebase RTDB sem tocar em `src/domain`.
   4. **Remoção do Legado:** Removidos `src/jogador.ts`, `src/guerreiro.ts`, `src/mago.ts` e `src/jogo.ts` da branch `main` (preservados permanentemente na `git tag baseline`).
 - **Consequências:** A Fase 3 (motor completo + camada de aplicação) fecha 100% testada (37 testes em 7 suítes) e desacoplada, pronta para a construção de arte, áudio e interface web na Fase 4.
+
+## ADR-015 — Blindagem de Restrições de Classe por Raça (13 Combinações + `CombinacaoRacaClasseError`)
+- **Contexto:** Com 6 Raças × 6 Jobs livres, surgiam **36 combinações** — incluindo pares que contradiziam a natureza biológica/cômica das raças (como *Persa* lento como *Ninja*, ou *Sphynx* pelado dentro da *Fortaleza de Lata*) e inviabilizavam ilustrar sprites dedicados combinando Raça + Classe.
+- **Decisão:**
+  1. Reduzimos o universo de 36 para **exatamente 13 combinações válidas** (redução de 64%), respeitando os 7 atributos e a peculiaridade de cada raça, mantendo **todas as 6 classes acessíveis por pelo menos 2 raças**:
+     - **Vira-Lata (SRD)** *(versátil da rua — 3)*: `GuerreiroDaLuzDePoste`, `FortalezaDeLata`, `NinjaDoTelhado`.
+     - **Laranja** *(2)*: `CavaleiroSombrioDoBeco`, `GuerreiroDaLuzDePoste`.
+     - **Maine Coon** *(2)*: `FortalezaDeLata`, `CavaleiroSombrioDoBeco`.
+     - **Persa** *(2)*: `SacerdoteDoSache`, `MagoNegroDeCaldeirao`.
+     - **Siamês** *(2)*: `NinjaDoTelhado`, `MagoNegroDeCaldeirao`.
+     - **Sphynx** *(2)*: `MagoNegroDeCaldeirao`, `SacerdoteDoSache`.
+  2. **Blindagem no núcleo do domínio:** criada a 7ª exceção personalizada `CombinacaoRacaClasseError` (`extends DominioError`), validada diretamente em `RacaGato.validarClassePermitida()` dentro do construtor da classe abstrata `Gato` (e também exposta em `FabricaGatos` via `listarJobsPermitidosParaRaca()` e `listarCombinacoesRacaClasseValidas()`).
+  3. Cada um dos 6 Jobs define sua raça-assinatura como padrão quando `raca` não é informada, e `Gato.spriteVarianteId` gera o identificador visual único Raça+Classe (`<raca>-<spriteId>`) para suportar até **13 sprites únicos + `don-bigode`** na Fase 4.
+  4. Alinhamos todos os inimigos/times recomendados de `ModoCampanhaCidade` e `ModoDesafiosTaticos` à matriz de 13 combinações.
+- **Consequências:** Identidade forte por raça, nova regra de negócio blindada por POO e exceção dedicada, interface de cadastro mais clara e produção artística 64% mais enxuta e expressiva (validado com teste exaustivo dos 36 pares em Vitest — 39 testes passando).

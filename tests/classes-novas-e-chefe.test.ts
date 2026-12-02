@@ -63,7 +63,7 @@ describe("6 Jobs JRPG (Zero Sobreposicao) e Rei Demonio do Quarteirao (Don Bigod
     expect(alvo.efeitos).toHaveLength(0);
 
     // Contra Maine Coon (Peso Pesado): recebe o dano critico, mas NAO muda de linha!
-    const colosso = new GuerreiroDaLuzDePoste({
+    const colosso = new CavaleiroSombrioDoBeco({
       id: 3,
       nome: "Gigante",
       raca: RACAS_GATO.maine_coon,
@@ -82,7 +82,7 @@ describe("6 Jobs JRPG (Zero Sobreposicao) e Rei Demonio do Quarteirao (Don Bigod
       raca: RACA_TESTE,
       taxaDreno: 0.3,
     });
-    const alvo = new GuerreiroDaLuzDePoste({
+    const alvo = new CavaleiroSombrioDoBeco({
       id: 7,
       nome: "Alvo",
       raca: RACAS_GATO.maine_coon,

@@ -6,7 +6,7 @@ import type {
   PosicaoFormacao,
 } from "../types/CombateTypes";
 import { Gato } from "./Gato";
-import type { RacaGato } from "./RacaGato";
+import { RACAS_GATO, type RacaGato } from "./RacaGato";
 
 export interface OpcoesMagoNegroDeCaldeirao {
   readonly id: number;
@@ -34,11 +34,12 @@ export class MagoNegroDeCaldeirao extends Gato {
     super({
       id: opcoes.id,
       nome: opcoes.nome,
+      codigoJob: "mago_negro_caldeirao",
+      raca: opcoes.raca ?? RACAS_GATO.sphynx,
       alcance: "distancia",
       ajustePontosIniciais: 1,
       ajustePontosMaximos: 1,
       spriteId: "mago-caldeirao",
-      ...(opcoes.raca ? { raca: opcoes.raca } : {}),
       ...(opcoes.apelidoGangue ? { apelidoGangue: opcoes.apelidoGangue } : {}),
       ...(opcoes.posicaoInicial ? { posicaoInicial: opcoes.posicaoInicial } : {}),
       ...(opcoes.geradorAleatorio ? { geradorAleatorio: opcoes.geradorAleatorio } : {}),

@@ -1,5 +1,13 @@
 export type TipoEfeitoStatus = "buff" | "debuff";
 
+export type CodigoJobGato =
+  | "guerreiro_luz_poste"
+  | "mago_negro_caldeirao"
+  | "ninja_telhado"
+  | "cavaleiro_sombrio_beco"
+  | "sacerdote_sache"
+  | "fortaleza_lata";
+
 export type PosicaoFormacao = "infantaria" | "retaguarda";
 
 export type AlcanceAtaque = "corpo_a_corpo" | "distancia" | "furtivo";

@@ -7,7 +7,7 @@ import type {
   ResultadoDano,
 } from "../types/CombateTypes";
 import { Gato } from "./Gato";
-import type { RacaGato } from "./RacaGato";
+import { RACAS_GATO, type RacaGato } from "./RacaGato";
 
 export interface OpcoesNinjaDoTelhado {
   readonly id: number;
@@ -36,9 +36,10 @@ export class NinjaDoTelhado extends Gato {
     super({
       id: opcoes.id,
       nome: opcoes.nome,
+      codigoJob: "ninja_telhado",
+      raca: opcoes.raca ?? RACAS_GATO.siames,
       alcance: "furtivo",
       spriteId: "ninja-telhado",
-      ...(opcoes.raca ? { raca: opcoes.raca } : {}),
       ...(opcoes.apelidoGangue ? { apelidoGangue: opcoes.apelidoGangue } : {}),
       ...(opcoes.posicaoInicial ? { posicaoInicial: opcoes.posicaoInicial } : {}),
       ...(opcoes.geradorAleatorio ? { geradorAleatorio: opcoes.geradorAleatorio } : {}),

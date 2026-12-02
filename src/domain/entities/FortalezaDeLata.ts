@@ -7,7 +7,7 @@ import type {
   ResultadoDano,
 } from "../types/CombateTypes";
 import { Gato } from "./Gato";
-import type { RacaGato } from "./RacaGato";
+import { RACAS_GATO, type RacaGato } from "./RacaGato";
 
 export interface OpcoesFortalezaDeLata {
   readonly id: number;
@@ -39,9 +39,10 @@ export class FortalezaDeLata extends Gato {
     super({
       id: opcoes.id,
       nome: opcoes.nome,
+      codigoJob: "fortaleza_lata",
+      raca: opcoes.raca ?? RACAS_GATO.maine_coon,
       alcance: "corpo_a_corpo",
       spriteId: "fortaleza-lata",
-      ...(opcoes.raca ? { raca: opcoes.raca } : {}),
       ...(opcoes.apelidoGangue ? { apelidoGangue: opcoes.apelidoGangue } : {}),
       ...(opcoes.posicaoInicial ? { posicaoInicial: opcoes.posicaoInicial } : {}),
       ...(opcoes.geradorAleatorio ? { geradorAleatorio: opcoes.geradorAleatorio } : {}),

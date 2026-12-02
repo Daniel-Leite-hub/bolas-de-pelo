@@ -6,7 +6,7 @@ import type {
   PosicaoFormacao,
 } from "../types/CombateTypes";
 import { Gato } from "./Gato";
-import type { RacaGato } from "./RacaGato";
+import { RACAS_GATO, type RacaGato } from "./RacaGato";
 
 export interface OpcoesCavaleiroSombrioDoBeco {
   readonly id: number;
@@ -33,9 +33,10 @@ export class CavaleiroSombrioDoBeco extends Gato {
     super({
       id: opcoes.id,
       nome: opcoes.nome,
+      codigoJob: "cavaleiro_sombrio_beco",
+      raca: opcoes.raca ?? RACAS_GATO.laranja,
       alcance: "corpo_a_corpo",
       spriteId: "cavaleiro-sombrio",
-      ...(opcoes.raca ? { raca: opcoes.raca } : {}),
       ...(opcoes.apelidoGangue ? { apelidoGangue: opcoes.apelidoGangue } : {}),
       ...(opcoes.posicaoInicial ? { posicaoInicial: opcoes.posicaoInicial } : {}),
       ...(opcoes.geradorAleatorio ? { geradorAleatorio: opcoes.geradorAleatorio } : {}),

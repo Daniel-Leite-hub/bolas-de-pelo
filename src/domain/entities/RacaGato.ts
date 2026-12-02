@@ -1,3 +1,6 @@
+import { CombinacaoRacaClasseError } from "../exceptions";
+import type { CodigoJobGato } from "../types/CombateTypes";
+
 export type CodigoRacaGato =
   | "vira_lata"
   | "laranja"
@@ -5,6 +8,24 @@ export type CodigoRacaGato =
   | "persa"
   | "siames"
   | "sphynx";
+
+export const TODOS_CODIGOS_JOB_GATO: readonly CodigoJobGato[] = [
+  "guerreiro_luz_poste",
+  "mago_negro_caldeirao",
+  "ninja_telhado",
+  "cavaleiro_sombrio_beco",
+  "sacerdote_sache",
+  "fortaleza_lata",
+];
+
+export const NOMES_CLASSES_GATO: Readonly<Record<CodigoJobGato, string>> = {
+  guerreiro_luz_poste: "Guerreiro da Luz de Poste",
+  mago_negro_caldeirao: "Mago Negro de Caldeirão",
+  ninja_telhado: "Ninja do Telhado",
+  cavaleiro_sombrio_beco: "Cavaleiro Sombrio do Beco",
+  sacerdote_sache: "Sacerdote do Sachê",
+  fortaleza_lata: "Fortaleza de Lata",
+};
 
 export interface PeculiaridadeRacial {
   readonly titulo: string;
@@ -38,12 +59,19 @@ export interface PropsRacaGato {
   readonly pontosIniciais: number;
   readonly pontosMaximos: number;
   readonly peculiaridade: PeculiaridadeRacial;
+  /**
+   * Classes (Jobs) permitidas para esta raça.
+   * Todas as 6 raças oficiais (`RACAS_GATO`) declaram sua matriz restrita (13 combinações totais);
+   * se omitido em raças sintéticas de teste, libera os 6 Jobs.
+   */
+  readonly classesPermitidas?: readonly CodigoJobGato[];
 }
 
 /**
  * Representa a raça biológica reimaginada do gato (Composição em `Gato`).
- * Define os 7 atributos iniciais calibrados para lutas rápidas (55-95 HP) e
- * uma peculiaridade estilo Sakurai (1 bônus real + 1 fraqueza cômica).
+ * Define os 7 atributos iniciais calibrados para lutas rápidas (55-95 HP),
+ * uma peculiaridade estilo Sakurai (1 bônus real + 1 fraqueza cômica) e a
+ * lista blindada de classes permitidas para preservar a identidade de cada raça.
  */
 export class RacaGato {
   private readonly _codigo: CodigoRacaGato;
@@ -58,6 +86,7 @@ export class RacaGato {
   private readonly _pontosIniciais: number;
   private readonly _pontosMaximos: number;
   private readonly _peculiaridade: PeculiaridadeRacial;
+  private readonly _classesPermitidas: readonly CodigoJobGato[];
 
   constructor(props: PropsRacaGato) {
     this._codigo = props.codigo;
@@ -75,6 +104,9 @@ export class RacaGato {
       Math.max(0, Math.floor(props.pontosIniciais))
     );
     this._peculiaridade = { ...props.peculiaridade };
+    this._classesPermitidas = props.classesPermitidas
+      ? [...new Set(props.classesPermitidas)]
+      : [...TODOS_CODIGOS_JOB_GATO];
   }
 
   public get codigo(): CodigoRacaGato {
@@ -124,6 +156,31 @@ export class RacaGato {
   public get peculiaridade(): Readonly<PeculiaridadeRacial> {
     return this._peculiaridade;
   }
+
+  public get classesPermitidas(): readonly CodigoJobGato[] {
+    return [...this._classesPermitidas];
+  }
+
+  public permiteClasse(codigoJob: CodigoJobGato): boolean {
+    return this._classesPermitidas.includes(codigoJob);
+  }
+
+  /**
+   * Valida a compatibilidade Raça × Classe no núcleo do domínio,
+   * lançando `CombinacaoRacaClasseError` em caso de combinação proibida.
+   */
+  public validarClassePermitida(codigoJob: CodigoJobGato): void {
+    if (!this.permiteClasse(codigoJob)) {
+      throw new CombinacaoRacaClasseError(
+        this._codigo,
+        this._nome,
+        codigoJob,
+        NOMES_CLASSES_GATO[codigoJob],
+        this._classesPermitidas,
+        this._classesPermitidas.map((codigo) => NOMES_CLASSES_GATO[codigo])
+      );
+    }
+  }
 }
 
 export const RACAS_GATO: Record<CodigoRacaGato, RacaGato> = {
@@ -140,6 +197,7 @@ export const RACAS_GATO: Record<CodigoRacaGato, RacaGato> = {
     inteligenciaBase: 13,
     pontosIniciais: 2,
     pontosMaximos: 5,
+    classesPermitidas: ["guerreiro_luz_poste", "fortaleza_lata", "ninja_telhado"],
     peculiaridade: {
       titulo: "Estômago de Ferro / Olho Aberto",
       descricaoBonus: "+20% em qualquer cura recebida.",
@@ -161,6 +219,7 @@ export const RACAS_GATO: Record<CodigoRacaGato, RacaGato> = {
     inteligenciaBase: 6,
     pontosIniciais: 3,
     pontosMaximos: 5,
+    classesPermitidas: ["cavaleiro_sombrio_beco", "guerreiro_luz_poste"],
     peculiaridade: {
       titulo: "Um Neurônio Só",
       descricaoBonus: "Ao levar Susto, não perde Pontos e ganha Fúria (Arrepiado) por 1 turno.",
@@ -182,6 +241,7 @@ export const RACAS_GATO: Record<CodigoRacaGato, RacaGato> = {
     inteligenciaBase: 10,
     pontosIniciais: 2,
     pontosMaximos: 5,
+    classesPermitidas: ["fortaleza_lata", "cavaleiro_sombrio_beco"],
     peculiaridade: {
       titulo: "Peso Pesado",
       descricaoBonus: "Imune a empurrão ou inversão forçada de linha (Infantaria ↔ Retaguarda).",
@@ -203,6 +263,7 @@ export const RACAS_GATO: Record<CodigoRacaGato, RacaGato> = {
     inteligenciaBase: 17,
     pontosIniciais: 2,
     pontosMaximos: 6,
+    classesPermitidas: ["sacerdote_sache", "mago_negro_caldeirao"],
     peculiaridade: {
       titulo: "Soneca Real / Manicure",
       descricaoBonus: "Cochilo da Tarde também recupera +12 de Vida.",
@@ -224,6 +285,7 @@ export const RACAS_GATO: Record<CodigoRacaGato, RacaGato> = {
     inteligenciaBase: 15,
     pontosIniciais: 2,
     pontosMaximos: 5,
+    classesPermitidas: ["ninja_telhado", "mago_negro_caldeirao"],
     peculiaridade: {
       titulo: "Bote Acrobático / Corpo Esguio",
       descricaoBonus: "O 1º ataque em cada batalha causa +25% de dano.",
@@ -245,6 +307,7 @@ export const RACAS_GATO: Record<CodigoRacaGato, RacaGato> = {
     inteligenciaBase: 23,
     pontosIniciais: 3,
     pontosMaximos: 6,
+    classesPermitidas: ["mago_negro_caldeirao", "sacerdote_sache"],
     peculiaridade: {
       titulo: "Mente Psiônica / Sem Pelo",
       descricaoBonus: "+20% de potência em habilidades baseadas em Inteligência (dano ou cura).",
@@ -260,4 +323,15 @@ export const LISTA_RACAS_GATO: readonly RacaGato[] = Object.values(RACAS_GATO);
 
 export function obterRacaPorCodigo(codigo: CodigoRacaGato): RacaGato {
   return RACAS_GATO[codigo];
+}
+
+export function listarRacasPermitidasParaClasse(codigoJob: CodigoJobGato): RacaGato[] {
+  return LISTA_RACAS_GATO.filter((raca) => raca.permiteClasse(codigoJob));
+}
+
+export function ehCombinacaoRacaClasseValida(
+  codigoRaca: CodigoRacaGato,
+  codigoJob: CodigoJobGato
+): boolean {
+  return RACAS_GATO[codigoRaca].permiteClasse(codigoJob);
 }

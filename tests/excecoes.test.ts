@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   AlvoInvalidoError,
   BatalhaInvalidaError,
+  CombinacaoRacaClasseError,
   DominioError,
   EnergiaInsuficienteError,
   JogadorDerrotadoError,
@@ -74,5 +75,26 @@ describe("Hierarquia de Excecoes Personalizadas (DominioError)", () => {
       expect(erro).toBeInstanceOf(AlvoInvalidoError);
       expect((erro as AlvoInvalidoError).motivo).toContain("aliado vivo");
     }
+  });
+
+  it("deve instanciar CombinacaoRacaClasseError listando raca, classe bloqueada e classes permitidas", () => {
+    const erro = new CombinacaoRacaClasseError(
+      "persa",
+      "Persa",
+      "fortaleza_lata",
+      "Fortaleza de Lata",
+      ["sacerdote_sache", "mago_negro_caldeirao"],
+      ["Sacerdote do Sachê", "Mago Negro de Caldeirão"]
+    );
+
+    expect(erro).toBeInstanceOf(DominioError);
+    expect(erro).toBeInstanceOf(CombinacaoRacaClasseError);
+    expect(erro.codigo).toBe("COMBINACAO_RACA_CLASSE_INVALIDA");
+    expect(erro.codigoRaca).toBe("persa");
+    expect(erro.codigoClasse).toBe("fortaleza_lata");
+    expect(erro.classesPermitidas).toEqual(["sacerdote_sache", "mago_negro_caldeirao"]);
+    expect(erro.message).toContain("Persa");
+    expect(erro.message).toContain("Fortaleza de Lata");
+    expect(erro.message).toContain("Sacerdote do Sachê");
   });
 });
