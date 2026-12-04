@@ -32,8 +32,13 @@ O Mapa-Múndi é o **coração vivo do jogo** — inspira-se em *Super Mario Wor
 - **Camada de Mundo Vivo:** sobre cada nó (ou em sub-pins ao lado), exibe:
   - Pin principal (coroa/espada) = **Ato da Missão Principal (`04`)**;
   - Pin secundário (`!` / `?` dourado) = **Missão Secundária / NPC (`05` / `06`)**;
-  - Pin de diversão (ícone de estrela/peixe) = **Minigame do Bairro (`03`)**;
-  - Atalho de painel lateral para **Duelo**, **5 Desafios Táticos**, **Multiplayer**, **Meus Gatos** e **Ranking** (`02` / `13`).
+  - Pin de diversão (ícone de estrela/peixe) = **Minigames do Bairro (`03` — distribuídos nos 4 territórios pré-chefe em `exploracao_bairro`):**
+    - `rua_das_casas` (pós-Ato I · Dia): `mini_corrida_latas`, `mini_treino_malhado` (`npc_mestre_malhado`);
+    - `area_gramada` (pós-Ato II · Dia): `mini_vigilia_soneca`, `mini_rebatida_beco`;
+    - `terreno_baldio` (pós-Ato III · Noite): `mini_serenata_telhado`;
+    - `pequeno_corrego` (pós-Ato IV · Noite): `mini_pesca_corrego`;
+    - `quintal_do_cachorro`: reservado ao clímax do Ato V (Don Bigode + Rex).
+  - Atalho de painel lateral para **Duelo**, **5 Desafios Táticos**, **Minigames do Bairro**, **Multiplayer**, **Meus Gatos** e **Ranking** (`02` / `03` / `13`).
 - **Reatividade à Perspectiva:**
   - **Dia ↔ Noite:** filtro atmosférico + janelas acesas/postes brilhando à noite (indicando quando Dona Lurdes está na janela ou quando Rex está dormindo!).
   - **Lente Felina ↔ Lente Humana:** alterna os nomes e descrições dos locais no mapa (ex.: *"Estrada dos Monstros de Ferro"* ↔ *"Rua das Casas — cuidado com a moto do entregador"*).

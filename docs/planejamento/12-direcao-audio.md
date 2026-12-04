@@ -21,7 +21,7 @@
 ### 2.1 Trilhas Musicais (BGM — 5 a 6 temas enxutos)
 1. **Tema do Mapa do Bairro (Dia / Noite):** alegre e aconchegante estilo *Yo-kai Watch* / cidadezinha de JRPG (à Noite, versão mais misteriosa/suave).
 2. **Tema de Batalha Comum:** enérgico e rápido estilo *FF / Chrono Trigger*.
-3. **Tema de Minigames (`03`):** ritmado, leve e brincalhão.
+3. **Tema de Minigames (`03`):** tema geral ritmado/brincalhão + **faixa dedicada `bgm_serenata_telhado` (`~32s`)** — paródia dramática de *Baka Mitai* sincronizada à partitura de 24–28 notas do Karaoke felino.
 4. **Tema do Chefe Final — Don Bigode Fase 1 (`11`):** dramático/pomposo, paródia de chefe de castelo.
 5. **Tema do Chefe Final — Don Bigode Fase 2 (`11`):** frenético, coral/órgão 16-bit épico estilo *NieR* / *FFVI*.
 6. **Epílogo da Criança (`11` / `04`):** **corte brusco** (record scratch / *CREEEAK!* da porta da cozinha + passos correndo da criança + chamado do **macarrão com sardinha**) entrando numa musiquinha fofa e calma de cozinha/vitória!
@@ -30,7 +30,10 @@
 - **UI & Diálogos:** clique de menu, confirmação, erro/exceção POO (`DominioError`), "blip" curto de voz em diálogo (tom diferente por NPC/gato!), troca de `Lente Felina ↔ Humana`.
 - **Combate:** arranhão básico, golpe crítico, habilidade especial, `Afiar Garras` (metal/escudo), `Cochilo da Tarde` (ronronado suave), cura/sachê, `Pulo em Bando` (fanfarra de cut-in!), esquiva (*whoosh*), `Susto` (buzina curta/latido do Rex + miado assustado), quebra de escudo, transição Fase 2.
 - **Foreshadowing Narrativo (`04`):** estalo metálico de lata de sardinha abrindo (Ato I), cheiro/sopro suave de cozinha (Ato II), colher batendo no prato (Ato III), clique de interruptor acendendo a luz (Ato IV) e *CREEEAK!* + passos rápidos da criança (Epílogo).
-- **Minigames & Missões:** acerto perfeito, erro leve, conquista de Rank S/A/B, missão concluída (`fanfarra curta`).
+- **Minigames (`03` — contrato fechado de 15 SFX):**
+  - **8 compartilhados:** `sfx_mini_start`, `sfx_mini_hit_bom`, `sfx_mini_hit_perfeito`, `sfx_mini_erro`, `sfx_mini_combo_fever`, `sfx_mini_rank_b`, `sfx_mini_rank_a`, `sfx_mini_rank_s`.
+  - **7 temáticos:** `sfx_buzina_susto` (`mini_corrida_latas`), `sfx_peso_pose` (`mini_treino_malhado`), `sfx_ronco_sono` (`mini_vigilia_soneca`), `sfx_homerun_patada` (`mini_rebatida_beco`), `sfx_vizinho_xo` (`mini_serenata_telhado`), `sfx_respingo_agua` e `sfx_peixe_fisgado` (`mini_pesca_corrego`).
+- **Missões Secundárias (`05`):** missão aceita e missão concluída (`fanfarra curta`).
 
 ---
 

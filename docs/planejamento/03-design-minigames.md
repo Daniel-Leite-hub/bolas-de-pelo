@@ -1,55 +1,136 @@
 # Módulo 03 — Design de Minigames (`v1.0.0`)
 
 - **Núcleo:** A · Sistemas & Gameplay
-- **Status:** `PLANEJAMENTO` *(incluído oficialmente na `v1.0.0` — formato enxuto, divertido e orientado a objetos)*
+- **Status:** `APROVADO` *(Especificação completa dos 6 minigames Yakuza/LaD fechada: regras, controles teclado+mouse/toque, POO `MinigameBairro`, acesso duplo Campanha + Menu Principal livre, Ranks `B/A/S`, Títulos + Lenda de Kamurobeco, 1 Bônus de Pré-Luta, Rank `A+` em Side Quests, persistência retrocompatível, reuso de assets e lista de SFX/BGM; pronto para alimentar `02`, `05`, `06`, `08`, `12`, `13`, `15` e implementação)*
 - **Versão Alvo:** `v1.0.0`
 - **Depende de:** `01-sistema-batalha.md`, `08-mapa-mundi.md`
-- **Alimenta:** `04-historia-missao-principal.md`, `05-missoes-secundarias.md`, `08-mapa-mundi.md`, `12-direcao-audio.md`, `15-governanca-poo-escopo-qa.md`
+- **Alimenta:** `02-arquitetura-outros-modos.md`, `04-historia-missao-principal.md`, `05-missoes-secundarias.md`, `06-npcs-retratos-dialogos.md`, `08-mapa-mundi.md`, `12-direcao-audio.md`, `13-ui-ux-menus-design-system.md`, `15-governanca-poo-escopo-qa.md`
 - **Código Alvo:** `src/domain/minigames/*` *(lógica pura/estado/pontuação POO, zero DOM)* + `src/ui/minigames/*` *(renderização e controles)*
 
 ---
 
 ## 1. Diretrizes de Escopo & POO para `v1.0.0`
 
-Para enriquecer o jogo no estilo clássico de JRPG (*Chrono Trigger*, *FFVII*, *Yo-kai Watch*) **sem comprometer a entrega limpa da `v1.0.0`**:
-- **Quantidade ideal na `v1.0.0`:** **2 a 3 minigames curtos e memoráveis** (`20–45` segundos por rodada), cada um ligado a um terreno icônico do bairro e a uma mecânica/piada felina.
-- **Arquitetura POO exemplar:** uma classe abstrata `MinigameBairro` em `src/domain/minigames/` (encapsulando `_pontuacao`, `_tempoRestante`, `_recorde`, `rank: "S" | "A" | "B"`) com subclasses concretas polimórficas + testes automatizados no Vitest!
-- **Impacto real no jogo:** vencer um minigame concede **recompensa concreta** (ex.: petisco/cura bônus antes de um ato, progresso de Missão Secundária `05`, pontos de ranking ou desbloqueio de Relíquia/Título), mas **nunca bloqueia** o jogador que quiser ir direto para a luta.
+Para enriquecer o jogo no estilo clássico de JRPG com a alma cômico-épica de ***Yakuza / Like a Dragon*** (tarefas cotidianas do bairro tratadas com drama de anime na **Lente Felina** × cotidiano engraçado na **Lente Humana**) **sem comprometer a entrega limpa da `v1.0.0`**:
+- **Quantidade fechada na `v1.0.0`:** **6 minigames curtos e memoráveis** (`25–40` segundos por rodada), distribuídos pelos territórios liberados antes do Chefe Final, cada um com identidade *Like a Dragon* e piada felina própria.
+- **Arquitetura POO exemplar e enxuta:** uma classe abstrata `MinigameBairro` em `src/domain/minigames/` (encapsulando `_pontuacao`, `_tempoRestante`, `_recorde`, `_combo`, `rank: "S" | "A" | "B"`, tick determinístico e validação pura — zero DOM) com **6 subclasses concretas polimórficas** que compartilham utilitários comuns de tempo/combo/janelas de acerto + testes automatizados no Vitest!
+- **Impacto real no jogo:** jogar/vencer um minigame concede **recompensa concreta** (bônus leve na campanha, progresso de Missão Secundária `05`, pontos/títulos ou recordes), mas **nunca bloqueia** o jogador que quiser ir direto para a luta.
+- **Segurança temática inviolável:** carros/motos **NUNCA atropelam gatos** — geram apenas susto cômico (arrepio + salto para o muro + quebra de combo).
 
 ---
 
-## 2. Banco de Ideias Iniciais (para selecionar 2–3 no Chat Focado)
+## 2. Decisões Fechadas
 
-| Candidato (`minigameId`) | Terreno Vinculado | Mecânica (20–40s) | Piada Felina × Humana |
-| :--- | :--- | :--- | :--- |
-| `mini_salto_varal` | `area_gramada` | **Timing / Barra de Pulo:** acertar a zona dourada para puxar a carne do varal sem derrubar os pregadores (3 tentativas crescentes). | Felino: *Assalto à Relíquia Suspensa* / Humano: gato pulando no varal da vizinha. |
-| `mini_pesca_corrego` | `pequeno_corrego` | **Reflexo / Paciência:** observar ondulações na água e dar a patada no instante exato para pescar sardinhas sem molhar a pata (errar = susto da água fria!). | Felino: *Caça ao Leviatã do Riacho* / Humano: gato cutucando lambari com medo de molhar o pé. |
-| `mini_patrulha_muro` | `rua_das_casas` | **Ritmo / Reflexo Rápido:** atravessar a rua/muro de dia desviando de sombras de carros/motos (só susto!) e pegando petiscos da Dona Lurdes. | Felino: *Travessia da Estrada de Ferro* / Humano: gato correndo no muro quando passa uma moto. |
-| `mini_cochilo_sol` | `terreno_baldio` ou `quintal_do_cachorro` | **Furtividade ("Batatinha Frita 1-2-3"):** avançar/cochilar enquanto Rex dorme e congelar quando a orelha do cachorro mexer! | Felino: *Infiltração na Toca de Cérbero* / Humano: gato passando de fininho perto da casinha do cachorro. |
+### 2.1 Elenco Oficial dos 6 Minigames da `v1.0.0` (Inspiração *Yakuza / Like a Dragon*)
+
+| ID Oficial (`minigameId`) | Nome (Lente Felina × Humana) | Terreno & Abertura (`exploracao_bairro`) | Inspiração *Yakuza / LaD* | Gênero Mecânico (`25–40s`) | Premissa Cômica |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| `mini_corrida_latas` | *Grande Corrida das Relíquias Metálicas* × *Corrida das Latas na Calçada* | `rua_das_casas` (Dia · pós-Ato I) | **Can Quest** (*LaD*) | **Arcade 3 Faixas / Coleta & Desvio** | Correr pela calçada catando latas/tampinhas com *Arrancada Felina*; ao soar a buzina de moto, subir pro muro pra não levar susto (**zero atropelamento**). |
+| `mini_treino_malhado` | *Templo do Ferro do Mestre Malhado* × *Academia do Gato Malhado* | `rua_das_casas` (Dia · pós-Ato I) | **RIZAP Gym** (*Yakuza 6*) | **Cadência de Repetições + Explosão Final** | Trocadilho do **Gato Malhado** (tigrado + maromba): 3 séries curtas (*Supino de Lata*, *Barra no Muro*, *Agachamento na Caixa*) na cadência verde + *Última Repetição* com pose de fisiculturismo felino! *(Lente Humana: gato tigrado se espreguiçando sério e amassando pãozinho com força).* |
+| `mini_vigilia_soneca` | *Vigília Contra os Demônios do Torpor* × *Resistindo à Soneca no Sol* | `area_gramada` (Dia · pós-Ato II) | **Cinema / Luta Contra o Sono** (*LaD*) | **Reflexo / QTE contra ondas do sono** | Novelos/ovelhinhas hipnóticas avançam enquanto o gato tenta não capotar no sol quentinho; acertar a reação espanta o sono antes das pálpebras fecharem. |
+| `mini_rebatida_beco` | *Torneio de Esgrima das Patas Relâmpago* × *Rebatida de Bolinha no Quintal* | `area_gramada` (Dia · pós-Ato II) | **Batting Center** (*Yakuza*) | **Timing + Leitura de Trajetória** | 6–8 arremessos variados (reto, folha seca lenta, curva de vento) de bolinhas de papel/pregadores; escolher a zona e rebater no timing exato para *HOME RUN* (derrubando alvos/carne do varal). |
+| `mini_serenata_telhado` | *Ópera Trágica da Lua Cheia* × *Serenata no Muro às 2h da Manhã* | `terreno_baldio` (Noite · pós-Ato III) | **Karaoke (*Baka Mitai*)** | **Ritmo em Trilho + Modo Paixão** | Acertar notas rítmicas do miado dramático (com flashback P&B da tigela vazia e o quarteto fazendo pose de apoio). Errar demais faz o vizinho acender a luz (*"XÔ, GATO!"*). |
+| `mini_pesca_corrego` | *Duelo Contra o Leviatã Abissal* × *Pesca no Córrego de 20 cm* | `pequeno_corrego` (Noite · pós-Ato IV) | **Pesca Dramática** (*Yakuza*) | **Reflexo com Finta + Micro Cabo-de-Guerra** | Ler ondulações reais (ignorando fintas de folha/chinelo), dar a patada exata e segurar o equilíbrio por 3s para puxar a sardinha sem molhar a pata (*foreshadowing* do jantar do Epílogo!). |
+
+- **Distribuição Estratégica:** todos os 6 minigames ficam acessíveis **antes do Ato V (`quintal_do_cachorro`)**, preservando o quintal para o clímax de Don Bigode + Rex e permitindo que todas as recompensas agreguem valor real à jornada.
+- **Novo NPC sugerido para Handoff ao Módulo `06`:** `npc_mestre_malhado` (*Mestre Malhado*, coach tigrado/malhado de faixa na testa — `vira_lata`/Fortaleza ou `maine_coon`/Fortaleza dentro das 13 combinações blindadas — que comanda `mini_treino_malhado`).
+
+### 2.2 Regras Detalhadas, Controles Acessíveis, Arquitetura POO & Acesso Duplo
+
+- **Acesso Duplo Obrigatório (Campanha + Menu Principal):**
+  - **Na Campanha (`exploracao_bairro` / Mapa-Múndi `08`):** os 6 minigames aparecem nos seus respectivos territórios conforme a escada de Atos (I→IV), integrados opcionalmente à jornada e às Missões Secundárias (`05`), sem nunca travar quem quiser avançar direto ao combate.
+  - **No Menu Principal (handoff para `02` e `13`):** existe um acesso direto dedicado (**Minigames do Bairro**) para jogar qualquer minigame de forma independente, escolher o gato protagonista e disputar recordes/Ranks salvos.
+
+#### Regras & Controles (100% Teclado + Mouse/Toque)
+
+| ID (`minigameId`) | Duração | Regras & Loop | Teclado | Mouse / Toque |
+| :--- | :-: | :--- | :--- | :--- |
+| `mini_corrida_latas` | `30s` | **3 faixas** (*Muro Seguro / Calçada / Meio-Fio*). Coleta latas (`+100`) e tampinhas douradas (`+250`); a cada 4 itens carrega **Arrancada Felina** (`3s`, pontos `2×`, supera gato rival). Aviso de buzina/farol (`!!`, `1,2s`) obriga a subir pro Muro — **zero atropelamento**: ficar na faixa dispara susto cômico (`reagirAoSusto`, pula pro muro, zera combo, atordoa `0,8s`). | `↑ / ↓` *(ou `W / S`)* + `Espaço` *(Arrancada)* | Clicar/tocar na faixa desejada + botão `ARRANCADA` |
+| `mini_treino_malhado` | `30s` | **3 séries × 4 repetições** (*Supino de Lata*, *Barra no Muro*, *Agachamento na Caixa*) acertando a zona verde (`BOM`) ou núcleo dourado (`PERFEITO`) na barra de contração (errar = *câimbra de pata*, zera combo e perde `0,5s`). Últimos `4s`: **`NO PAIN, NO SACHÊ!`** — toques rápidos erguem o peso final e disparam **Pose de Fisiculturismo com Brilho de Anime** (`+400`). | `Espaço` / `Enter` *(cadência e repetição final)* | Botão único `FORÇA!` *(toque no ritmo + toques rápidos no final)* |
+| `mini_vigilia_soneca` | `30s` | Barra de **Alerta (`0–100%`, inicia em `80%`)** drena continuamente (efeito visual de pálpebras fechando). Ondas do sono (*ovelhinhas de novelo / Zzz*) avançam em **3 posições** (Esq / Centro / Dir); acertar recupera `+12%` Alerta e soma combo, falhar drena `-22%` Alerta. Borboleta/passarinho bônus dá `+150` e `+10%` Alerta. Alerta `0%` encerra cedo (gato capota ronronando). | `A / S / D` *(ou `← / ↓ / →`)* | Clicar/tocar direto no novelo ou nos 3 botões fixos |
+| `mini_rebatida_beco` | `~30s` *(8 bolas)* | **8 arremessos fixos** em **3 zonas** (*Alta / Média / Baixa*), telegrafados antes do lançamento: *Reta* (constante), *Folha Seca* (desacelera no meio) e *Curva de Vento* (muda 1 zona com seta). Posicionar e rebater no encaixe do anel → `HOME RUN!` (`+300`, derruba alvo/carne do varal), `REBATEU` (`+150`) ou `NO VENTO` (`0`). | `↑ / ↓` *(ou `1 / 2 / 3`)* + `Espaço` *(rebater)* | Clicar/tocar direto na zona na hora exata *(1 toque mira e rebate)* |
+| `mini_serenata_telhado` | `32s` | **Trilho rítmico de 3 notas** (*Miado Agudo / Ronrom Grave / Uivo Dramático*) em partitura fixa determinística (`24–28` notas). Combo `≥ 5` na 2ª metade ativa **Modo Paixão Felina** (flashback P&B da tigela vazia + quarteto fazendo pose + `1,5×` pontos). 4 erros seguidos acendem a janela do vizinho (*"XÔ, GATO!"*, `-100` pts e quebra o *Modo Paixão*, sem cortar a música). | `A / S / D` *(ou `← / ↓ / →`)* | Tocar nos 3 botões musicais sincronizados à linha de acerto |
+| `mini_pesca_corrego` | `35s` *(até 4 fisgadas)* | **Ciclo em 2 tempos:** (1) *Espreita* — ler ondulações, ignorar fintas cinzas (folha/bolha falsa; errar = respingo na pata e susto `-2s`) e dar patada no `!` dourado; (2) *Micro Cabo-de-Guerra (`4s`)* — segurar/soltar para manter o cursor na zona verde até `100%` e puxar *Lambari*, *Sardinha* ou o raro ***Leviatã Dourado***. | `Espaço` *(clique no `!`; segurar/soltar no cabo-de-guerra)* | Toque único na água *(tocar no `!`; segurar/soltar no cabo-de-guerra)* |
+
+#### Arquitetura POO (`src/domain/minigames/` — zero DOM!)
+
+- **`abstract class MinigameBairro` (`src/domain/minigames/MinigameBairro.ts`):**
+  - Atributos privados encapsulados (`_id`, `_terreno`, `_duracaoTotalMs`, `_tempoRestanteMs`, `_pontuacao`, `_combo`, `_maiorCombo`, `_status: "aguardando" | "em_andamento" | "concluido"`, `_recordeAnterior`, `_geradorAleatorio: GeradorAleatorio`).
+  - Ciclo determinístico sem timers de browser: `iniciar()`, `avancarTempo(deltaMs: number): EventoMinigame[]`, `processarComando(comando: ComandoMinigame): EventoMinigame[]`, `obterEstado(): EstadoMinigame`, `obterResultado(): ResultadoMinigame`.
+  - Ganchos polimórficos `protected abstract`: `aoIniciar()`, `aoAvancarTempo(deltaMs)`, `aoProcessarComando(comando)`, `obterSnapshotEspecifico()` (união discriminada por `minigameId` para renderização tipada na UI).
+- **Comandos Semânticos (`ComandoMinigame`):** `"acao_principal" | "faixa_0" | "faixa_1" | "faixa_2" | "direcao_cima" | "direcao_baixo" | "segurar_inicio" | "segurar_fim" | "especial"` — tradução de teclado/mouse/toque fica 100% em `src/ui/minigames/`.
+- **Eventos Bilíngues (`EventoMinigame`):** `{ tipo, pontosDelta, comboAtual, mensagemFelina, mensagemHumana, sfxId? }` — garante Lente Felina × Humana em todo feedback de minigame.
+- **6 Subclasses Concretas + Utilitários Compartilhados:**
+  - `CorridaLatasMinigame`, `TreinoMalhadoMinigame`, `VigiliaSonecaMinigame`, `RebatidaBecoMinigame`, `SerenataTelhadoMinigame`, `PescaCorregoMinigame`.
+  - `AvaliadorJanelaTiming` (avaliação compartilhada `perfeito | bom | erro`), `FabricaMinigames` (instanciação polimórfica por `CodigoMinigame`).
+
+### 2.3 Pontuação, Ranks (`B / A / S`), Títulos & Recompensas
+
+- **Sem "Game Over" punitivo:** concluir a rodada sempre concede ao menos **Rank `B`** (*Participação Honrosa*), recompensando consistência (`A`) e maestria (`S`).
+- **6 Relíquias Congeladas Intactas:** os minigames **não** criam novas `PetiscoReliquia` (preservando o contrato congelado de `01-sistema-batalha.md`).
+- **Regra de Balanceamento (1 Bônus de Pré-Luta ativo por vez):** na Campanha (`exploracao_bairro`), concluir um minigame concede 1 **Bônus de Pré-Luta** para o próximo Ato (jogar outro minigame permite substituir ou manter o atual — nunca empilha, evitando *snowball* sobre Don Bigode e usando apenas efeitos/recursos já existentes em `src/domain/`).
+- **Critério para Missões Secundárias (`05`):** quando um minigame for objetivo de Side Quest, exige **Rank `A` ou superior** para concluir a missão *(com diálogo bônus de admiração caso o jogador atinja Rank `S`)*.
+- **No Menu Principal:** registra Melhor Pontuação, Melhor Rank e Títulos em `PersistenciaService`, sem interferir em uma Campanha em andamento.
+
+| ID (`minigameId`) | Rank `B` | Rank `A` | Rank `S` | Título (Rank `S`) | Bônus de Pré-Luta na Campanha (`B` → `A` → `S`) |
+| :--- | :-: | :-: | :-: | :--- | :--- |
+| `mini_corrida_latas` | `< 1.200` | `≥ 1.200` | `≥ 2.200` | *Rei das Latinhas* | **Pata Ligeira:** `+1` Ponto de Garra inicial no Líder (`B`) / na Infantaria (`A`) / no Esquadrão + `Pelo Blindado` 1 turno no Líder (`S`). |
+| `mini_treino_malhado` | `< 1.300` | `≥ 1.300` | `≥ 2.100` | *Gato Maromba* | **Shape em Dia (*Whey de Sardinha*):** começa com `Arrepiado` (`FuriaEffect`): Líder 1 turno (`B`) / Infantaria 1 turno (`A`) / Esquadrão 2 turnos (`S`). |
+| `mini_vigilia_soneca` | `< 1.100` | `≥ 1.100` | `≥ 1.900` | *Insoníaco Solar* | **Olho Vivo:** cura HP do esquadrão antes da luta: `+25%` (`B`) / `+50%` (`A`) / `100%` HP (`S`). |
+| `mini_rebatida_beco` | `< 1.000` | `≥ 1.000` | `≥ 1.700` | *Batedor do Beco* | **Mira de Home Run:** `+1` Ponto de Garra inicial no Líder (`B`) / em 2 aliados (`A`) / em todos os 4 aliados (`S`). |
+| `mini_serenata_telhado` | `< 1.400` | `≥ 1.400` | `≥ 2.400` | *Pavarotti de Telhado* | **Moral da Ópera:** começa com `Pelo Blindado` (`EscudoPeloEffect`): Líder 1 turno (`B`) / Esquadrão 1 turno (`A`) / Esquadrão 2 turnos (`S`). |
+| `mini_pesca_corrego` | `< 900` | `≥ 900` | `≥ 1.600` | *Caçador de Leviatã* | **Sardinha Fresca:** cura `+40%` HP (`B`) / `+75%` HP (`A`) / `100%` HP + `+1` Ponto de Garra no Líder (`S`). |
+
+- **Meta-Título Supremo (`6× Rank S`):** atingir **Rank `S` nos 6 minigames** desbloqueia o título ***"Lenda de Kamurobeco"*** no perfil/Ranking!
+
+### 2.4 Liberação no Menu Principal, Persistência, Assets & Áudio (SFX/BGM)
+
+- **Menu Principal (*Minigames do Bairro*) — Opção A aprovada:**
+  - **Todos os 6 minigames ficam liberados desde o início** no Menu Principal, permitindo escolher qualquer gato do Elenco Demo (`101–106`) ou cadastrado pelo jogador e jogar de imediato (ótimo para replay rápido e demonstração da entrega do IFPI).
+  - Na **Campanha (`exploracao_bairro`)**, os minigames continuam desbloqueando em escada conforme os territórios são liberados nos Atos I→IV, concedendo o **Bônus de Pré-Luta** e progredindo **Missões Secundárias (`05`)**.
+- **Persistência (`src/application/PersistenciaService.ts` — retrocompatível `versao: 1`):**
+  - Estender `EstadoSalvoJogo` com `recordesMinigames: Partial<Record<CodigoMinigame, RecordeMinigame>>`, onde `RecordeMinigame = { readonly melhorPontuacao: number; readonly melhorRank: RankMinigame; readonly vezesJogadas: number }` (saves antigos sem esse campo carregam `{}`).
+  - Pontuações, Ranks `B/A/S` e desbloqueio dos **6 Títulos + *Lenda de Kamurobeco*** são atualizados tanto nas partidas da Campanha quanto no Menu Principal.
+- **Estratégia de Assets (Zero bloqueio no cronograma `v1.0.0`):**
+  - **100% reuso** dos cenários `1280×720` finais já em `public/assets/manifest.json` (`rua-das-casas.png`, `area-gramada.png`, `terreno-baldio.png`, `pequeno-corrego.png`) e dos 13 spritesheets `4×4` (`idle`, `attack`, `special`, `hurt`) — usando `import.meta.env.BASE_URL`.
+  - **Props e HUD de minigame:** latas, tampinhas, halteres de latinha, novelos/ovelhinhas, bolinhas de papel, notas musicais, ondulações de água, barras de timing e pálpebras fechando construídos em **SVG/CSS hi-bit leve** (nenhum sprite gigante novo bloqueando o prazo).
+  - **NPC novo (`06`):** `npc_mestre_malhado` (coach tigrado/malhado de faixa na testa — usa fallback de sprite existente até receber retrato dedicado).
+- **Lista Oficial de Áudio (`12-direcao-audio.md`):**
+  - **8 SFX compartilhados:** `sfx_mini_start`, `sfx_mini_hit_bom`, `sfx_mini_hit_perfeito`, `sfx_mini_erro`, `sfx_mini_combo_fever`, `sfx_mini_rank_b`, `sfx_mini_rank_a`, `sfx_mini_rank_s`.
+  - **7 SFX temáticos:** `sfx_buzina_susto` (`mini_corrida_latas`), `sfx_peso_pose` (`mini_treino_malhado`), `sfx_ronco_sono` (`mini_vigilia_soneca`), `sfx_homerun_patada` (`mini_rebatida_beco`), `sfx_vizinho_xo` (`mini_serenata_telhado`), `sfx_respingo_agua` e `sfx_peixe_fisgado` (`mini_pesca_corrego`).
+  - **1 BGM dedicada:** `bgm_serenata_telhado` (`~32s`, paródia dramática de *Baka Mitai* sincronizada à partitura do Karaoke).
+
+### 2.5 Contratos de Handoff para os Módulos Downstream
+
+- **Para `02` (Outros Modos) & `13` (UI/UX & Menus):** adicionar entrada **Minigames do Bairro** no Menu Principal com os 6 minigames liberados desde o início, seletor de gato protagonista, painel de recordes/Ranks (`B/A/S`) e exibição dos 6 Títulos + ***Lenda de Kamurobeco***; no HUD de cada minigame, alternar mensagens pela **Lente Felina × Humana** e garantir botões clicáveis/tocáveis espelhando o teclado.
+- **Para `04` (Campanha / `ModoCampanhaCidade.ts`):** suportar `bonusPreLutaAtivo` (máximo 1 ativo por vez, aplicado no início da próxima batalha e consumido após o combate) reutilizando apenas `FuriaEffect`, `EscudoPeloEffect`, Pontos de Garra e cura de HP — sem alterar as 6 Relíquias congeladas.
+- **Para `05` (Missões Secundárias):** vincular objetivos de minigame usando os 6 IDs oficiais (`mini_corrida_latas`, `mini_treino_malhado`, `mini_vigilia_soneca`, `mini_rebatida_beco`, `mini_serenata_telhado`, `mini_pesca_corrego`) com critério de conclusão **Rank `A` ou superior** (e fala bônus no Rank `S`).
+- **Para `06` (NPCs, Retratos & Diálogos):** incluir o novo NPC canônico **`npc_mestre_malhado`** (*Mestre Malhado*, coach tigrado/malhado de faixa na testa, `vira_lata`/Fortaleza ou `maine_coon`/Fortaleza dentro das 13 combinações blindadas) na `rua_das_casas` (Dia), com falas nas duas lentes.
+- **Para `08` (Mapa-Múndi):** distribuir os pins de minigame durante `exploracao_bairro` nos 4 territórios pré-chefe: `rua_das_casas` (`mini_corrida_latas`, `mini_treino_malhado`), `area_gramada` (`mini_vigilia_soneca`, `mini_rebatida_beco`), `terreno_baldio` (`mini_serenata_telhado`) e `pequeno_corrego` (`mini_pesca_corrego`).
+- **Para `12` (Direção de Áudio):** produzir os 8 SFX compartilhados, os 7 SFX temáticos e a faixa `bgm_serenata_telhado` (`~32s`).
+- **Para `15` (Governança POO & QA):** exigir cobertura Vitest para `MinigameBairro`, `AvaliadorJanelaTiming`, `FabricaMinigames`, as 6 subclasses (incluindo verificação determinística de Ranks `B/A/S` e zero atropelamento em `CorridaLatasMinigame`) e retrocompatibilidade de `recordesMinigames` em `PersistenciaService`.
 
 ---
 
 ## 3. Contratos Que Este Módulo Consome e Produz
 
-- **Consome:** IDs de terrenos (`01`), catálogo de Relíquias/bônus (`01`), posições de pins no Mapa-Múndi (`08`).
+- **Consome:** IDs de terrenos (`01`), catálogo de Relíquias/bônus (`01`), estado `exploracao_bairro` e escada de Atos (`04`), posições de pins no Mapa-Múndi (`08`).
 - **Produz:**
-  - Lista definitiva dos minigames da `v1.0.0` (IDs `mini_*`, regras exatas, controles teclado + mouse/toque).
+  - Lista definitiva dos 6 minigames da `v1.0.0` (IDs `mini_*`, regras exatas, controles teclado + mouse/toque).
+  - Contrato POO completo de `MinigameBairro` + 6 subclasses em `src/domain/minigames/` (100% testável no Vitest, zero DOM).
   - Tabela de pontuação e Ranks (`S / A / B`) + tabela de recompensas integradas à Campanha (`04`) e Missões Secundárias (`05`).
-  - Lista de assets mínimos necessários (reaproveitando os cenários e sprites existentes sempre que possível!) e lista de SFX para o Módulo `12`.
+  - Lista de assets mínimos necessários (reaproveitando os cenários e sprites existentes sempre que possível!), novo NPC (`npc_mestre_malhado` para `06`) e lista de SFX para o Módulo `12`.
 
 ---
 
 ## 4. Decisões Pendentes para Chat Focado
 
-- [ ] Escolher exatamente **quais 2 ou 3 minigames** entram na `v1.0.0` (equilibrando variedade mecânica: ex. 1 de Timing, 1 de Reflexo/Furtividade, 1 de Ritmo/Desvio).
-- [ ] Definir controles acessíveis (funcionar 100% com **mouse/clique** e **teclado**, para jogar bem em desktop e mobile).
-- [ ] Definir exatamente qual recompensa cada Rank (`B`, `A`, `S`) entrega na Campanha e nas Missões Secundárias (`05`).
-- [ ] Confirmar quais minigames também aparecem como desafios independentes (com recorde salvo em `PersistenciaService`).
+*(Todas as decisões de design do Módulo `03` foram concluídas e aprovadas.)*
 
 ---
 
 ## 5. Critério de Pronto (DoD)
 
-- [ ] Regras, interface POO (`MinigameBairro`), inputs, Ranks e recompensas documentados aqui.
-- [ ] Nenhum asset gigante novo bloqueando o cronograma (reuso inteligente dos assets de `public/assets/`).
-- [ ] IDs `mini_*` registrados em `00-INDICE-MESTRE.md` e vinculados em `05-missoes-secundarias.md` e `08-mapa-mundi.md`.
+- [x] Regras, interface POO (`MinigameBairro` + 6 subclasses), inputs acessíveis, Ranks (`B/A/S`), Títulos e recompensas dos 6 minigames documentados aqui.
+- [x] Nenhum asset gigante novo bloqueando o cronograma (100% reuso dos cenários/sprites de `public/assets/` + props SVG/CSS leves).
+- [x] IDs `mini_*` oficiais registrados em `00-INDICE-MESTRE.md`, status atualizado para `APROVADO` e handoffs sincronizados para `02`, `04`, `05`, `06`, `08`, `12`, `13` e `15`.

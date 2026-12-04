@@ -16,23 +16,27 @@ Para dar vida de RPG clássico ao bairro sem diluir o ritmo rápido do jogo:
   - Venceu Ato I → libera ganchos da `rua_das_casas`; Ato II → `area_gramada`; Ato III → `terreno_baldio` *(incluindo arco pós-redenção de `npc_sombra_veludo`, gato laranja edgy)*; Ato IV → `pequeno_corrego` e preparativos finais pré-Ato V no `quintal_do_cachorro`.
 - **Variedade sem inflar o código:** cada side quest combina elementos que o jogo já tem ou terá na `v1.0.0`:
   - Encontros de diálogo/escolha com NPC (`06`, protagonista silencioso estilo DQ3),
-  - Um **Minigame (`03`)**,
+  - Um dos **6 Minigames oficiais (`03`)** — exigindo **Rank `A` ou superior** para concluir a missão *(com diálogo bônus de admiração em Rank `S`)*:
+    - `rua_das_casas` (pós-Ato I): `mini_corrida_latas`, `mini_treino_malhado` (`npc_mestre_malhado`),
+    - `area_gramada` (pós-Ato II): `mini_vigilia_soneca`, `mini_rebatida_beco`,
+    - `terreno_baldio` (pós-Ato III): `mini_serenata_telhado`,
+    - `pequeno_corrego` (pós-Ato IV): `mini_pesca_corrego`,
   - Uma condição tática de batalha (ex.: vencer sem perder aliados, usar Elemento de Cenário, vencer à Noite), ou
   - Um mini-chefe opcional do bairro.
-- **Recompensas que importam:** desbloqueiam Relíquias extras ou bônus de campanha, títulos/medalhas no Ranking e a **fala bônus no Epílogo** (vizinhos felinos aparecendo no portão farejando o cheiro do **macarrão com sardinha** — contrato `04`/`11`)!
+- **Recompensas que importam (sem inflar as 6 Relíquias congeladas):** desbloqueiam bônus/itens narrativos, títulos/medalhas no Ranking e a **fala bônus no Epílogo** (vizinhos felinos aparecendo no portão farejando o cheiro do **macarrão com sardinha** — contrato `04`/`11`)! *(Regra sincronizada com `03`: manter as 6 `PetiscoReliquia` congeladas intactas, ou só adicionar algo se formalizado em ADR.)*
 - **POO limpa:** classe `MissaoSecundaria` (com objetivos polimórficos `ObjetivoMissao`, estados `bloqueada | disponivel | ativa | concluida` e validação encapsulada) coberta por testes unitários.
 
 ---
 
 ## 2. Sementes de Causos do Bairro (para curar no Chat Focado)
 
-| Candidato (`missaoSecundariaId`) | Terreno / Ato | NPC Envolvido | Gancho Narrativo (Felino × Humano) | Tipo de Desafio |
+| Candidato (`missaoSecundariaId`) | Terreno / Ato | NPC Envolvido | Gancho Narrativo (Felino × Humano) | Tipo de Desafio (Alinhado com `03`) |
 | :--- | :--- | :--- | :--- | :--- |
-| `side_rua_tigela_dourada` | `rua_das_casas` (Ato I+) | `npc_dona_lurdes` | Achar os sachês caídos na rua desviando das buzinas. | Minigame (`03`) + Diálogo |
-| `side_grama_varal_proibido` | `area_gramada` (Ato II+) | Gato errante do muro | Recuperar a carne do varal antes do pôr do sol. | Minigame (`03`) ou batalha com objetivo tático |
-| `side_baldio_honra_rival` | `terreno_baldio` (Ato III+) | `npc_sombra_veludo` | Revanche honrosa / pedido secreto do Rival Sombrio após ser derrotado. | Mini-duelo opcional ou condição de batalha |
-| `side_corrego_pesca_lendaria` | `pequeno_corrego` (Ato IV+) | Velho pescador felino | Pescar a Sardinha Prateada sem molhar as patas de noite. | Minigame (`03`) + Recompensa de Relíquia |
-| `side_quintal_osso_cerbero` | `quintal_do_cachorro` (Ato IV–V) | `npc_rex` | Acalmar Rex com um petisco secreto para enfraquecer/modificar um detalhe antes ou fora do Ato V (ou desbloquear título!). | Exploração/Diálogo + Recompensa cômica |
+| `side_rua_corrida_ou_academia` | `rua_das_casas` (pós-Ato I) | `npc_dona_lurdes` ou `npc_mestre_malhado` | Resgatar latas/tampinhas ou passar no treino do *Templo do Ferro* do Mestre Malhado. | `mini_corrida_latas` ou `mini_treino_malhado` (**Rank `A+`**) + Diálogo |
+| `side_grama_varal_ou_soneca` | `area_gramada` (pós-Ato II) | Gato do gramado / `npc_capitao_lata` | Rebater o alvo do varal ou vencer os Demônios do Torpor no sol da tarde. | `mini_rebatida_beco` ou `mini_vigilia_soneca` (**Rank `A+`**) ou objetivo tático |
+| `side_baldio_honra_rival` | `terreno_baldio` (pós-Ato III) | `npc_sombra_veludo` | Arco pós-redenção do Rival Sombrio laranja: revanche honrosa ou dueto dramático na **Ópera da Lua Cheia**. | `mini_serenata_telhado` (**Rank `A+`**) e/ou mini-duelo opcional |
+| `side_corrego_pesca_lendaria` | `pequeno_corrego` (pós-Ato IV) | Velho pescador felino | Capturar a sardinha lendária do córrego de 20 cm à noite (*foreshadowing* do jantar). | `mini_pesca_corrego` (**Rank `A+`**) + Recompensa temática |
+| `side_quintal_osso_cerbero` | `quintal_do_cachorro` (pré-Ato V) | `npc_rex` | Acalmar Rex com um petisco/interação secreta antes do Ato V (sem quebrar o balanceamento de Don Bigode!). | Exploração/Diálogo + Recompensa cômica / Título |
 
 ---
 

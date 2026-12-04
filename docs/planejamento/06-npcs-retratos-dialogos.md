@@ -3,7 +3,7 @@
 - **Núcleo:** B · Narrativa & Mundo Vivo
 - **Status:** `PLANEJAMENTO` *(personagens-chave já existem nos diálogos base da Campanha; falta fichas completas, tabela de retratos e banco de diálogos)*
 - **Versão Alvo:** `v1.0.0`
-- **Depende de:** `04-historia-missao-principal.md`, `05-missoes-secundarias.md`, `11-chefe-final-don-bigode.md`
+- **Depende de:** `03-design-minigames.md`, `04-historia-missao-principal.md`, `05-missoes-secundarias.md`, `11-chefe-final-don-bigode.md`
 - **Alimenta:** `07-arte-retratos-sprites-herois.md`, `08-mapa-mundi.md`, `09-tela-batalha.md`, `11-chefe-final-don-bigode.md`, `13-ui-ux-menus-design-system.md`
 - **Código/Arte Vinculados:** `src/domain/modes/ModoCampanhaCidade.ts` (`FalaDialogo`, `CenaNarrativa`), `public/assets/manifest.json` *(nova seção `retratos`)*
 
@@ -21,6 +21,7 @@
 | `npc_capitao_lata` | **Capitão Lata-Velha** | Guardião do Varal (`maine_coon` · Fortaleza) | Ato II (`area_gramada`) |
 | `npc_sombra_veludo` | **Sombra de Veludo** | Rival Sombrio Dramático (`laranja` · Cavaleiro Sombrio — **gato laranja pagando de gótico** em cima de um tijolo!) | Ato III (`terreno_baldio`) + Side Quest pós-redenção |
 | `npc_general_pacoca` | **General Paçoca** | Comandante da Guarda Real (`maine_coon` · Cavaleiro Sombrio) | Ato IV (`pequeno_corrego`) |
+| `npc_mestre_malhado` | **Mestre Malhado** | *Sensei do Templo do Ferro* × Gato tigrado/malhado de faixa na testa se espreguiçando sério (`vira_lata` ou `maine_coon` · Fortaleza — entregue pelo Módulo `03`) | `rua_das_casas` (Dia · pós-Ato I), anfitrião de `mini_treino_malhado` (*"NO PAIN, NO SACHÊ!"*) e possível Side Quest |
 | `npc_don_bigode` | **Don Bigode** | Rei Demônio do Quarteirão (`GatoChefe` — **ver Módulo VIP `11`**) | Ato V, Desafio 5 e Epílogo |
 
 ---
@@ -30,7 +31,7 @@
 Para manter o escopo enxuto e com altíssimo carisma estilo JRPG 32-bit (PS1/GBA):
 - **Formato padrão sugerido:** quadrados `128×128` ou `160×160` em Hi-Bit Pixel Art (mesma estética do `manifest.json`), registrados em `public/assets/retratos/<id>-<expressao>.png`.
 - **Conjunto enxuto de expressões:**
-  - NPCs principais (`npc_rei_ronrom`, `npc_dona_lurdes`, `npc_sombra_veludo`, `npc_rex`, `npc_dono`): `neutro`, `dramatico`/`feliz` (2 a 3 expressões).
+  - NPCs principais (`npc_rei_ronrom`, `npc_dona_lurdes`, `npc_mestre_malhado`, `npc_sombra_veludo`, `npc_rex`, `npc_dono`): `neutro`, `dramatico`/`feliz` (2 a 3 expressões).
   - Don Bigode (`11`): `majestoso`, `furia_fase2`, `derrotado`, `macarrao_sardinha` (4 expressões VIP — incluindo olhos brilhando / no colo da criança!).
   - Heróis (`07`): 1 retrato base por combinação (ou por Raça/Job com moldura de classe) + reação `neutro` / `determinado`. *(Lembrete do Módulo `04`: heróis são **silenciosos estilo DQ3** — interagem apenas por `opcoesResposta` curtas e gestos felinos descritos pelos NPCs/Lente Humana!)*
 - **Diferencial Assinatura — Retrato Reativo à Lente:** ao alternar **Lente Felina ↔ Lente Humana** na caixa de diálogo, o texto muda instantaneamente **e** a moldura/título do falante alterna (ex.: `"Dona Lurdes · Oráculo da Calçada"` ↔ `"Dona Lurdes · Vizinha da Casa 42"`).

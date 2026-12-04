@@ -27,18 +27,18 @@
 | # | Núcleo | Módulo | Arquivo | Alvo | Status | Depende de | Alimenta |
 | :-: | :--- | :--- | :--- | :-: | :---: | :--- | :--- |
 | **01** | A · Sistemas | Sistema de Batalha & Balanceamento | [01-sistema-batalha.md](./01-sistema-batalha.md) | `v1.0.0` | `CONGELADO_BASELINE` | — | Todos (`02`–`15`) |
-| **02** | A · Sistemas | Arquitetura dos Outros Modos de Jogo | [02-arquitetura-outros-modos.md](./02-arquitetura-outros-modos.md) | `v1.0.0` | `EM_PROGRESSO` | `01` | `08`, `09`, `13`, `14`, `15` |
-| **03** | A · Sistemas | Design de Minigames | [03-design-minigames.md](./03-design-minigames.md) | `v1.0.0` | `PLANEJAMENTO` | `01`, `08` | `04`, `05`, `08`, `12`, `15` |
+| **02** | A · Sistemas | Arquitetura dos Outros Modos de Jogo | [02-arquitetura-outros-modos.md](./02-arquitetura-outros-modos.md) | `v1.0.0` | `EM_PROGRESSO` | `01`, `03` | `08`, `09`, `13`, `14`, `15` |
+| **03** | A · Sistemas | Design de Minigames | [03-design-minigames.md](./03-design-minigames.md) | `v1.0.0` | `APROVADO` | `01`, `08` | `02`, `04`, `05`, `06`, `08`, `12`, `13`, `15` |
 | **04** | B · Narrativa | História & Missão Principal (Campanha) | [04-historia-missao-principal.md](./04-historia-missao-principal.md) | `v1.0.0` | `APROVADO` | `01` | `05`, `06`, `08`, `11`, `12` |
 | **05** | B · Narrativa | Design das Missões Secundárias | [05-missoes-secundarias.md](./05-missoes-secundarias.md) | `v1.0.0` | `PLANEJAMENTO` | `01`, `03`, `04` | `06`, `08`, `13`, `15` |
-| **06** | B · Narrativa | NPCs, Retratos & Diálogos | [06-npcs-retratos-dialogos.md](./06-npcs-retratos-dialogos.md) | `v1.0.0` | `PLANEJAMENTO` | `04`, `05`, `11` | `07`, `08`, `09`, `11`, `13` |
+| **06** | B · Narrativa | NPCs, Retratos & Diálogos | [06-npcs-retratos-dialogos.md](./06-npcs-retratos-dialogos.md) | `v1.0.0` | `PLANEJAMENTO` | `03`, `04`, `05`, `11` | `07`, `08`, `09`, `11`, `13` |
 | **07** | C · Arte & UX | Arte, Retratos & Sprites dos Heróis | [07-arte-retratos-sprites-herois.md](./07-arte-retratos-sprites-herois.md) | `v1.0.0` | `EM_PROGRESSO` | `01`, `06` | `09`, `10`, `13` |
 | **08** | C · Arte & UX | Design & Arte do Mapa-Múndi (Bairro) | [08-mapa-mundi.md](./08-mapa-mundi.md) | `v1.0.0` | `EM_PROGRESSO` | `02`, `03`, `04`, `05`, `06` | `13`, `15` |
 | **09** | C · Arte & UX | Design & Arte da Tela de Batalha | [09-tela-batalha.md](./09-tela-batalha.md) | `v1.0.0` | `EM_PROGRESSO` | `01`, `07`, `10`, `11`, `13` | `15` |
 | **10** | C · Arte & UX | Animações de Combos, VFX & Game Feel | [10-animacoes-combos-vfx.md](./10-animacoes-combos-vfx.md) | `v1.0.0` | `PLANEJAMENTO` | `01`, `07`, `09` | `09`, `11`, `12` |
 | **11** | C · Arte & UX | Chefe Final — Don Bigode (Módulo VIP) | [11-chefe-final-don-bigode.md](./11-chefe-final-don-bigode.md) | `v1.0.0` | `EM_PROGRESSO` | `01`, `04`, `06`, `10`, `12` | `09`, `15` |
 | **12** | C · Arte & UX | Direção de Áudio (BGM, SFX & Epílogo) | [12-direcao-audio.md](./12-direcao-audio.md) | `v1.0.0` | `PLANEJAMENTO` | `03`, `04`, `10`, `11` | `08`, `09`, `13` |
-| **13** | C · Arte & UX | UI/UX Global, Menus & Design System | [13-ui-ux-menus-design-system.md](./13-ui-ux-menus-design-system.md) | `v1.0.0` | `PLANEJAMENTO` | `01`, `02`, `05`, `07`, `08` | `09`, `15` |
+| **13** | C · Arte & UX | UI/UX Global, Menus & Design System | [13-ui-ux-menus-design-system.md](./13-ui-ux-menus-design-system.md) | `v1.0.0` | `PLANEJAMENTO` | `01`, `02`, `03`, `05`, `07`, `08` | `09`, `15` |
 | **14** | D · Técnico | Multiplayer Online & Vizinhança Interativa | [14-multiplayer-online-vizinhanca.md](./14-multiplayer-online-vizinhanca.md) | `v1.0.0` *(Local)* / `v1.1+` *(Online)* | `EM_PROGRESSO` | `01`, `02` | `09`, `13`, `15` |
 | **15** | D · Técnico | Governança POO, Escopo & QA | [15-governanca-poo-escopo-qa.md](./15-governanca-poo-escopo-qa.md) | `v1.0.0` | `EM_PROGRESSO` | Todos (`01`–`14`) | Entrega `v1.0.0` |
 
@@ -70,7 +70,11 @@ flowchart LR
   M01 --> M07
   M01 --> M10
   M04 --> M05
+  M03 --> M02
   M03 --> M05
+  M03 --> M06
+  M03 --> M12
+  M03 --> M13
   M04 --> M06
   M05 --> M06
   M04 --> M11
@@ -138,9 +142,9 @@ flowchart LR
 - **7 Exceções POO (`DominioError`):** `JogadorDuplicadoError`, `JogadorNaoEncontradoError`, `JogadorDerrotadoError`, `EnergiaInsuficienteError`, `BatalhaInvalidaError`, `AlvoInvalidoError`, `CombinacaoRacaClasseError`.
 - **Elenco Demo Padrão (`IDs 101–106`):** `Arthur de Poste` (`vira_lata`/Guerreiro), `Morgana Caldeirão` (`sphynx`/Mago Negro), `Kuro da Telha` (`siames`/Ninja), `Tangerina Carmesim` (`laranja`/Cavaleiro Sombrio), `Frei Mingau` (`persa`/Sacerdote), `Sir Latão` (`maine_coon`/Fortaleza).
 - **Convenção de Novos IDs (para manter consistência):**
-  - `npcId`: `snake_case` prefixado (`npc_rei_ronrom`, `npc_dona_lurdes`, `npc_rex`, `npc_dono`, `npc_sombra_veludo`, etc.).
+  - `npcId`: `snake_case` prefixado (`npc_rei_ronrom`, `npc_dona_lurdes`, `npc_rex`, `npc_dono`, `npc_sombra_veludo`, `npc_mestre_malhado`, etc.).
   - `missaoSecundariaId`: `side_<terreno>_<tema>` (ex.: `side_rua_tigela_perdida`).
-  - `minigameId`: `mini_<tema>` (ex.: `mini_salto_varal`).
+  - `minigameId` *(6 oficiais `v1.0.0` — Módulo `03` APROVADO)*: `mini_corrida_latas`, `mini_treino_malhado`, `mini_vigilia_soneca`, `mini_rebatida_beco`, `mini_serenata_telhado`, `mini_pesca_corrego`.
   - `comboId`: `combo_<jobA>_<jobB>` (ex.: `combo_guerreiro_ninja`).
   - `retratos`: `public/assets/retratos/<id>-<expressao>.png` registrados no `public/assets/manifest.json`.
 
@@ -177,3 +181,8 @@ Regras deste chat:
 | 2026-12-04 | `04` | Decisão 3.4 fechada: escaleta do Prólogo e Atos I–III (Ato I escalado `4v3` com `Faísca do Muro`, Ato II `4v4` com `Cabo Pregador`, `Sombra de Veludo` assumido como gato laranja *edgy*, `Kuro do Muro` → `Garras da Meia-Noite`, `Taverna do Leite Morno` confirmado). |
 | 2026-12-04 | `04` | **Módulo `04` APROVADO (Decisões 3.5–3.7):** escaleta dos Atos IV–V (com oferta clássica *"Metade do Quarteirão"*), *foreshadowing* progressivo em 6 batidas e Epílogo atualizado — `npc_dono` é uma **criança** que chama Don Bigode para comer **macarrão com sardinha** e vem pegá-lo no colo. Contratos de handoff registrados para `01`, `03`, `05`, `06`, `08`, `11` e `12`. |
 | 2026-12-04 | `00`, `05`, `06`, `08`, `11`, `12` | **Auditoria QG do Módulo `04`:** validadas todas as 18 unidades inimigas nas 13 combinações blindadas e propagados os contratos aprovados (Prólogo DQ3, `npc_rei_ronrom`, *Taverna do Leite Morno*, `exploracao_bairro`, `Sombra de Veludo` laranja e Epílogo da Criança com macarrão com sardinha) aos documentos downstream. |
+| 2026-12-04 | `03`, `00` | Decisão 2.1 fechada: elenco oficial de **6 minigames inspirados em *Yakuza / Like a Dragon*** na `v1.0.0` (`mini_corrida_latas`, `mini_treino_malhado` com o trocadilho do Gato Malhado / `npc_mestre_malhado`, `mini_vigilia_soneca`, `mini_rebatida_beco`, `mini_serenata_telhado`, `mini_pesca_corrego`), distribuídos pelos 4 territórios pré-Ato V. |
+| 2026-12-04 | `03`, `00` | Decisão 2.2 fechada: regras e controles acessíveis (teclado + mouse/toque) dos 6 minigames, arquitetura POO `MinigameBairro` + 6 subclasses + `AvaliadorJanelaTiming` + `FabricaMinigames` (zero DOM em `src/domain/minigames/`), e acesso duplo obrigatório (**Campanha/`exploracao_bairro` + Menu Principal** — handoff para `02` e `13`). |
+| 2026-12-04 | `03`, `00` | Decisão 2.3 fechada: Ranks `B/A/S` com metas numéricas, 6 Títulos + meta-título ***Lenda de Kamurobeco*** (`6× Rank S`), sistema de **1 Bônus de Pré-Luta ativo por vez** na Campanha (reutilizando `Arrepiado`, `Pelo Blindado`, Garra e cura sem novas Relíquias) e critério de **Rank `A+`** para Missões Secundárias (`05`). |
+| 2026-12-04 | `03`, `00` | **Módulo `03` APROVADO (Decisões 2.4–2.5):** todos os 6 minigames liberados desde o início no Menu Principal (**Minigames do Bairro**) e em escada na Campanha (`exploracao_bairro`); persistência retrocompatível `recordesMinigames` em `PersistenciaService` (`versao: 1`); 100% reuso de cenários/sprites + props SVG/CSS leves; lista de 15 SFX + `bgm_serenata_telhado` (`~32s`); IDs `mini_*` e `npc_mestre_malhado` oficializados na Seção 4.3 com handoffs fechados para `02`, `04`, `05`, `06`, `08`, `12`, `13` e `15`. |
+| 2026-12-04 | `00`, `02`, `05`, `06`, `08`, `12`, `13`, `15` | **Auditoria QG do Módulo `03`:** arquitetura POO pura (`MinigameBairro` + 6 subclasses, zero DOM, zero novas relíquias, 1 bônus pré-luta por vez) validada; propagados os 6 IDs `mini_*`, `npc_mestre_malhado`, acesso duplo Menu Principal + Campanha, Rank `A+` em Side Quests, 15 SFX + `bgm_serenata_telhado` e nota técnica de duração de buffs pré-batalha (`turnos + 1`) aos módulos downstream. |

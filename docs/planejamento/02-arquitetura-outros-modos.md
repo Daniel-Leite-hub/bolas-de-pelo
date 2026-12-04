@@ -3,7 +3,7 @@
 - **Núcleo:** A · Sistemas & Gameplay
 - **Status:** `EM_PROGRESSO` *(motores de domínio prontos; falta fechar fluxos de tela, UX e integração com Missões/Minigames)*
 - **Versão Alvo:** `v1.0.0`
-- **Depende de:** `01-sistema-batalha.md`
+- **Depende de:** `01-sistema-batalha.md`, `03-design-minigames.md`
 - **Alimenta:** `08-mapa-mundi.md`, `09-tela-batalha.md`, `13-ui-ux-menus-design-system.md`, `14-multiplayer-online-vizinhanca.md`, `15-governanca-poo-escopo-qa.md`
 - **Código Vinculado:** `src/domain/modes/ModoDuelo.ts`, `src/domain/modes/ModoDesafiosTaticos.ts`, `src/domain/modes/ModoMultiplayer.ts`, `src/application/GerenciadorJogo.ts`, `src/application/PersistenciaService.ts`
 
@@ -33,7 +33,7 @@
 - **Produz:**
   - Diagrama de fluxo de telas (Setup → Batalha → Tela de Resultado → Rematch/Voltar ao Mapa) para cada modo.
   - Regras de desbloqueio/recompensa (ex.: completar Desafios desbloqueia retratos/títulos ou acesso rápido no Mapa-Múndi).
-  - Contrato de acesso rápido aos **Minigames (`03`)** em modo livre (Arcade/Treino) após descobertos na campanha ou direto pelo Mapa.
+  - Contrato de acesso rápido aos **Minigames (`03`)** já definido: entrada dedicada **Minigames do Bairro** no Menu Principal com todos os 6 minigames liberados desde o início, seletor de gato protagonista (`ELENCO_DEMO_PADRAO` ou cadastro próprio), `recordesMinigames` (`B/A/S`) e os **6 Títulos + *Lenda de Kamurobeco***.
 
 ---
 
@@ -42,7 +42,7 @@
 - [ ] **Fluxo do Duelo:** tela rápida em 1 painel (escolher Gato A, Gato B, Terreno, Dia/Noite, Controle) + opção "Luta Rápida Aleatória" para demonstração instantânea?
 - [ ] **Progressão dos 5 Desafios Táticos:** todas as 5 provas já vêm liberadas desde o início (ótimo para teste do professor) ou liberam em sequência com botão opcional "Modo Livre"?
 - [ ] **Lobby do Multiplayer Local & Co-op:** como cada jogador escolhe seu gato e sua posição (`Infantaria`/`Retaguarda`) sem poluir a tela? Como exibir claramente "Turno do Jogador 1 / 2 / 3 / 4" no hotseat?
-- [ ] **Modo Livre de Minigames (`03`):** os minigames ficam acessíveis apenas dentro da Campanha/Mapa ou também têm uma aba "Fliperama do Beco" com recordes salvos?
+- [x] **Modo Livre de Minigames (`03`):** **decidido no Módulo `03`!** Acesso dedicado **Minigames do Bairro** no Menu Principal com os 6 minigames liberados desde o início, seletor de gato e recordes/Ranks (`B/A/S`) + Títulos salvos em `PersistenciaService` (sem interferir em Campanha ativa).
 - [ ] **Estatísticas & Ranking:** além de vitórias por gato e melhor Rank (`S/A/B`) por Desafio, o que mais salvar em `PersistenciaService` (ex.: recordes de minigames, missões secundárias concluídas, conquistas/medalhas)?
 
 ---

@@ -3,7 +3,7 @@
 - **Núcleo:** C · Arte, Interface, Espetáculo & Áudio
 - **Status:** `PLANEJAMENTO` *(substituirá o placeholder atual de `src/main.ts` e `src/styles/main.css` na Fase 4)*
 - **Versão Alvo:** `v1.0.0`
-- **Depende de:** `01-sistema-batalha.md`, `02-arquitetura-outros-modos.md`, `05-missoes-secundarias.md`, `07-arte-retratos-sprites-herois.md`, `08-mapa-mundi.md`
+- **Depende de:** `01-sistema-batalha.md`, `02-arquitetura-outros-modos.md`, `03-design-minigames.md`, `05-missoes-secundarias.md`, `07-arte-retratos-sprites-herois.md`, `08-mapa-mundi.md`
 - **Alimenta:** `09-tela-batalha.md`, `15-governanca-poo-escopo-qa.md`
 - **Código Alvo:** `src/main.ts`, `src/styles/*`, `src/ui/components/*`, `src/ui/views/*`
 
@@ -11,7 +11,8 @@
 
 ## 1. Telas Fora da Batalha Que Precisam de Coesão Visual
 
-1. **Tela Título / Entrada:** logotipo *Bolas de Pelo: Guerra dos Becos*, ilustração/parallax do bairro, botões diretos (`Continuar / Mapa do Bairro`, `Duelo Rápido`, `Desafios Táticos`, `Multiplayer`) e atalho 1-clique *"Carregar Elenco Demo (6×6)"*.
+1. **Tela Título / Entrada:** logotipo *Bolas de Pelo: Guerra dos Becos*, ilustração/parallax do bairro, botões diretos (`Continuar / Mapa do Bairro`, `Duelo Rápido`, `Desafios Táticos`, `Minigames do Bairro`, `Multiplayer`) e atalho 1-clique *"Carregar Elenco Demo (6×6)"*.
+   - **Minigames do Bairro (`03`):** tela dedicada com todos os **6 minigames liberados desde o início**, seletor de gato protagonista (`ELENCO_DEMO_PADRAO` ou cadastro próprio), painel de `recordesMinigames` (`B/A/S`), os **6 Títulos + *Lenda de Kamurobeco***, controles espelhados teclado + mouse/toque e alternância ao vivo da **Lente Felina ↔ Humana** no HUD.
 2. **Barra Superior Persistente:**
    - Navegação limpa (`Mapa do Bairro`, `Meus Gatos`, `Missões & Minigames`, `Desafios`, `Ranking`).
    - **Toggle Global `Lente Felina ↔ Lente Humana`** (sincronizado com `GerenciadorJogo`).
