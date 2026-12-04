@@ -22,7 +22,8 @@
    - **Filtra/destaca automaticamente apenas as 2–3 Classes permitidas** via `listarJobsPermitidosParaRaca(codigoRaca)`, mostrando o **preview do sprite exato (`spriteVarianteId`)** e explicando com humor por que as demais estão bloqueadas!
    - Permite testar/demonstrar o tratamento de exceções (`JogadorDuplicadoError`, `CombinacaoRacaClasseError`, `BatalhaInvalidaError`) via **Toasts elegantes de erro** (requisito obrigatório do edital POO!).
 4. **Diário de Missões Secundárias (`05`), Relíquias & Ranking:**
-   - Aba de *Causos do Bairro* (ativas/concluídas), *Relíquias Conquistadas*, *Recordes de Minigames (`03`)*, *Ranks S/A/B dos 5 Desafios* e *Placar de Vitórias dos Gatos*.
+   - Seção **Causos do Quarteirão (`0/5 → 5/5`)** listando as 5 Missões Secundárias, os **5 Títulos permanentes** (*Discípulo do Sachê Maromba*, *Cavaleiro do Varal*, *Alma da Lua Cheia*, *Vencedor da Poça*, *Amigo do Cérbero*) e o Meta-Título ***Lenda do Quarteirão*** (em par com ***Lenda de Kamurobeco*** do Módulo `03`), sincronizados com `PersistenciaService.missoesSecundariasConcluidas`.
+   - *Relíquias Conquistadas*, *Recordes de Minigames (`03`)*, *Ranks S/A/B dos 5 Desafios* e *Placar de Vitórias dos Gatos*.
 5. **Caixa de Diálogo JRPG Reutilizável (`06` / `11`):**
    - Retrato expressivo à esquerda/direita, nome + título do falante, efeito máquina de escrever suave (clique acelera / pula), e botão inline para alternar **Lente Felina ↔ Humana** no meio da fala!
 6. **Sistema Global de Toasts de Exceções POO:**

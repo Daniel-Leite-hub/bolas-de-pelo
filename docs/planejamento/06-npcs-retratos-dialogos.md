@@ -15,13 +15,13 @@
 | :--- | :--- | :--- | :--- |
 | `npc_rei_ronrom` | **Rei Ronrom I** | *Soberano da Varanda* × Gatão idoso e pomposo deitado numa caixa de papelão na varanda *(entregue pelo Módulo `04`)* | Prólogo DQ3 (*"Aceitas? [Sim/Não]"*), bronca da *Fuga pra Varanda*, `rua_das_casas` |
 | `npc_dona_lurdes` | **Dona Lurdes** | *Anfitriã da Taverna do Leite Morno / Oráculo da Calçada* × Vizinha carinhosa que põe leite e sachê na janela (só de Dia) | Prólogo (recrutamento do quarteto), troca de grupo entre Atos, Elemento `MulherQueAlimentaGatos`, Side Quests |
-| `npc_rex` | **Rex** | *Cérbero da Cerca* × Cachorro animado do quintal que late de Dia e dorme de Noite | Ato V, `QuintalDoCachorro`, Evento `soltar_cachorro`, Minigame/Side Quest |
+| `npc_rex` | **Rex** | *Cérbero da Cerca* × Cachorro animado do quintal que late de Dia e dorme de Noite | Ato V, `QuintalDoCachorro`, Evento `soltar_cachorro`, **`side_quintal_tregua_cerbero`** (3 batidas *Like a Dragon* + 1º Latido Amigável) e *Festa do Portão* |
 | `npc_dono` | **A Criança (Tutora)** | *Pequena Entidade Suprema do Lar (Abraço Selador)* × Criança tutora de Don Bigode que abre a porta chamando para o **macarrão com sardinha** e o pega no colo | Pistas de *foreshadowing* (Prólogo–Ato IV) e Epílogo do Ato V (`EPILOGO_DONO_CAMPANHA`) |
 | `npc_bolinha` | **Bolinha da Esquina** | Batedor do Império (`vira_lata` · Guerreiro) | Ato I (`rua_das_casas`) |
-| `npc_capitao_lata` | **Capitão Lata-Velha** | Guardião do Varal (`maine_coon` · Fortaleza) | Ato II (`area_gramada`) |
-| `npc_sombra_veludo` | **Sombra de Veludo** | Rival Sombrio Dramático (`laranja` · Cavaleiro Sombrio — **gato laranja pagando de gótico** em cima de um tijolo!) | Ato III (`terreno_baldio`) + Side Quest pós-redenção |
-| `npc_general_pacoca` | **General Paçoca** | Comandante da Guarda Real (`maine_coon` · Cavaleiro Sombrio) | Ato IV (`pequeno_corrego`) |
-| `npc_mestre_malhado` | **Mestre Malhado** | *Sensei do Templo do Ferro* × Gato tigrado/malhado de faixa na testa se espreguiçando sério (`vira_lata` ou `maine_coon` · Fortaleza — entregue pelo Módulo `03`) | `rua_das_casas` (Dia · pós-Ato I), anfitrião de `mini_treino_malhado` (*"NO PAIN, NO SACHÊ!"*) e possível Side Quest |
+| `npc_capitao_lata` | **Capitão Lata-Velha** | Guardião do Varal (`maine_coon` · Fortaleza) | Ato II (`area_gramada`), **`side_grama_desforra_varal`** (treino tático) e *Festa do Portão* |
+| `npc_sombra_veludo` | **Sombra de Veludo** | Rival Sombrio Dramático (`laranja` · Cavaleiro Sombrio — **gato laranja pagando de gótico** em cima de um tijolo!) | Ato III (`terreno_baldio`), **`side_baldio_opera_rival`** (`mini_serenata_telhado`) e *Festa do Portão* |
+| `npc_general_pacoca` | **General Paçoca** | Comandante da Guarda Real (`maine_coon` · Cavaleiro Sombrio) | Ato IV (`pequeno_corrego`), **`side_corrego_leviata_sardinha`** (`mini_pesca_corrego`) e *Festa do Portão* |
+| `npc_mestre_malhado` | **Mestre Malhado** | *Sensei do Templo do Ferro* × Gato tigrado/malhado de faixa na testa se espreguiçando sério (`vira_lata` ou `maine_coon` · Fortaleza — entregue pelo Módulo `03`) | `rua_das_casas` (Dia · pós-Ato I), `mini_treino_malhado`, **`side_rua_templo_ferro`** (*"NO PAIN, NO SACHÊ!"*) e *Festa do Portão* (*"CARBOIDRATO COM SARDINHA É PÓS-TREINO!"*) |
 | `npc_don_bigode` | **Don Bigode** | Rei Demônio do Quarteirão (`GatoChefe` — **ver Módulo VIP `11`**) | Ato V, Desafio 5 e Epílogo |
 
 ---
@@ -54,8 +54,8 @@ Para manter o escopo enxuto e com altíssimo carisma estilo JRPG 32-bit (PS1/GBA
 
 ## 4. Decisões Pendentes para Chat Focado
 
-- [ ] Definir quais NPCs extras (máximo 2–3 novos) são necessários para as Missões Secundárias (`05`) e Minigames (`03`).
-- [ ] Fechar o número exato de retratos e expressões por NPC para caber com folga na produção visual.
+- [x] Definir quais NPCs extras são necessários para as Missões Secundárias (`05`) e Minigames (`03`) — **fechado em `03` e `05`: elenco fechado com 10 NPCs canônicos** (apenas `npc_mestre_malhado` adicionado pelo Módulo `03` e **ZERO NPC extra** pelo Módulo `05`!).
+- [ ] Fechar a raça canônica definitiva de `npc_mestre_malhado` (`vira_lata`/Fortaleza ou `maine_coon`/Fortaleza) e o conjunto exato de retratos/expressões por NPC.
 - [ ] Decidir como representar visualmente **A Criança (`npc_dono`)** no Epílogo (ilustração/retrato alegre chegando da porta da cozinha e pegando Don Bigode no colo para o macarrão com sardinha).
 - [ ] Escrever/revisar todas as falas mantendo o padrão **curto, ágil e hilário** (2–4 balões por cena, zero parede de texto).
 

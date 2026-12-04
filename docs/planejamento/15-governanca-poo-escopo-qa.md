@@ -34,7 +34,8 @@ Para incluir **Missões Secundárias (`05`)** e **Minigames (`03`)** na `v1.0.0`
   - **5 Territórios** + **1 Mapa-Múndi** — todos já com arte final pronta!
   - **6 Minigames Yakuza/LaD (`03` — `25–40s`):** `MinigameBairro` + 6 subclasses + `AvaliadorJanelaTiming` + `FabricaMinigames` em `src/domain/minigames/` (zero DOM, 100% reuso de cenários/sprites + props SVG/CSS leves, máximo 1 `bonusPreLutaAtivo` por vez sem novas relíquias).
     - *Nota técnica QG (timing de buffs pré-batalha):* buffs aplicados antes da Rodada 1 (`FuriaEffect` / `EscudoPeloEffect` de `1` ou `2` turnos em `mini_corrida_latas`, `mini_treino_malhado` e `mini_serenata_telhado`) devem seguir o padrão da `Caixa de Papelão +1` (`turnos + 1` no construtor do efeito, ou aplicação pós-tick inicial) para não expirarem antes da 1ª ação do gato!
-  - **4 a 5 Missões Secundárias** (*Causos do Bairro*, 1 por território) em `src/domain/quests/`.
+  - **5 Missões Secundárias (*Causos do Quarteirão* — `05`, 1 por território, zero NPC extra):** `ObjetivoMissao` + 3 subclasses (`ObjetivoMinigame`, `ObjetivoCombateTatico`, `ObjetivoInteracaoNpc`), `MissaoSecundaria`, `GerenciadorMissoes` e `FabricaMissoesSecundarias` em `src/domain/quests/` (zero DOM, zero novas Relíquias, slot único `bonusPreLutaAtivo` compartilhado com `03`, Cura Total cortesia).
+    - *Nota técnica QG (`QuintalDoCachorro.ts` — Trégua com Rex):* hoje `executarEventoDeRodada(gatosEmCampo, rodadaAtual)` recebe ambos os esquadrões numa lista plana; ao adicionar `treguaRexAtiva?: boolean`, aceitar também `idsAliadosProtegidos?: ReadonlySet<number>` para que **somente** a Infantaria aliada seja poupada na Rodada 2 enquanto Don Bigode e sua Infantaria ainda reagem normalmente ao latido!
   - **4 a 6 Combos Duplos Nomeados** sobre o *Pulo em Bando*.
   - **Don Bigode VIP** com fotos reais → sprites Fase 1/2 + 4 retratos + Epílogo do Dono.
 - **Higiene do Git:** manter `Trabalho_POO_Arena_de_Batalha_Final.pdf` e pastas temporárias de referência (ex.: `gato_persa/`, se forem só fotos brutas) fora do repositório final, commitando apenas assets otimizados em `public/assets/`.
@@ -45,7 +46,7 @@ Para incluir **Missões Secundárias (`05`)** e **Minigames (`03`)** na `v1.0.0`
 
 Antes de qualquer commit de código na `main`:
 1. `npm.cmd run typecheck` (`tsc --noEmit`) → **0 erros**.
-2. `npm.cmd test` (`vitest run`) → **100% dos testes verdes** (incluindo suíte dedicada de `MinigameBairro`, `AvaliadorJanelaTiming`, `FabricaMinigames`, as 6 subclasses com Ranks `B/A/S` determinísticos, invariante zero-atropelamento em `CorridaLatasMinigame` e retrocompatibilidade de `recordesMinigames` em `PersistenciaService`).
+2. `npm.cmd test` (`vitest run`) → **100% dos testes verdes** (incluindo suíte de `src/domain/minigames/` com Ranks `B/A/S` determinísticos, invariante zero-atropelamento e `recordesMinigames`; + suíte de `src/domain/quests/` cobrindo as 3 subclasses de `ObjetivoMissao`, transições de estado, reconhecimento retroativo só na mesma Campanha, esquadrão `9601–9603` nas 13 combinações, não-empilhamento de `bonusPreLutaAtivo`, efeito exclusivo da Rodada 2 em `treguaRexAtiva`, `obterFalasBonusEpilogo()` `0`/`1–4`/`5/5` e retrocompatibilidade de `missoesSecundariasConcluidas` em `PersistenciaService`).
 3. `npm.cmd run build` (`vite build`) → **build limpo** (respeitando `base: "/bolas-de-pelo/"`).
 4. Na Fase 4/5: **teste E2E ao vivo no navegador** verificando cadastro + toasts de exceção (`JogadorDuplicadoError`, `CombinacaoRacaClasseError`, `EnergiaInsuficienteError`), Mapa-Múndi, Campanha + Missões + Minigames, Duelo, 5 Desafios, Multiplayer, Lente Felina ↔ Humana, Dia ↔ Noite, Don Bigode Fase 2 + Epílogo do Dono, zero erros de console e carregamento de 100% das imagens.
 

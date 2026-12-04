@@ -3,7 +3,7 @@
 - **Núcleo:** C · Arte, Interface, Espetáculo & Áudio *(Módulo VIP transversal)*
 - **Status:** `EM_PROGRESSO` *(classe `GatoChefe` pronta no domínio; sprites `don-bigode.png` e `don-bigode-fase2.png` em `prototype_awaiting_real_cat_photos`)*
 - **Versão Alvo:** `v1.0.0`
-- **Depende de:** `01-sistema-batalha.md`, `04-historia-missao-principal.md`, `06-npcs-retratos-dialogos.md`, `10-animacoes-combos-vfx.md`, `12-direcao-audio.md`
+- **Depende de:** `01-sistema-batalha.md`, `04-historia-missao-principal.md`, `05-missoes-secundarias.md`, `06-npcs-retratos-dialogos.md`, `10-animacoes-combos-vfx.md`, `12-direcao-audio.md`
 - **Alimenta:** `09-tela-batalha.md`, `15-governanca-poo-escopo-qa.md`
 - **Código/Arte Vinculados:** `src/domain/entities/GatoChefe.ts`, `src/domain/modes/ModoCampanhaCidade.ts` (`Ato V` + `EPILOGO_DONO_CAMPANHA`), `src/domain/modes/ModoDesafiosTaticos.ts` (`despertar_rei_demonio`), `public/assets/sprites/don-bigode.png`, `public/assets/sprites/don-bigode-fase2.png`
 
@@ -21,7 +21,9 @@
   - Elementos disputáveis: *Carne no Varal do Quintal* e *Lixeira do Portão*.
   - Acompanhantes no Ato V: `Guarda Real Latão` (`vira_lata` Fortaleza) + `Mordomo do Rei` (`persa` Sacerdote).
 - **Arte Atual (`manifest.json`):** `don-bigode.png` e `don-bigode-fase2.png` marcados como `prototype_awaiting_real_cat_photos` — **homenagem especial baseada em fotos reais de gato!**
-- **Epílogo Oficial (atualizado pelo Módulo `04`):** no instante em que Don Bigode cai fazendo discurso apocalíptico, a porta da cozinha abre com luz dourada e **a Criança (`npc_dono`)** sai correndo chamando *"Psiu! Vem comer, tem macarrão com sardinha!"* — e **pega Don Bigode no colo** (todo peludo e molenga com as patinhas balançando, o *Abraço Selador* na Lente Felina!), enquanto o quarteto corre atrás esperando sobrar um pouquinho! *(Se o jogador concluiu as Missões Secundárias `05`, ganha 1 fala bônus com os vizinhos felinos farejando no portão.)*
+- **Epílogo Oficial (atualizado pelos Módulos `04` e `05`):** no instante em que Don Bigode cai fazendo discurso apocalíptico, a porta da cozinha abre com luz dourada e **a Criança (`npc_dono`)** sai correndo chamando *"Psiu! Vem comer, tem macarrão com sardinha!"* — e **pega Don Bigode no colo** (todo peludo e molenga com as patinhas balançando, o *Abraço Selador* na Lente Felina!), enquanto o quarteto corre atrás esperando sobrar um pouquinho!
+  - **Falas Bônus Progressivas (`05` — `obterFalasBonusEpilogo`):** `0/5` = Epílogo padrão · `1–4/5` = 1 fala bônus dos vizinhos já ajudados farejando no portão · `5/5` = ***Festa do Portão*** (2 falas: `Mestre Malhado`, `Capitão Lata-Velha`, `Sombra de Veludo` e `General Paçoca` no muro gritando *"CARBOIDRATO COM SARDINHA É PÓS-TREINO!!"*, mais `Rex` abanando o rabo na cerca com o graveto!).
+- **Interação Especial com `side_quintal_tregua_cerbero` (`05`):** se `treguaRexAtiva === true`, **somente na Rodada 2 (1º latido de Dia)**, Rex poupa a Infantaria aliada e dispara a reação cômica de Don Bigode (*"TRAIDOR CANINO!!"* × *"Rex abanou o rabo reconhecendo os gatinhos do muro!"*). Rodada 6+ e o Desafio 5 permanecem 100% inalterados.
 
 ---
 

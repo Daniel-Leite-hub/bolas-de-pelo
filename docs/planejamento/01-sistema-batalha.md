@@ -35,7 +35,7 @@
 - **Fornece:** todos os tipos de `src/domain/types/CombateTypes.ts`, classes de `Gato`, `Esquadrao`, `TerrenoCidade`, `PetiscoReliquia` e `ModoBatalha`.
 - **Pode receber (extensões cirúrgicas aprovadas pelos módulos `03`, `05`, `10` e `11`):**
   - Novos metadados em `EventoCombate` para **Combos Duplos Especiais** (Módulo `10`) sem alterar a economia base de turnos.
-  - Recompensas passivas/consumíveis leves vindas de **Minigames (`03`)** e **Missões Secundárias (`05`)** — por exemplo, novas `PetiscoReliquia` ou bônus de início de luta para o próximo ato.
+  - Recompensas leves vindas de **Minigames (`03`)** e **Missões Secundárias (`05`)** usando **slot único `bonusPreLutaAtivo`** (sem criar novas `PetiscoReliquia`!) + flag opcional cirúrgica `treguaRexAtiva` em `QuintalDoCachorro` (protegendo apenas a Infantaria aliada via `idsAliadosProtegidos` no 1º latido de Dia da Rodada 2; default `false`, zero impacto no Desafio 5).
   - Ajustes finos numéricos (playtest de curva de dano nos 5 Atos e 5 Desafios).
 
 ---
@@ -43,7 +43,7 @@
 ## 3. Decisões Pendentes para Chat Focado (Opcional / Ajuste Fino)
 
 - [ ] Definir se **Combos entre Personagens (`10`)** terão efeito mecânico extra (além do *Pulo em Bando* já existente) ou se alguns pares específicos de Jobs ganham bônus/status próprio no *Pulo em Bando* (ex.: Guerreiro + Ninja = aplica `Arrepiado` ou quebra escudo).
-- [ ] Validar quantas novas `PetiscoReliquia` (se houver) serão desbloqueáveis exclusivamente por **Missões Secundárias (`05`)** ou **Minigames (`03`)**.
+- [x] Validar quantas novas `PetiscoReliquia` (se houver) serão desbloqueáveis exclusivamente por **Missões Secundárias (`05`)** ou **Minigames (`03`)** — **fechado em `03` e `05`: ZERO novas Relíquias** (as 6 `PetiscoReliquia` congeladas permanecem intactas; recompensas usam o slot único `bonusPreLutaAtivo` + Títulos + Cura Total).
 - [ ] Rodar bateria de simulações automatizadas (IA vs IA) dos 5 Atos e 5 Desafios para confirmar taxa de vitória e duração em rodadas.
 
 ---

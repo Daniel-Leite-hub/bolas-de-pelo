@@ -31,7 +31,12 @@ O Mapa-Múndi é o **coração vivo do jogo** — inspira-se em *Super Mario Wor
   - Em caso de derrota em qualquer Ato, o peão recua visualmente para a varanda da `rua_das_casas` (*Fuga pra Varanda*).
 - **Camada de Mundo Vivo:** sobre cada nó (ou em sub-pins ao lado), exibe:
   - Pin principal (coroa/espada) = **Ato da Missão Principal (`04`)**;
-  - Pin secundário (`!` / `?` dourado) = **Missão Secundária / NPC (`05` / `06`)**;
+  - Pin secundário (`PinMapaMissao` do Módulo `05`: `!` dourado disponível · `!` azul ativa · `?` dourado pronta · `✓` verde concluída) = **5 Missões Secundárias (*Causos do Quarteirão*, 1 por território, clique direto com botão "Iniciar agora!" e Entrega Imediata):**
+    - `rua_das_casas` (pós-Ato I): `side_rua_templo_ferro` (`npc_mestre_malhado`);
+    - `area_gramada` (pós-Ato II): `side_grama_desforra_varal` (`npc_capitao_lata`);
+    - `terreno_baldio` (pós-Ato III): `side_baldio_opera_rival` (`npc_sombra_veludo`);
+    - `pequeno_corrego` (pós-Ato IV): `side_corrego_leviata_sardinha` (`npc_general_pacoca`);
+    - `quintal_do_cachorro` (pré-Ato V): `side_quintal_tregua_cerbero` (`npc_rex`);
   - Pin de diversão (ícone de estrela/peixe) = **Minigames do Bairro (`03` — distribuídos nos 4 territórios pré-chefe em `exploracao_bairro`):**
     - `rua_das_casas` (pós-Ato I · Dia): `mini_corrida_latas`, `mini_treino_malhado` (`npc_mestre_malhado`);
     - `area_gramada` (pós-Ato II · Dia): `mini_vigilia_soneca`, `mini_rebatida_beco`;

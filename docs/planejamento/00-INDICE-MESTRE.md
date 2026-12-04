@@ -30,13 +30,13 @@
 | **02** | A · Sistemas | Arquitetura dos Outros Modos de Jogo | [02-arquitetura-outros-modos.md](./02-arquitetura-outros-modos.md) | `v1.0.0` | `EM_PROGRESSO` | `01`, `03` | `08`, `09`, `13`, `14`, `15` |
 | **03** | A · Sistemas | Design de Minigames | [03-design-minigames.md](./03-design-minigames.md) | `v1.0.0` | `APROVADO` | `01`, `08` | `02`, `04`, `05`, `06`, `08`, `12`, `13`, `15` |
 | **04** | B · Narrativa | História & Missão Principal (Campanha) | [04-historia-missao-principal.md](./04-historia-missao-principal.md) | `v1.0.0` | `APROVADO` | `01` | `05`, `06`, `08`, `11`, `12` |
-| **05** | B · Narrativa | Design das Missões Secundárias | [05-missoes-secundarias.md](./05-missoes-secundarias.md) | `v1.0.0` | `PLANEJAMENTO` | `01`, `03`, `04` | `06`, `08`, `13`, `15` |
+| **05** | B · Narrativa | Design das Missões Secundárias | [05-missoes-secundarias.md](./05-missoes-secundarias.md) | `v1.0.0` | `APROVADO` | `01`, `03`, `04` | `01`, `04`, `06`, `08`, `11`, `13`, `15` |
 | **06** | B · Narrativa | NPCs, Retratos & Diálogos | [06-npcs-retratos-dialogos.md](./06-npcs-retratos-dialogos.md) | `v1.0.0` | `PLANEJAMENTO` | `03`, `04`, `05`, `11` | `07`, `08`, `09`, `11`, `13` |
 | **07** | C · Arte & UX | Arte, Retratos & Sprites dos Heróis | [07-arte-retratos-sprites-herois.md](./07-arte-retratos-sprites-herois.md) | `v1.0.0` | `EM_PROGRESSO` | `01`, `06` | `09`, `10`, `13` |
 | **08** | C · Arte & UX | Design & Arte do Mapa-Múndi (Bairro) | [08-mapa-mundi.md](./08-mapa-mundi.md) | `v1.0.0` | `EM_PROGRESSO` | `02`, `03`, `04`, `05`, `06` | `13`, `15` |
 | **09** | C · Arte & UX | Design & Arte da Tela de Batalha | [09-tela-batalha.md](./09-tela-batalha.md) | `v1.0.0` | `EM_PROGRESSO` | `01`, `07`, `10`, `11`, `13` | `15` |
 | **10** | C · Arte & UX | Animações de Combos, VFX & Game Feel | [10-animacoes-combos-vfx.md](./10-animacoes-combos-vfx.md) | `v1.0.0` | `PLANEJAMENTO` | `01`, `07`, `09` | `09`, `11`, `12` |
-| **11** | C · Arte & UX | Chefe Final — Don Bigode (Módulo VIP) | [11-chefe-final-don-bigode.md](./11-chefe-final-don-bigode.md) | `v1.0.0` | `EM_PROGRESSO` | `01`, `04`, `06`, `10`, `12` | `09`, `15` |
+| **11** | C · Arte & UX | Chefe Final — Don Bigode (Módulo VIP) | [11-chefe-final-don-bigode.md](./11-chefe-final-don-bigode.md) | `v1.0.0` | `EM_PROGRESSO` | `01`, `04`, `05`, `06`, `10`, `12` | `09`, `15` |
 | **12** | C · Arte & UX | Direção de Áudio (BGM, SFX & Epílogo) | [12-direcao-audio.md](./12-direcao-audio.md) | `v1.0.0` | `PLANEJAMENTO` | `03`, `04`, `10`, `11` | `08`, `09`, `13` |
 | **13** | C · Arte & UX | UI/UX Global, Menus & Design System | [13-ui-ux-menus-design-system.md](./13-ui-ux-menus-design-system.md) | `v1.0.0` | `PLANEJAMENTO` | `01`, `02`, `03`, `05`, `07`, `08` | `09`, `15` |
 | **14** | D · Técnico | Multiplayer Online & Vizinhança Interativa | [14-multiplayer-online-vizinhanca.md](./14-multiplayer-online-vizinhanca.md) | `v1.0.0` *(Local)* / `v1.1+` *(Online)* | `EM_PROGRESSO` | `01`, `02` | `09`, `13`, `15` |
@@ -77,6 +77,7 @@ flowchart LR
   M03 --> M13
   M04 --> M06
   M05 --> M06
+  M05 --> M11
   M04 --> M11
   M06 --> M11
   M06 --> M07
@@ -143,7 +144,7 @@ flowchart LR
 - **Elenco Demo Padrão (`IDs 101–106`):** `Arthur de Poste` (`vira_lata`/Guerreiro), `Morgana Caldeirão` (`sphynx`/Mago Negro), `Kuro da Telha` (`siames`/Ninja), `Tangerina Carmesim` (`laranja`/Cavaleiro Sombrio), `Frei Mingau` (`persa`/Sacerdote), `Sir Latão` (`maine_coon`/Fortaleza).
 - **Convenção de Novos IDs (para manter consistência):**
   - `npcId`: `snake_case` prefixado (`npc_rei_ronrom`, `npc_dona_lurdes`, `npc_rex`, `npc_dono`, `npc_sombra_veludo`, `npc_mestre_malhado`, etc.).
-  - `missaoSecundariaId`: `side_<terreno>_<tema>` (ex.: `side_rua_tigela_perdida`).
+  - `missaoSecundariaId` *(5 oficiais `v1.0.0` — Módulo `05` APROVADO)*: `side_rua_templo_ferro`, `side_grama_desforra_varal`, `side_baldio_opera_rival`, `side_corrego_leviata_sardinha`, `side_quintal_tregua_cerbero`.
   - `minigameId` *(6 oficiais `v1.0.0` — Módulo `03` APROVADO)*: `mini_corrida_latas`, `mini_treino_malhado`, `mini_vigilia_soneca`, `mini_rebatida_beco`, `mini_serenata_telhado`, `mini_pesca_corrego`.
   - `comboId`: `combo_<jobA>_<jobB>` (ex.: `combo_guerreiro_ninja`).
   - `retratos`: `public/assets/retratos/<id>-<expressao>.png` registrados no `public/assets/manifest.json`.
@@ -186,3 +187,8 @@ Regras deste chat:
 | 2026-12-04 | `03`, `00` | Decisão 2.3 fechada: Ranks `B/A/S` com metas numéricas, 6 Títulos + meta-título ***Lenda de Kamurobeco*** (`6× Rank S`), sistema de **1 Bônus de Pré-Luta ativo por vez** na Campanha (reutilizando `Arrepiado`, `Pelo Blindado`, Garra e cura sem novas Relíquias) e critério de **Rank `A+`** para Missões Secundárias (`05`). |
 | 2026-12-04 | `03`, `00` | **Módulo `03` APROVADO (Decisões 2.4–2.5):** todos os 6 minigames liberados desde o início no Menu Principal (**Minigames do Bairro**) e em escada na Campanha (`exploracao_bairro`); persistência retrocompatível `recordesMinigames` em `PersistenciaService` (`versao: 1`); 100% reuso de cenários/sprites + props SVG/CSS leves; lista de 15 SFX + `bgm_serenata_telhado` (`~32s`); IDs `mini_*` e `npc_mestre_malhado` oficializados na Seção 4.3 com handoffs fechados para `02`, `04`, `05`, `06`, `08`, `12`, `13` e `15`. |
 | 2026-12-04 | `00`, `02`, `05`, `06`, `08`, `12`, `13`, `15` | **Auditoria QG do Módulo `03`:** arquitetura POO pura (`MinigameBairro` + 6 subclasses, zero DOM, zero novas relíquias, 1 bônus pré-luta por vez) validada; propagados os 6 IDs `mini_*`, `npc_mestre_malhado`, acesso duplo Menu Principal + Campanha, Rank `A+` em Side Quests, 15 SFX + `bgm_serenata_telhado` e nota técnica de duração de buffs pré-batalha (`turnos + 1`) aos módulos downstream. |
+| 2026-12-04 | `05`, `00` | Decisão 2.1 fechada: elenco oficial das **5 Missões Secundárias** (`side_rua_templo_ferro`, `side_grama_desforra_varal`, `side_baldio_opera_rival`, `side_corrego_leviata_sardinha`, `side_quintal_tregua_cerbero`), 1 por território, reaproveitando 100% NPCs canônicos (incl. `npc_general_pacoca` no córrego) e combinando 3 Minigames (`Rank A+`), 1 Combate Tático Opcional e 1 Missão Narrativa de Escolha estilo *Like a Dragon* (`npc_rex`). |
+| 2026-12-04 | `05`, `00` | Decisão 2.2 fechada: fluxo de pins no Mapa-Múndi (`!` dourado / `!` azul / `?` dourado / `✓` verde) com **Entrega Imediata** sem burocracia, retry sem punição (treino do `npc_capitao_lata` sem *Fuga pra Varanda*), reconhecimento retroativo na mesma Campanha, escopo exclusivo da Campanha (`exploracao_bairro`) e persistência retrocompatível `missoesSecundariasConcluidas` em `PersistenciaService` (`versao: 1`). |
+| 2026-12-04 | `05`, `00` | Decisão 2.3 fechada: recompensas anti-*snowball* (zero novas Relíquias, slot único `bonusPreLutaAtivo` compartilhado com `03`, Cura Total cortesia, 5 Títulos + Meta-Título ***Lenda do Quarteirão***), **1º Latido Amigável** cirúrgico de `npc_rex` na Rodada 2 do Ato V (*"TRAIDOR CANINO!"*) e **Fala Bônus Progressiva** no Epílogo (`1–4/5` = 1 fala; `5/5` = *Festa do Portão* com os 4 gatos + Rex). |
+| 2026-12-04 | `05`, `00` | **Módulo `05` APROVADO (Decisões 2.4–2.6):** fichas bilíngues completas das 5 `side_*` (incl. formação `9601–9603` 100% nas 13 combinações + condição `carne_no_varal` na Missão 2, roteiro de 3 batidas *Like a Dragon* com `npc_rex` na Missão 5 e *Festa do Portão* no Epílogo), arquitetura POO pura (`src/domain/quests/*`: `ObjetivoMissao` + 3 subclasses, `MissaoSecundaria`, `GerenciadorMissoes`, `FabricaMissoesSecundarias`, zero DOM), 5 IDs `side_*` oficializados na Seção 4.3 e handoffs fechados para `01`, `04`, `06`, `08`, `11`, `13` e `15`. |
+| 2026-12-04 | `00`, `01`, `06`, `08`, `11`, `13`, `15` | **Auditoria QG do Módulo `05`:** validadas em código as 3 unidades `9601–9603` (13 combinações), `CarneNoVaral.id === "carne_no_varal"` e a necessidade de passar `idsAliadosProtegidos?: ReadonlySet<number>` em `QuintalDoCachorro` para a Rodada 2 da Trégua com Rex; propagados os contratos das 5 `side_*`, zero NPC extra, pins `PinMapaMissao`, *Festa do Portão* e ***Lenda do Quarteirão*** aos documentos downstream. |
