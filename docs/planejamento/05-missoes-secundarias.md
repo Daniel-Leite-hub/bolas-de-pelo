@@ -12,13 +12,14 @@
 ## 1. Diretrizes de Escopo & POO para `v1.0.0`
 
 Para dar vida de RPG clássico ao bairro sem diluir o ritmo rápido do jogo:
-- **Quantidade ideal na `v1.0.0`:** **4 a 5 Missões Secundárias** (*Causos do Quarteirão*), 1 por território do mapa (`rua_das_casas`, `area_gramada`, `terreno_baldio`, `pequeno_corrego`, `quintal_do_cachorro`), desbloqueadas conforme os Atos avançam!
+- **Quantidade ideal na `v1.0.0`:** **4 a 5 Missões Secundárias** (*Causos do Quarteirão*), 1 por território do mapa (`rua_das_casas`, `area_gramada`, `terreno_baldio`, `pequeno_corrego`, `quintal_do_cachorro`), desbloqueadas em escada durante o estado **`exploracao_bairro`** (contrato fechado em `04-historia-missao-principal.md`)!
+  - Venceu Ato I → libera ganchos da `rua_das_casas`; Ato II → `area_gramada`; Ato III → `terreno_baldio` *(incluindo arco pós-redenção de `npc_sombra_veludo`, gato laranja edgy)*; Ato IV → `pequeno_corrego` e preparativos finais pré-Ato V no `quintal_do_cachorro`.
 - **Variedade sem inflar o código:** cada side quest combina elementos que o jogo já tem ou terá na `v1.0.0`:
-  - Encontros de diálogo/escolha com NPC (`06`),
+  - Encontros de diálogo/escolha com NPC (`06`, protagonista silencioso estilo DQ3),
   - Um **Minigame (`03`)**,
   - Uma condição tática de batalha (ex.: vencer sem perder aliados, usar Elemento de Cenário, vencer à Noite), ou
   - Um mini-chefe opcional do bairro.
-- **Recompensas que importam:** desbloqueiam Relíquias extras ou bônus de campanha, recrutas especiais (errantes temáticos), títulos/medalhas no Ranking ou falas extras no Epílogo do Dono!
+- **Recompensas que importam:** desbloqueiam Relíquias extras ou bônus de campanha, títulos/medalhas no Ranking e a **fala bônus no Epílogo** (vizinhos felinos aparecendo no portão farejando o cheiro do **macarrão com sardinha** — contrato `04`/`11`)!
 - **POO limpa:** classe `MissaoSecundaria` (com objetivos polimórficos `ObjetivoMissao`, estados `bloqueada | disponivel | ativa | concluida` e validação encapsulada) coberta por testes unitários.
 
 ---

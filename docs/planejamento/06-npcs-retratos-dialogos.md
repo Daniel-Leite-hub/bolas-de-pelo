@@ -13,12 +13,13 @@
 
 | `npcId` (Contrato) | Nome no Jogo | Papel (Lente Felina × Lente Humana) | Onde Aparece |
 | :--- | :--- | :--- | :--- |
-| `npc_dona_lurdes` | **Dona Lurdes** | *A Oráculo da Calçada* × Vizinha carinhosa que dá sachê aos gatos na janela (só de Dia) | Ato I, Elemento de Cenário `MulherQueAlimentaGatos`, Mapa-Múndi, Side Quests |
+| `npc_rei_ronrom` | **Rei Ronrom I** | *Soberano da Varanda* × Gatão idoso e pomposo deitado numa caixa de papelão na varanda *(entregue pelo Módulo `04`)* | Prólogo DQ3 (*"Aceitas? [Sim/Não]"*), bronca da *Fuga pra Varanda*, `rua_das_casas` |
+| `npc_dona_lurdes` | **Dona Lurdes** | *Anfitriã da Taverna do Leite Morno / Oráculo da Calçada* × Vizinha carinhosa que põe leite e sachê na janela (só de Dia) | Prólogo (recrutamento do quarteto), troca de grupo entre Atos, Elemento `MulherQueAlimentaGatos`, Side Quests |
 | `npc_rex` | **Rex** | *Cérbero da Cerca* × Cachorro animado do quintal que late de Dia e dorme de Noite | Ato V, `QuintalDoCachorro`, Evento `soltar_cachorro`, Minigame/Side Quest |
-| `npc_dono` | **O Dono** | *Entidade Suprema do Lar* × Tutor que abre a porta da cozinha chamando para o jantar | Epílogo do Ato V (`EPILOGO_DONO_CAMPANHA`) e pistas cômicas anteriores |
+| `npc_dono` | **A Criança (Tutora)** | *Pequena Entidade Suprema do Lar (Abraço Selador)* × Criança tutora de Don Bigode que abre a porta chamando para o **macarrão com sardinha** e o pega no colo | Pistas de *foreshadowing* (Prólogo–Ato IV) e Epílogo do Ato V (`EPILOGO_DONO_CAMPANHA`) |
 | `npc_bolinha` | **Bolinha da Esquina** | Batedor do Império (`vira_lata` · Guerreiro) | Ato I (`rua_das_casas`) |
 | `npc_capitao_lata` | **Capitão Lata-Velha** | Guardião do Varal (`maine_coon` · Fortaleza) | Ato II (`area_gramada`) |
-| `npc_sombra_veludo` | **Sombra de Veludo** | Rival Sombrio Dramático (`laranja` · Cavaleiro Sombrio) | Ato III (`terreno_baldio`) + Side Quest de revanche/redenção |
+| `npc_sombra_veludo` | **Sombra de Veludo** | Rival Sombrio Dramático (`laranja` · Cavaleiro Sombrio — **gato laranja pagando de gótico** em cima de um tijolo!) | Ato III (`terreno_baldio`) + Side Quest pós-redenção |
 | `npc_general_pacoca` | **General Paçoca** | Comandante da Guarda Real (`maine_coon` · Cavaleiro Sombrio) | Ato IV (`pequeno_corrego`) |
 | `npc_don_bigode` | **Don Bigode** | Rei Demônio do Quarteirão (`GatoChefe` — **ver Módulo VIP `11`**) | Ato V, Desafio 5 e Epílogo |
 
@@ -29,9 +30,9 @@
 Para manter o escopo enxuto e com altíssimo carisma estilo JRPG 32-bit (PS1/GBA):
 - **Formato padrão sugerido:** quadrados `128×128` ou `160×160` em Hi-Bit Pixel Art (mesma estética do `manifest.json`), registrados em `public/assets/retratos/<id>-<expressao>.png`.
 - **Conjunto enxuto de expressões:**
-  - NPCs principais (`npc_dona_lurdes`, `npc_sombra_veludo`, `npc_rex`, `npc_dono`): `neutro`, `dramatico`/`feliz` (2 a 3 expressões).
-  - Don Bigode (`11`): `majestoso`, `furia_fase2`, `derrotado`, `olhos_brilhando_sache` (4 expressões VIP!).
-  - Heróis (`07`): 1 retrato base por combinação (ou por Raça/Job com moldura de classe) + reação `neutro` / `determinado`.
+  - NPCs principais (`npc_rei_ronrom`, `npc_dona_lurdes`, `npc_sombra_veludo`, `npc_rex`, `npc_dono`): `neutro`, `dramatico`/`feliz` (2 a 3 expressões).
+  - Don Bigode (`11`): `majestoso`, `furia_fase2`, `derrotado`, `macarrao_sardinha` (4 expressões VIP — incluindo olhos brilhando / no colo da criança!).
+  - Heróis (`07`): 1 retrato base por combinação (ou por Raça/Job com moldura de classe) + reação `neutro` / `determinado`. *(Lembrete do Módulo `04`: heróis são **silenciosos estilo DQ3** — interagem apenas por `opcoesResposta` curtas e gestos felinos descritos pelos NPCs/Lente Humana!)*
 - **Diferencial Assinatura — Retrato Reativo à Lente:** ao alternar **Lente Felina ↔ Lente Humana** na caixa de diálogo, o texto muda instantaneamente **e** a moldura/título do falante alterna (ex.: `"Dona Lurdes · Oráculo da Calçada"` ↔ `"Dona Lurdes · Vizinha da Casa 42"`).
 
 ---
@@ -54,7 +55,7 @@ Para manter o escopo enxuto e com altíssimo carisma estilo JRPG 32-bit (PS1/GBA
 
 - [ ] Definir quais NPCs extras (máximo 2–3 novos) são necessários para as Missões Secundárias (`05`) e Minigames (`03`).
 - [ ] Fechar o número exato de retratos e expressões por NPC para caber com folga na produção visual.
-- [ ] Decidir como representar visualmente **O Dono** no Epílogo (silhueta iluminada na porta da cozinha segurando o pacote de ração + retrato cômico?).
+- [ ] Decidir como representar visualmente **A Criança (`npc_dono`)** no Epílogo (ilustração/retrato alegre chegando da porta da cozinha e pegando Don Bigode no colo para o macarrão com sardinha).
 - [ ] Escrever/revisar todas as falas mantendo o padrão **curto, ágil e hilário** (2–4 balões por cena, zero parede de texto).
 
 ---

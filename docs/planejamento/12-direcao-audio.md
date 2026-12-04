@@ -24,11 +24,12 @@
 3. **Tema de Minigames (`03`):** ritmado, leve e brincalhão.
 4. **Tema do Chefe Final — Don Bigode Fase 1 (`11`):** dramático/pomposo, paródia de chefe de castelo.
 5. **Tema do Chefe Final — Don Bigode Fase 2 (`11`):** frenético, coral/órgão 16-bit épico estilo *NieR* / *FFVI*.
-6. **Epílogo do Dono (`11`):** **corte brusco** (record scratch / porta rangendo + pacote de ração chacoalhando) entrando numa musiquinha fofa e calma de cozinha/vitória!
+6. **Epílogo da Criança (`11` / `04`):** **corte brusco** (record scratch / *CREEEAK!* da porta da cozinha + passos correndo da criança + chamado do **macarrão com sardinha**) entrando numa musiquinha fofa e calma de cozinha/vitória!
 
 ### 2.2 Catálogo de SFX Essenciais (Web Audio API Procedural — 100% Offline)
 - **UI & Diálogos:** clique de menu, confirmação, erro/exceção POO (`DominioError`), "blip" curto de voz em diálogo (tom diferente por NPC/gato!), troca de `Lente Felina ↔ Humana`.
 - **Combate:** arranhão básico, golpe crítico, habilidade especial, `Afiar Garras` (metal/escudo), `Cochilo da Tarde` (ronronado suave), cura/sachê, `Pulo em Bando` (fanfarra de cut-in!), esquiva (*whoosh*), `Susto` (buzina curta/latido do Rex + miado assustado), quebra de escudo, transição Fase 2.
+- **Foreshadowing Narrativo (`04`):** estalo metálico de lata de sardinha abrindo (Ato I), cheiro/sopro suave de cozinha (Ato II), colher batendo no prato (Ato III), clique de interruptor acendendo a luz (Ato IV) e *CREEEAK!* + passos rápidos da criança (Epílogo).
 - **Minigames & Missões:** acerto perfeito, erro leve, conquista de Rank S/A/B, missão concluída (`fanfarra curta`).
 
 ---

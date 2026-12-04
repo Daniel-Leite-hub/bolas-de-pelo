@@ -21,7 +21,7 @@
   - Elementos disputáveis: *Carne no Varal do Quintal* e *Lixeira do Portão*.
   - Acompanhantes no Ato V: `Guarda Real Latão` (`vira_lata` Fortaleza) + `Mordomo do Rei` (`persa` Sacerdote).
 - **Arte Atual (`manifest.json`):** `don-bigode.png` e `don-bigode-fase2.png` marcados como `prototype_awaiting_real_cat_photos` — **homenagem especial baseada em fotos reais de gato!**
-- **Epílogo Atual (`EPILOGO_DONO_CAMPANHA`):** no instante em que Don Bigode cai fazendo discurso apocalíptico, a porta da cozinha abre com luz dourada e o Dono chama: *"Psiu! Vem comer, a ração tá na tigela! Traz seu amigo gordinho aí também!"* — e o temível Rei Demônio sai correndo atrás do sachê de salmão!
+- **Epílogo Oficial (atualizado pelo Módulo `04`):** no instante em que Don Bigode cai fazendo discurso apocalíptico, a porta da cozinha abre com luz dourada e **a Criança (`npc_dono`)** sai correndo chamando *"Psiu! Vem comer, tem macarrão com sardinha!"* — e **pega Don Bigode no colo** (todo peludo e molenga com as patinhas balançando, o *Abraço Selador* na Lente Felina!), enquanto o quarteto corre atrás esperando sobrar um pouquinho! *(Se o jogador concluiu as Missões Secundárias `05`, ganha 1 fala bônus com os vizinhos felinos farejando no portão.)*
 
 ---
 
@@ -33,11 +33,11 @@ Este é o **clímax emocional e cômico** que faz o jogador (e o professor/avali
    - `don-bigode-majestoso` (Fase 1, olhar superior),
    - `don-bigode-furia` (Fase 2, pelos todos eriçados e aura roxa/carmesim),
    - `don-bigode-derrotado` (dramático de barriga pra cima),
-   - `don-bigode-sache` (olhos enormes brilhando ao ouvir o barulho da ração!).
-3. **Coreografia da Batalha Final (estilo *NieR Replicant* → paródia *Yo-kai Watch*):**
-   - **Intro do Boss:** barra de HP especial estilizada no topo da arena + subtítulo grandioso (*"DON BIGODE — O Soberano da Casinha do Cachorro"* / Lente Humana: *"Gato fofão do vizinho deitado no sol"*).
+   - `don-bigode-sardinha` (olhos enormes brilhando pelo **macarrão com sardinha** / suspenso no colo da criança!).
+3. **Coreografia da Batalha Final (estilo *NieR Replicant* → paródia *Dragon Quest* / *Yo-kai Watch*):**
+   - **Intro do Boss + Clichê Dragon Quest (`04`):** barra de HP especial estilizada no topo da arena + subtítulo grandioso (*"DON BIGODE — O Soberano da Casinha do Cachorro"* / Lente Humana: *"Gato fofão do vizinho deitado no sol"*), seguido da oferta clássica *"Jure lealdade a mim e lhe darei METADE DO QUARTEIRÃO... e dois biscoitos secos!"* (`[Jamais!]` / `[Metade do quarteirão?!]`).
    - **Clímax da Transição para Fase 2 (`<= 50%` HP):** *hitstop*, tela escurece por 1 segundo, diálogo relâmpago (*"Esta nem é minha forma final!"*), troca dinâmica do spritesheet `don-bigode.png` → `don-bigode-fase2.png`, aura permanente e **virada da música para o Tema Fase 2 (`12`)**!
-   - **Clímax Cômico do Epílogo:** música orquestral/8-bit épica **corta bruscamente** (efeito de disco arranhando / *CREEEAK!* da porta + som de pacote de ração chacoalhando) → vinheta ilustrada curta + créditos rápidos e divertidos!
+   - **Clímax Cômico do Epílogo:** música orquestral/8-bit épica **corta bruscamente** (efeito de disco arranhando / *CREEEAK!* da porta + passos correndo da criança + chamado do **macarrão com sardinha** + Don Bigode pego no colo) → vinheta ilustrada curta + créditos rápidos e divertidos!
 
 ---
 

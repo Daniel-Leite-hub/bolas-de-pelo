@@ -29,7 +29,7 @@
 | **01** | A · Sistemas | Sistema de Batalha & Balanceamento | [01-sistema-batalha.md](./01-sistema-batalha.md) | `v1.0.0` | `CONGELADO_BASELINE` | — | Todos (`02`–`15`) |
 | **02** | A · Sistemas | Arquitetura dos Outros Modos de Jogo | [02-arquitetura-outros-modos.md](./02-arquitetura-outros-modos.md) | `v1.0.0` | `EM_PROGRESSO` | `01` | `08`, `09`, `13`, `14`, `15` |
 | **03** | A · Sistemas | Design de Minigames | [03-design-minigames.md](./03-design-minigames.md) | `v1.0.0` | `PLANEJAMENTO` | `01`, `08` | `04`, `05`, `08`, `12`, `15` |
-| **04** | B · Narrativa | História & Missão Principal (Campanha) | [04-historia-missao-principal.md](./04-historia-missao-principal.md) | `v1.0.0` | `EM_PROGRESSO` | `01` | `05`, `06`, `08`, `11`, `12` |
+| **04** | B · Narrativa | História & Missão Principal (Campanha) | [04-historia-missao-principal.md](./04-historia-missao-principal.md) | `v1.0.0` | `APROVADO` | `01` | `05`, `06`, `08`, `11`, `12` |
 | **05** | B · Narrativa | Design das Missões Secundárias | [05-missoes-secundarias.md](./05-missoes-secundarias.md) | `v1.0.0` | `PLANEJAMENTO` | `01`, `03`, `04` | `06`, `08`, `13`, `15` |
 | **06** | B · Narrativa | NPCs, Retratos & Diálogos | [06-npcs-retratos-dialogos.md](./06-npcs-retratos-dialogos.md) | `v1.0.0` | `PLANEJAMENTO` | `04`, `05`, `11` | `07`, `08`, `09`, `11`, `13` |
 | **07** | C · Arte & UX | Arte, Retratos & Sprites dos Heróis | [07-arte-retratos-sprites-herois.md](./07-arte-retratos-sprites-herois.md) | `v1.0.0` | `EM_PROGRESSO` | `01`, `06` | `09`, `10`, `13` |
@@ -138,7 +138,7 @@ flowchart LR
 - **7 Exceções POO (`DominioError`):** `JogadorDuplicadoError`, `JogadorNaoEncontradoError`, `JogadorDerrotadoError`, `EnergiaInsuficienteError`, `BatalhaInvalidaError`, `AlvoInvalidoError`, `CombinacaoRacaClasseError`.
 - **Elenco Demo Padrão (`IDs 101–106`):** `Arthur de Poste` (`vira_lata`/Guerreiro), `Morgana Caldeirão` (`sphynx`/Mago Negro), `Kuro da Telha` (`siames`/Ninja), `Tangerina Carmesim` (`laranja`/Cavaleiro Sombrio), `Frei Mingau` (`persa`/Sacerdote), `Sir Latão` (`maine_coon`/Fortaleza).
 - **Convenção de Novos IDs (para manter consistência):**
-  - `npcId`: `snake_case` prefixado (`npc_dona_lurdes`, `npc_rex`, `npc_dono`, `npc_sombra_veludo`, etc.).
+  - `npcId`: `snake_case` prefixado (`npc_rei_ronrom`, `npc_dona_lurdes`, `npc_rex`, `npc_dono`, `npc_sombra_veludo`, etc.).
   - `missaoSecundariaId`: `side_<terreno>_<tema>` (ex.: `side_rua_tigela_perdida`).
   - `minigameId`: `mini_<tema>` (ex.: `mini_salto_varal`).
   - `comboId`: `combo_<jobA>_<jobB>` (ex.: `combo_guerreiro_ninja`).
@@ -171,3 +171,9 @@ Regras deste chat:
 | Data | Módulo(s) | Atualização Realizada |
 | :--- | :--- | :--- |
 | 2026-12-04 | `00`–`15` | Criação da arquitetura modular de planejamento integrado (`v1.0.0` incluindo Missões Secundárias e Minigames enxutos), sincronizada com o commit `619bf5f` e `public/assets/manifest.json`. |
+| 2026-12-04 | `04` | Decisão 3.1 fechada: party silenciosa estilo *Dragon Quest III* (respostas pré-determinadas) e abertura parodiando a audiência com o Rei + envio para recrutar o grupo. |
+| 2026-12-04 | `04` | Decisão 3.2 fechada: `npc_rei_ronrom` (Rei Ronrom I) na varanda + Taverna do Leite Morno (`npc_dona_lurdes`) com recrutamento DQ3 puro do quarteto (4 gatos) já no Prólogo (unificado ao Elenco Demo `101–106`, escalando inimigos dos Atos I–II). |
+| 2026-12-04 | `04` | Decisão 3.3 fechada: estado `exploracao_bairro` no Mapa-Múndi (`08`) entre Atos com acesso livre a Side Quests (`05`), Minigames (`03`) e Taverna do Leite Morno; desbloqueio em escada por Ato; derrota = "Fuga pra Varanda" do Rei Ronrom I (sem Game Over punitivo). |
+| 2026-12-04 | `04` | Decisão 3.4 fechada: escaleta do Prólogo e Atos I–III (Ato I escalado `4v3` com `Faísca do Muro`, Ato II `4v4` com `Cabo Pregador`, `Sombra de Veludo` assumido como gato laranja *edgy*, `Kuro do Muro` → `Garras da Meia-Noite`, `Taverna do Leite Morno` confirmado). |
+| 2026-12-04 | `04` | **Módulo `04` APROVADO (Decisões 3.5–3.7):** escaleta dos Atos IV–V (com oferta clássica *"Metade do Quarteirão"*), *foreshadowing* progressivo em 6 batidas e Epílogo atualizado — `npc_dono` é uma **criança** que chama Don Bigode para comer **macarrão com sardinha** e vem pegá-lo no colo. Contratos de handoff registrados para `01`, `03`, `05`, `06`, `08`, `11` e `12`. |
+| 2026-12-04 | `00`, `05`, `06`, `08`, `11`, `12` | **Auditoria QG do Módulo `04`:** validadas todas as 18 unidades inimigas nas 13 combinações blindadas e propagados os contratos aprovados (Prólogo DQ3, `npc_rei_ronrom`, *Taverna do Leite Morno*, `exploracao_bairro`, `Sombra de Veludo` laranja e Epílogo da Criança com macarrão com sardinha) aos documentos downstream. |

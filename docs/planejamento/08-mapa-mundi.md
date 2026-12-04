@@ -24,7 +24,11 @@
 ## 2. Papel do Mapa-Múndi na Experiência do Jogo
 
 O Mapa-Múndi é o **coração vivo do jogo** — inspira-se em *Super Mario World*, *Final Fantasy Tactics Advance* e *Yo-kai Watch*:
-- **Navegação visual da Campanha:** mostra o caminho ligando os 5 territórios, o marcador do grupo do jogador se deslocando no mapa, território atual destacado e territórios conquistados com bandeira/patinha.
+- **Navegação visual da Campanha (`exploracao_bairro` — contrato do Módulo `04`):**
+  - Mostra o caminho ligando os 5 territórios, o marcador do grupo do jogador se deslocando no mapa, território atual destacado e territórios conquistados com bandeira/patinha.
+  - Em `rua_das_casas`, oferece acesso permanente entre Atos à **Varanda do Rei Ronrom I (`npc_rei_ronrom`)** e à **Taverna do Leite Morno (`npc_dona_lurdes`)** para trocar integrantes do quarteto (com aplicação automática de Relíquias).
+  - Ao clicar no `quintal_do_cachorro` antes do Ato V, exibe aviso amigável de preparação pré-chefe (revisar grupo na Taverna, relíquias e side quests pendentes).
+  - Em caso de derrota em qualquer Ato, o peão recua visualmente para a varanda da `rua_das_casas` (*Fuga pra Varanda*).
 - **Camada de Mundo Vivo:** sobre cada nó (ou em sub-pins ao lado), exibe:
   - Pin principal (coroa/espada) = **Ato da Missão Principal (`04`)**;
   - Pin secundário (`!` / `?` dourado) = **Missão Secundária / NPC (`05` / `06`)**;
