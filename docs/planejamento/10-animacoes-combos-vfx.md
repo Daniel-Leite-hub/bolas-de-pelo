@@ -1,0 +1,63 @@
+# Módulo 10 — Animações de Combos, VFX & *Game Feel* ("Juice")
+
+- **Núcleo:** C · Arte, Interface, Espetáculo & Áudio
+- **Status:** `PLANEJAMENTO` *(mecânica de `Pulo em Bando` já existe no domínio; falta coreografia de combos entre personagens, cut-ins e VFX)*
+- **Versão Alvo:** `v1.0.0`
+- **Depende de:** `01-sistema-batalha.md`, `07-arte-retratos-sprites-herois.md`, `09-tela-batalha.md`
+- **Alimenta:** `09-tela-batalha.md`, `11-chefe-final-don-bigode.md`, `12-direcao-audio.md`
+- **Código Vinculado:** `src/domain/modes/ModoBatalha.ts` *(disparo de `PULO_EM_BANDO`)*, `src/ui/vfx/*` *(a criar)*
+
+---
+
+## 1. O Que Já Existe Hoje (Baseline no Domínio)
+
+- **Pulo em Bando (já implementado em `ModoBatalha.ts`):** quando um gato acerta um **Crítico** ou **Habilidade Especial ofensiva**, o aliado vivo na **mesma fileira** (`Infantaria` ou `Retaguarda`) dispara automaticamente um ataque combinado de apoio (`35%` do ataque, subindo para `50%` com `Manual de Parkour do Telhado`, `1x` por aliado/rodada), emitindo um `EventoCombate` do tipo `"PULO_EM_BANDO"`.
+- **Animações base de spritesheet (`manifest.json`):** `idle` (row 0), `attack` (row 1), `special` (row 2), `hurt` (row 3) — todas `4` frames por linha.
+
+---
+
+## 2. Visão para Animações de Combos entre Personagens (estilo *Chrono Trigger* / *Fire Emblem* / *Persona*)
+
+Para criar espetáculo inesquecível **sem destruir o ritmo rápido** (duração total de um combo: **`0.9s` a `1.4s`**, pulável/acelerável em `2x`):
+1. **Coreografia Padrão de *Pulo em Bando* (qualquer dupla na mesma fileira):**
+   - Faixa diagonal rápida (**Cut-in** de `0.35s`) mostrando os retratos dos dois gatos lado a lado + nome do golpe!
+   - Avanço sincronizado (dash CSS/Canvas) dos dois sprites + flash de impacto + *hitstop* (`80ms`) + *screen-shake* + número flutuante estilizado `"COMBO!"`.
+2. **Combos Duplos Nomeados (Sinergias Específicas entre Jobs — candidatos para escolher 4 a 6 icônicos na `v1.0.0`):**
+   - `combo_guerreiro_ninja` — **"Corte Sombra do Poste"** *(Guerreiro + Ninja na Infantaria)*: golpe em X luminoso + sombrio.
+   - `combo_guerreiro_fortaleza` — **"Bari-Lata Heroica"** *(Guerreiro + Fortaleza)*: arremesso de tampa + corte aéreo.
+   - `combo_cavaleiro_ninja` — **"Frenesi do Beco Escuro"** *(Cavaleiro Sombrio + Ninja)*: corte duplo carmesim + névoa roxa.
+   - `combo_mago_sacerdote` — **"Eclipse do Sachê"** *(Mago Negro + Sacerdote na Retaguarda)*: raio sombrio + onda dourada de luz!
+   - `combo_cavaleiro_fortaleza` — **"Demolição da Caçamba"** *(Cavaleiro Sombrio + Fortaleza)*: pancada pesada com tremor de tela.
+   - *(Opcional)* **Combo Supremo do Quarteto** ou animação especial contra **Don Bigode (`11`)**!
+3. **Biblioteca de *Game Feel* ("Juice" — Masahiro Sakurai):**
+   - **Hitstop:** `50ms` (ataque básico), `90ms` (crítico/especial), `130ms` (transição Fase 2 de Don Bigode).
+   - **Screen-shake:** micro (ataque), médio (especial/combo), pesado (Miado do Rei Furioso / latido do Rex).
+   - **VFX Leves (Canvas/CSS/SVG pixelado):** riscos de garra, partículas de maldição roxa (`Adoentado`), gotas/garras vermelhas (`Arranhado`), aura elétrica/pelos eriçados (`Arrepiado`), escudo metálico (`Pelo Blindado`), corações/peixes dourados (`Cura`), exclamação cômica `!` + pulo no ar (`Susto`).
+   - **Transições de Perspectiva:** escurecimento azul-índigo suave + vaga-lumes/postes acendendo ao virar para **Noite**; flash quente ao virar para **Dia**; efeito sutil de lente ao alternar **Felina ↔ Humana**.
+
+---
+
+## 3. Contratos Que Este Módulo Consome e Produz
+
+- **Consome:** tipos de `EventoCombate` (`01`), `spriteSheetSpec` e retratos (`07`), coordenadas de palco (`09`).
+- **Produz:**
+  - Catálogo fechado de **Combos Duplos Nomeados** (`comboId`, par de `CodigoJobGato`, nome Felino, descrição Humana, cor do cut-in e sequência temporal em milissegundos).
+  - Especificação técnica do motor de fila de animações (`SequenciadorCombate` em `src/ui/` — consome `EventoCombate[]` em sequência limpa, suportando velocidades `1x`, `2x` e `Instantâneo`).
+  - Lista de gatilhos sonoros sincronizados frame-a-frame para o Módulo `12` (Áudio).
+
+---
+
+## 4. Decisões Pendentes para Chat Focado
+
+- [ ] **Combos Duplos Nomeados são puramente visuais/narrativos sobre o *Pulo em Bando* ou ganham um micro-bônus mecânico** (ex.: `+10%` dano ou frase especial na Lente Humana)?
+- [ ] **Lista final de 4 a 6 combos nomeados** (cobrindo duplas de Infantaria e duplas de Retaguarda para recompensar formações criativas!).
+- [ ] **Tecnologia dos VFX:** 100% CSS + SVG pixelado + Canvas leve em overlay (zero dependência pesada, super leve para GitHub Pages)?
+- [ ] **Animação de Inversão de Flanco 180° (`Ninja` e `Don Bigode`):** os dois gatos trocam de posição com arco de salto no ar e seta giratória?
+
+---
+
+## 5. Critério de Pronto (DoD)
+
+- [ ] Tabela de timings (ms), cut-ins, partículas e combos nomeados documentada.
+- [ ] Sincronização garantida com `09-tela-batalha.md` e `12-direcao-audio.md`.
+- [ ] Status atualizado em `00-INDICE-MESTRE.md`.

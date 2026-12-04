@@ -1,0 +1,54 @@
+# Módulo 13 — UI/UX Global, Menus & Design System
+
+- **Núcleo:** C · Arte, Interface, Espetáculo & Áudio
+- **Status:** `PLANEJAMENTO` *(substituirá o placeholder atual de `src/main.ts` e `src/styles/main.css` na Fase 4)*
+- **Versão Alvo:** `v1.0.0`
+- **Depende de:** `01-sistema-batalha.md`, `02-arquitetura-outros-modos.md`, `05-missoes-secundarias.md`, `07-arte-retratos-sprites-herois.md`, `08-mapa-mundi.md`
+- **Alimenta:** `09-tela-batalha.md`, `15-governanca-poo-escopo-qa.md`
+- **Código Alvo:** `src/main.ts`, `src/styles/*`, `src/ui/components/*`, `src/ui/views/*`
+
+---
+
+## 1. Telas Fora da Batalha Que Precisam de Coesão Visual
+
+1. **Tela Título / Entrada:** logotipo *Bolas de Pelo: Guerra dos Becos*, ilustração/parallax do bairro, botões diretos (`Continuar / Mapa do Bairro`, `Duelo Rápido`, `Desafios Táticos`, `Multiplayer`) e atalho 1-clique *"Carregar Elenco Demo (6×6)"*.
+2. **Barra Superior Persistente:**
+   - Navegação limpa (`Mapa do Bairro`, `Meus Gatos`, `Missões & Minigames`, `Desafios`, `Ranking`).
+   - **Toggle Global `Lente Felina ↔ Lente Humana`** (sincronizado com `GerenciadorJogo`).
+   - **Toggle `Som / Mudo`** (`AudioService`).
+3. **Tela de Cadastro & Inspeção de Gatos (Vitrine da ADR-015 — 13 Combinações Blindadas):**
+   - Seleciona 1 das **6 Raças** → exibe os **7 atributos base**, Bônus Sakurai e Fraqueza Cômica.
+   - **Filtra/destaca automaticamente apenas as 2–3 Classes permitidas** via `listarJobsPermitidosParaRaca(codigoRaca)`, mostrando o **preview do sprite exato (`spriteVarianteId`)** e explicando com humor por que as demais estão bloqueadas!
+   - Permite testar/demonstrar o tratamento de exceções (`JogadorDuplicadoError`, `CombinacaoRacaClasseError`, `BatalhaInvalidaError`) via **Toasts elegantes de erro** (requisito obrigatório do edital POO!).
+4. **Diário de Missões Secundárias (`05`), Relíquias & Ranking:**
+   - Aba de *Causos do Bairro* (ativas/concluídas), *Relíquias Conquistadas*, *Recordes de Minigames (`03`)*, *Ranks S/A/B dos 5 Desafios* e *Placar de Vitórias dos Gatos*.
+5. **Caixa de Diálogo JRPG Reutilizável (`06` / `11`):**
+   - Retrato expressivo à esquerda/direita, nome + título do falante, efeito máquina de escrever suave (clique acelera / pula), e botão inline para alternar **Lente Felina ↔ Humana** no meio da fala!
+6. **Sistema Global de Toasts de Exceções POO:**
+   - Captura todas as **7 subclasses de `DominioError`** com ícone distinto, título claro e texto amigável (sem `alert()` nativo nem crashes no console).
+
+---
+
+## 2. Diretrizes de Design System (Hi-Bit JRPG Aconchegante)
+
+- **Identidade:** visual quente de cidade pequena brasileira em pixel art 32-bit (PS1/GBA) — bordas de janela clássicas de JRPG com altíssima legibilidade (fonte display estilizada apenas em títulos; fonte sans/pixel limpa e legível em textos de regras e diálogos!).
+- **Dois Temas Atmosféricos Coordenados:**
+  - **Dia (Tarde de Sol):** creme quente, dourado de pôr do sol, verde-folha, azul céu.
+  - **Noite (Madrugada dos Telhados):** índigo profundo, amarelo quente de poste de rua, lilás arcano, ciano luar.
+- **Responsividade:** layout principal otimizado para `1280×720+` (notebook/monitor da sala de aula do IFPI), degradando com elegância em telas menores sem quebrar a Arena 2×2 nem os pins do Mapa-Múndi.
+
+---
+
+## 3. Decisões Pendentes para Chat Focado
+
+- [ ] Definir paleta exata de tokens CSS (`--bg-dia`, `--bg-noite`, `--gold-jrpg`, `--danger`, `--heal`, `--shield`, `--debuff`) e par tipográfico (com fallback 100% seguro offline).
+- [ ] Definir o visual dos **cards de gato** (compacto na seleção de time, expandido na inspeção) exibindo claramente Raça, Classe, Posição ideal e 7 atributos.
+- [ ] Padronizar modais reutilizáveis: **Draft de Relíquia (1 de 3)**, **Recrutamento pós-Ato**, **Soneca no Muro**, **Resultado de Batalha/Minigame** e **Epílogo do Dono**.
+
+---
+
+## 4. Critério de Pronto (DoD)
+
+- [ ] Tokens visuais, tipografia, componentes reutilizáveis e fluxo de telas documentados.
+- [ ] Cobertura de todas as 7 exceções POO no sistema de Toasts verificada.
+- [ ] Status atualizado em `00-INDICE-MESTRE.md`.

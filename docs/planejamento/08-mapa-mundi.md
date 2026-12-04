@@ -1,0 +1,62 @@
+# Módulo 08 — Design & Arte do Mapa-Múndi (O Bairro)
+
+- **Núcleo:** C · Arte, Interface, Espetáculo & Áudio
+- **Status:** `EM_PROGRESSO` *(`mapa-bairro.png` 1280×720 final e `hubNodesNormalized` já prontos; falta design de interação, pins de missões/minigames e estados Dia/Noite)*
+- **Versão Alvo:** `v1.0.0`
+- **Depende de:** `02-arquitetura-outros-modos.md`, `03-design-minigames.md`, `04-historia-missao-principal.md`, `05-missoes-secundarias.md`, `06-npcs-retratos-dialogos.md`
+- **Alimenta:** `13-ui-ux-menus-design-system.md`, `15-governanca-poo-escopo-qa.md`
+- **Arte Vinculada:** `public/assets/cenarios/mapa-bairro.png`, `public/assets/manifest.json` (`cenarios.mapa-bairro.hubNodesNormalized`)
+
+---
+
+## 1. O Que Já Existe Hoje (Baseline de Arte)
+
+- **Arte principal concluída:** `public/assets/cenarios/mapa-bairro.png` (`1280×720`, `status: "final"`).
+- **Coordenadas normalizadas dos 5 territórios já calibradas em `manifest.json`:**
+  - `rua_das_casas`: `{ x: 0.21, y: 0.80 }` *(Ato I / Início)*
+  - `area_gramada`: `{ x: 0.27, y: 0.44 }` *(Ato II)*
+  - `terreno_baldio`: `{ x: 0.53, y: 0.57 }` *(Ato III)*
+  - `pequeno_corrego`: `{ x: 0.74, y: 0.59 }` *(Ato IV)*
+  - `quintal_do_cachorro`: `{ x: 0.82, y: 0.24 }` *(Ato V — Trono de Don Bigode)*
+
+---
+
+## 2. Papel do Mapa-Múndi na Experiência do Jogo
+
+O Mapa-Múndi é o **coração vivo do jogo** — inspira-se em *Super Mario World*, *Final Fantasy Tactics Advance* e *Yo-kai Watch*:
+- **Navegação visual da Campanha:** mostra o caminho ligando os 5 territórios, o marcador do grupo do jogador se deslocando no mapa, território atual destacado e territórios conquistados com bandeira/patinha.
+- **Camada de Mundo Vivo:** sobre cada nó (ou em sub-pins ao lado), exibe:
+  - Pin principal (coroa/espada) = **Ato da Missão Principal (`04`)**;
+  - Pin secundário (`!` / `?` dourado) = **Missão Secundária / NPC (`05` / `06`)**;
+  - Pin de diversão (ícone de estrela/peixe) = **Minigame do Bairro (`03`)**;
+  - Atalho de painel lateral para **Duelo**, **5 Desafios Táticos**, **Multiplayer**, **Meus Gatos** e **Ranking** (`02` / `13`).
+- **Reatividade à Perspectiva:**
+  - **Dia ↔ Noite:** filtro atmosférico + janelas acesas/postes brilhando à noite (indicando quando Dona Lurdes está na janela ou quando Rex está dormindo!).
+  - **Lente Felina ↔ Lente Humana:** alterna os nomes e descrições dos locais no mapa (ex.: *"Estrada dos Monstros de Ferro"* ↔ *"Rua das Casas — cuidado com a moto do entregador"*).
+
+---
+
+## 3. Contratos Que Este Módulo Consome e Produz
+
+- **Consome:** `hubNodesNormalized` do `manifest.json`, estados da Campanha (`04`), lista de Side Quests (`05`), lista de Minigames (`03`), lista de NPCs posicionados (`06`), fluxo dos outros modos (`02`).
+- **Produz:**
+  - Mapa de camadas (Fundo → Trilhas SVG entre nós → Efeito Dia/Noite → Pins interativos → Tooltip/Card de Território → Barra superior de navegação).
+  - Especificação de arte complementar (ícones de pins, avatar/peão do esquadrão no mapa, versão ou shader CSS de Noite).
+  - Regras de responsividade (como o mapa `16:9` se comporta em telas menores mantendo os pins alinhados pelas coordenadas normalizadas `x, y`).
+
+---
+
+## 4. Decisões Pendentes para Chat Focado
+
+- [ ] **Trilha visual entre os 5 nós:** desenhar linha tracejada animada em SVG ligando `rua_das_casas → area_gramada → terreno_baldio → pequeno_corrego → quintal_do_cachorro` que vai "acendendo" conforme os atos são vencidos?
+- [ ] **Ao clicar num território:** abre um **Card/Drawer Lateral do Território** listando tudo disponível ali (Ato Principal, Missão Secundária ativa, Minigame local, NPC para conversar, ou botão "Jogar Duelo aqui")?
+- [ ] **Peão do Jogador no Mapa:** usar o retrato/mini-sprite do líder do esquadrão saltitando no nó atual?
+- [ ] **Arte Noturna do Mapa:** usar sobreposição CSS/SVG com luzes de postes e lua, ou gerar uma variante `mapa-bairro-noite.png`?
+
+---
+
+## 5. Critério de Pronto (DoD)
+
+- [ ] Wireframe/especificação de interação de todos os pins (Principal, Side Quest, Minigame, NPC, Modos) fechada.
+- [ ] Coordenadas normalizadas extras (se houver sub-pins) documentadas e prontas para o `manifest.json`.
+- [ ] Status atualizado em `00-INDICE-MESTRE.md`.

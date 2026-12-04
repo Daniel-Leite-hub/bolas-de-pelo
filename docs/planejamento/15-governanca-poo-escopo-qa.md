@@ -1,0 +1,58 @@
+# Módulo 15 — Governança POO, Escopo (`v1.0.0`) & QA
+
+- **Núcleo:** D · Infraestrutura, Escopo & Entrega POO
+- **Status:** `EM_PROGRESSO` *(domínio e aplicação já com 39 testes passando e TypeScript strict limpo; acompanhará toda a execução até a tag `v1.0.0`)*
+- **Versão Alvo:** `v1.0.0`
+- **Depende de:** Todos os módulos (`01`–`14`)
+- **Alimenta:** Entrega Final do Trabalho POO (IFPI — ADS, Prof. Ely) + GitHub Pages + `git tag v1.0.0`
+- **Arquivos Vinculados:** `README.md`, `docs/GDD.md`, `docs/decisoes-tecnicas.md`, `docs/diario-ia.md`, `tests/*`, `.github/workflows/*`
+
+---
+
+## 1. Checklist Inegociável do Edital POO (Prof. Ely)
+
+| Requisito do Edital (`Trabalho_POO_Arena_de_Batalha_Final.pdf`) | Estado Atual | Meta `v1.0.0` |
+| :--- | :---: | :--- |
+| TypeScript + HTML + CSS (web jogável publicada) | Parcial (core pronto, UI Fase 4 pendente) | App completo no GitHub Pages (`/bolas-de-pelo/`) |
+| Encapsulamento rigoroso (`_nomeAtributo`, getters/setters, sem `set vida` público) | **Atendido** | Manter em Missões (`05`) e Minigames (`03`) |
+| Herança, Polimorfismo, `override`, `super`, classes abstratas | **Atendido** (`Gato`, `EfeitoStatus`, `TerrenoCidade`, `ElementoCenario`, `ModoBatalha`, `EstrategiaIA`, `DominioError`) | Ampliar com `MinigameBairro` (`03`) e `ObjetivoMissao` (`05`) |
+| Separação rigorosa `src/domain` (zero DOM) × `src/application` × `src/ui` | **Atendido** | Blindar `src/domain/minigames` e `src/domain/quests` sem DOM |
+| Mínimo 3 exceções personalizadas exibidas com `try/catch` na UI | **7 classes prontas no domínio** | Toasts amigáveis testados na UI (`13` / `09`) |
+| Mínimo 3 novos tipos de personagens com mecânicas distintas | **6 Jobs jogáveis + Chefe + 13 combinações blindadas** | Todos jogáveis com sprites e retratos finais |
+| Mínimo 3 modos de batalha incluindo Duelo | **4 modos principais** + Missões Secundárias + Minigames | Todos navegáveis pelo Mapa-Múndi (`08`) |
+| Mínimo 5 cenários de testes automatizados TS com instruções | **39 testes em 7 suítes (Vitest)** | Ampliar com suítes de Minigames (`03`) e Missões (`05`) + E2E no navegador |
+| GitHub progressivo em português + **exatamente 2 tags** (`baseline` e `v1.0.0`) | `baseline` selada (`6abeb1b`); 16 commits limpos | Selar `v1.0.0` **somente** após aprovação final do Daniel |
+| `README.md` com 8 seções obrigatórias + Diagrama de Classes + Registro de IA (2+ prompts) | Atualizado até ADR-015 | Sincronizar com Minigames, Missões, UI final e link live |
+
+---
+
+## 2. Controle de Escopo `v1.0.0` (Incluindo Missões Secundárias & Minigames)
+
+Para incluir **Missões Secundárias (`05`)** e **Minigames (`03`)** na `v1.0.0` com excelência e zero risco de atraso:
+- **Teto enxuto de conteúdo da `v1.0.0`:**
+  - **13 combinações blindadas** (+ Don Bigode) — sem adicionar novas raças ou classes.
+  - **5 Territórios** + **1 Mapa-Múndi** — todos já com arte final pronta!
+  - **2 a 3 Minigames curtos** (`20–45s`), reaproveitando o estilo/assets existentes e escritos com polimorfismo limpo em `src/domain/minigames/`.
+  - **4 a 5 Missões Secundárias** (*Causos do Bairro*, 1 por território) em `src/domain/quests/`.
+  - **4 a 6 Combos Duplos Nomeados** sobre o *Pulo em Bando*.
+  - **Don Bigode VIP** com fotos reais → sprites Fase 1/2 + 4 retratos + Epílogo do Dono.
+- **Higiene do Git:** manter `Trabalho_POO_Arena_de_Batalha_Final.pdf` e pastas temporárias de referência (ex.: `gato_persa/`, se forem só fotos brutas) fora do repositório final, commitando apenas assets otimizados em `public/assets/`.
+
+---
+
+## 3. Portão de Qualidade (Quality Gate) a Cada Entrega de Código
+
+Antes de qualquer commit de código na `main`:
+1. `npm.cmd run typecheck` (`tsc --noEmit`) → **0 erros**.
+2. `npm.cmd test` (`vitest run`) → **100% dos testes verdes**.
+3. `npm.cmd run build` (`vite build`) → **build limpo** (respeitando `base: "/bolas-de-pelo/"`).
+4. Na Fase 4/5: **teste E2E ao vivo no navegador** verificando cadastro + toasts de exceção (`JogadorDuplicadoError`, `CombinacaoRacaClasseError`, `EnergiaInsuficienteError`), Mapa-Múndi, Campanha + Missões + Minigames, Duelo, 5 Desafios, Multiplayer, Lente Felina ↔ Humana, Dia ↔ Noite, Don Bigode Fase 2 + Epílogo do Dono, zero erros de console e carregamento de 100% das imagens.
+
+---
+
+## 4. Critério de Pronto Final (`v1.0.0`)
+
+- [ ] Todos os módulos `01`–`15` com status `INTEGRADO` no `00-INDICE-MESTRE.md` (exceto adaptador Online remoto se deixado para `v1.1+`).
+- [ ] `README.md`, `docs/GDD.md`, `docs/decisoes-tecnicas.md`, `docs/diario-ia.md` e Diagrama de Classes 100% sincronizados com o código final.
+- [ ] GitHub Actions publicando com sucesso em `https://daniel-leite-hub.github.io/bolas-de-pelo/`.
+- [ ] Aprovação explícita do Daniel para criar e enviar `git tag v1.0.0`.

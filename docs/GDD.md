@@ -116,3 +116,11 @@ Unifica três camadas complementares de mudança de perspectiva (State Pattern +
 3. **Perspectiva de Percepção (`Lente Felina ↔ Lente Humana`):** Alternável no HUD a qualquer momento:
    - **Olhar Felino:** Narrativa épica de Jornada do Herói e guerra territorial dos gatos.
    - **Olhar Humano:** Mostra o que um vizinho na janela realmente vê (humor cotidiano), **revela a intenção exata do próximo movimento da IA no PvE** (sabotável!) **ou o Alerta de Ameaças Públicas no PvP**, além do Radar do Bairro (Dia/Noite, próximo latido do Rex e cargas dos Elementos de Cenário).
+
+---
+
+## 7. Planejamento Modular Integrado (Multi-Chat)
+
+Para detalhar narrativa, missões secundárias, minigames, NPCs, retratos, arte de heróis/cenários/mapa, combos, chefe final (Don Bigode), áudio, UI/UX e entrega POO sem perder sincronia entre frentes paralelas, o planejamento operacional está dividido em **15 módulos integrados** a partir do índice central:
+
+- **[Índice Mestre de Planejamento Modular (`docs/planejamento/00-INDICE-MESTRE.md`)](./planejamento/00-INDICE-MESTRE.md)** — Contratos compartilhados, grafo de dependências, escopo `v1.0.0` (incluindo Missões Secundárias e Minigames enxutos) e protocolo padrão de abertura/fechamento de chats especializados.

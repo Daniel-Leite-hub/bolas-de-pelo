@@ -1,0 +1,173 @@
+# Índice Mestre de Planejamento Modular — *Bolas de Pelo: Guerra dos Becos*
+
+> **Fonte Única da Verdade (SSOT)** para coordenar múltiplos chats especializados (narrativa, arte, minigames, UI, áudio, chefe final e código) sem conflitos de IDs, escopo ou arquitetura POO.
+
+---
+
+## 1. Como Funciona a Integração Entre Chats
+
+1. **Todo chat focado lê antes de propor:** este `00-INDICE-MESTRE.md`, o arquivo do seu próprio módulo (`XX-*.md`) e os módulos listados em **Depende de**.
+2. **Nenhuma decisão fica "presa" só no histórico do chat:** toda especificação aprovada pelo Daniel deve ser gravada no arquivo `docs/planejamento/XX-*.md` correspondente (e em `public/assets/manifest.json` quando envolver arte/áudio).
+3. **Contratos compartilhados são imutáveis sem ADR:** IDs de raças, as 13 combinações blindadas, terrenos, relíquias, exceções e convenções de assets só mudam mediante atualização explícita aqui e em `docs/decisoes-tecnicas.md`.
+4. **Escopo `v1.0.0` fechado com o usuário:** **Missões Secundárias (05)** e **Minigames (03)** estão **incluídos na versão `v1.0.0`** em formato enxuto, divertido e 100% compatível com a arquitetura POO do edital do IFPI. Apenas o adaptador de servidor remoto do Módulo `14` (Online) permanece opcional/plugável sobre `CanalPartida`.
+
+---
+
+## 2. Mapa Geral dos 15 Módulos
+
+### Legenda de Status
+- `CONGELADO_BASELINE`: já implementado e testado em código; mudanças exigem ADR.
+- `EM_PROGRESSO`: já possui protótipos de arte ou código parcial; precisa fechamento de design.
+- `PLANEJAMENTO`: escopo e contratos definidos; pronto para abrir chat dedicado.
+- `APROVADO`: design fechado e pronto para implementação.
+- `INTEGRADO`: implementado, testado e verificado na versão jogável.
+
+### Tabela Mestra
+
+| # | Núcleo | Módulo | Arquivo | Alvo | Status | Depende de | Alimenta |
+| :-: | :--- | :--- | :--- | :-: | :---: | :--- | :--- |
+| **01** | A · Sistemas | Sistema de Batalha & Balanceamento | [01-sistema-batalha.md](./01-sistema-batalha.md) | `v1.0.0` | `CONGELADO_BASELINE` | — | Todos (`02`–`15`) |
+| **02** | A · Sistemas | Arquitetura dos Outros Modos de Jogo | [02-arquitetura-outros-modos.md](./02-arquitetura-outros-modos.md) | `v1.0.0` | `EM_PROGRESSO` | `01` | `08`, `09`, `13`, `14`, `15` |
+| **03** | A · Sistemas | Design de Minigames | [03-design-minigames.md](./03-design-minigames.md) | `v1.0.0` | `PLANEJAMENTO` | `01`, `08` | `04`, `05`, `08`, `12`, `15` |
+| **04** | B · Narrativa | História & Missão Principal (Campanha) | [04-historia-missao-principal.md](./04-historia-missao-principal.md) | `v1.0.0` | `EM_PROGRESSO` | `01` | `05`, `06`, `08`, `11`, `12` |
+| **05** | B · Narrativa | Design das Missões Secundárias | [05-missoes-secundarias.md](./05-missoes-secundarias.md) | `v1.0.0` | `PLANEJAMENTO` | `01`, `03`, `04` | `06`, `08`, `13`, `15` |
+| **06** | B · Narrativa | NPCs, Retratos & Diálogos | [06-npcs-retratos-dialogos.md](./06-npcs-retratos-dialogos.md) | `v1.0.0` | `PLANEJAMENTO` | `04`, `05`, `11` | `07`, `08`, `09`, `11`, `13` |
+| **07** | C · Arte & UX | Arte, Retratos & Sprites dos Heróis | [07-arte-retratos-sprites-herois.md](./07-arte-retratos-sprites-herois.md) | `v1.0.0` | `EM_PROGRESSO` | `01`, `06` | `09`, `10`, `13` |
+| **08** | C · Arte & UX | Design & Arte do Mapa-Múndi (Bairro) | [08-mapa-mundi.md](./08-mapa-mundi.md) | `v1.0.0` | `EM_PROGRESSO` | `02`, `03`, `04`, `05`, `06` | `13`, `15` |
+| **09** | C · Arte & UX | Design & Arte da Tela de Batalha | [09-tela-batalha.md](./09-tela-batalha.md) | `v1.0.0` | `EM_PROGRESSO` | `01`, `07`, `10`, `11`, `13` | `15` |
+| **10** | C · Arte & UX | Animações de Combos, VFX & Game Feel | [10-animacoes-combos-vfx.md](./10-animacoes-combos-vfx.md) | `v1.0.0` | `PLANEJAMENTO` | `01`, `07`, `09` | `09`, `11`, `12` |
+| **11** | C · Arte & UX | Chefe Final — Don Bigode (Módulo VIP) | [11-chefe-final-don-bigode.md](./11-chefe-final-don-bigode.md) | `v1.0.0` | `EM_PROGRESSO` | `01`, `04`, `06`, `10`, `12` | `09`, `15` |
+| **12** | C · Arte & UX | Direção de Áudio (BGM, SFX & Epílogo) | [12-direcao-audio.md](./12-direcao-audio.md) | `v1.0.0` | `PLANEJAMENTO` | `03`, `04`, `10`, `11` | `08`, `09`, `13` |
+| **13** | C · Arte & UX | UI/UX Global, Menus & Design System | [13-ui-ux-menus-design-system.md](./13-ui-ux-menus-design-system.md) | `v1.0.0` | `PLANEJAMENTO` | `01`, `02`, `05`, `07`, `08` | `09`, `15` |
+| **14** | D · Técnico | Multiplayer Online & Vizinhança Interativa | [14-multiplayer-online-vizinhanca.md](./14-multiplayer-online-vizinhanca.md) | `v1.0.0` *(Local)* / `v1.1+` *(Online)* | `EM_PROGRESSO` | `01`, `02` | `09`, `13`, `15` |
+| **15** | D · Técnico | Governança POO, Escopo & QA | [15-governanca-poo-escopo-qa.md](./15-governanca-poo-escopo-qa.md) | `v1.0.0` | `EM_PROGRESSO` | Todos (`01`–`14`) | Entrega `v1.0.0` |
+
+---
+
+## 3. Grafo de Integração & Ordem Sugerida de Chats
+
+```mermaid
+flowchart LR
+  M01["01 Sistema de Batalha\n(Baseline Congelado)"]
+  M04["04 História Principal"]
+  M03["03 Minigames"]
+  M05["05 Missões Secundárias"]
+  M06["06 NPCs, Retratos & Diálogos"]
+  M07["07 Arte & Retratos Heróis"]
+  M11["11 Chefe Final Don Bigode"]
+  M08["08 Mapa-Múndi"]
+  M02["02 Outros Modos"]
+  M10["10 Combos & VFX"]
+  M09["09 Tela de Batalha"]
+  M12["12 Direção de Áudio"]
+  M13["13 UI/UX & Menus"]
+  M14["14 Online & Vizinhança"]
+  M15["15 Governança POO & QA"]
+
+  M01 --> M04
+  M01 --> M02
+  M01 --> M03
+  M01 --> M07
+  M01 --> M10
+  M04 --> M05
+  M03 --> M05
+  M04 --> M06
+  M05 --> M06
+  M04 --> M11
+  M06 --> M11
+  M06 --> M07
+  M02 --> M08
+  M03 --> M08
+  M04 --> M08
+  M05 --> M08
+  M06 --> M08
+  M07 --> M09
+  M10 --> M09
+  M11 --> M09
+  M07 --> M10
+  M10 --> M12
+  M11 --> M12
+  M04 --> M12
+  M08 --> M13
+  M02 --> M13
+  M05 --> M13
+  M13 --> M09
+  M02 --> M14
+  M09 --> M15
+  M13 --> M15
+  M14 --> M15
+```
+
+### Ordem Recomendada de Execução dos Chats (para evitar retrabalho)
+1. **Onda 1 — Alma & Conteúdo:** `04 História` → `03 Minigames` + `05 Missões Secundárias` → `06 NPCs, Retratos & Diálogos` → `11 Chefe Final Don Bigode`.
+2. **Onda 2 — Arte & Espetáculo:** `07 Retratos/Sprites Finais dos Heróis` + `11 Arte Final Don Bigode (fotos reais)` → `10 Animações de Combos & VFX` → `12 Direção de Áudio`.
+3. **Onda 3 — Telas & Fluxos:** `08 Mapa-Múndi Interativo` + `02 Outros Modos` → `13 UI/UX Global & Menus` → `09 Tela de Batalha 2×2` (+ `14 Online` se decidir ativar).
+4. **Onda 4 — Implementação, Polimento & Entrega (`15`):** Código em `src/domain` (minigames/missões), `src/application`, `src/ui`, testes Vitest + E2E, `README.md`, Diagrama de Classes e tag `v1.0.0`.
+
+---
+
+## 4. Contratos Compartilhados Congelados (SSOT)
+
+> Nenhum módulo/chat pode violar ou renomear estes contratos sem atualizar `src/domain/`, `public/assets/manifest.json` e `docs/decisoes-tecnicas.md`.
+
+### 4.1 Regras Invioláveis de Arquitetura e Design
+- **Separação POO estrita:** `src/domain/` tem **ZERO** imports de DOM/HTML/CSS/Audio. Toda regra de combate, missão secundária e lógica de minigame nasce em classes POO testáveis no domínio.
+- **Convenções TypeScript:** `strict: true`, `noImplicitOverride: true`, `noUncheckedIndexedAccess: true`, `exactOptionalPropertyTypes: true`; atributos privados sempre `_nomeAtributo`; nunca expor `set vida` público.
+- **Tom & Segurança Temática:** paródia épica de JRPG em bairro acolhedor. **Carros/motos NUNCA atropelam gatos** — apenas geram sustos cômicos (`reagirAoSusto`).
+- **Dualidade de Perspectiva obrigatória:** toda cena narrativa, diálogo de NPC, evento de missão e log relevante deve prever **Lente Felina** (épico JRPG) e **Lente Humana** (cotidiano divertido do bairro).
+- **Ritmo Sakurai:** lutas ágeis (`3–5` turnos 1v1, `4–6` rodadas 4v4, `6–8` rodadas no Boss); minigames curtos (`15–45s`, sem travar o fluxo da campanha).
+- **Caminhos de Assets (GitHub Pages):** sempre resolver URLs com `import.meta.env.BASE_URL` (deploy em `/bolas-de-pelo/`).
+
+### 4.2 As 13 Combinações Blindadas (Raça × Classe — ADR-015) + Chefe
+
+| Raça (`CodigoRacaGato`) | Classes Permitidas (`CodigoJobGato`) | `spriteVarianteId` (em `public/assets/sprites/`) |
+| :--- | :--- | :--- |
+| `vira_lata` | `guerreiro_luz_poste`, `fortaleza_lata`, `ninja_telhado` | `vira-lata-guerreiro-poste`, `vira-lata-fortaleza-lata`, `vira-lata-ninja-telhado` |
+| `laranja` | `cavaleiro_sombrio_beco`, `guerreiro_luz_poste` | `laranja-cavaleiro-sombrio`, `laranja-guerreiro-poste` |
+| `maine_coon` | `fortaleza_lata`, `cavaleiro_sombrio_beco` | `maine-coon-fortaleza-lata`, `maine-coon-cavaleiro-sombrio` |
+| `persa` | `sacerdote_sache`, `mago_negro_caldeirao` | `persa-sacerdote-sache`, `persa-mago-caldeirao` |
+| `siames` | `ninja_telhado`, `mago_negro_caldeirao` | `siames-ninja-telhado`, `siames-mago-caldeirao` |
+| `sphynx` | `mago_negro_caldeirao`, `sacerdote_sache` | `sphynx-mago-caldeirao`, `sphynx-sacerdote-sache` |
+| `boss_especial` *(Don Bigode)* | `GatoChefe` (`165 HP`, 2 Fases) | `don-bigode`, `don-bigode-fase2` |
+
+### 4.3 IDs Oficiais de Terrenos, Relíquias, Status, Exceções e Elenco Demo
+- **5 Terrenos (`CodigoTerreno`):** `rua_das_casas`, `area_gramada`, `terreno_baldio`, `pequeno_corrego`, `quintal_do_cachorro` (+ `mapa-bairro.png` com nós normalizados em `public/assets/manifest.json`).
+- **4 Elementos Interativos:** `CarneNoVaral`, `LixeiraDoBeco`, `ArvoreDaPraca`, `MulherQueAlimentaGatos` *(Dona Lurdes — Dia)*.
+- **6 Relíquias (`CodigoPetiscoReliquia`):** `sardinha_excalibur`, `caixa_papelao_mais_um`, `erva_gato_proibida`, `coleira_guizo_silencioso`, `tigela_ouro_dona_lurdes`, `manual_parkour_telhado`.
+- **4 Status (`EfeitoStatus`):** `Arranhado` (`SangramentoEffect`), `Adoentado` (`DoenteEffect`), `Arrepiado` (`FuriaEffect`), `Pelo Blindado` (`EscudoPeloEffect`).
+- **7 Exceções POO (`DominioError`):** `JogadorDuplicadoError`, `JogadorNaoEncontradoError`, `JogadorDerrotadoError`, `EnergiaInsuficienteError`, `BatalhaInvalidaError`, `AlvoInvalidoError`, `CombinacaoRacaClasseError`.
+- **Elenco Demo Padrão (`IDs 101–106`):** `Arthur de Poste` (`vira_lata`/Guerreiro), `Morgana Caldeirão` (`sphynx`/Mago Negro), `Kuro da Telha` (`siames`/Ninja), `Tangerina Carmesim` (`laranja`/Cavaleiro Sombrio), `Frei Mingau` (`persa`/Sacerdote), `Sir Latão` (`maine_coon`/Fortaleza).
+- **Convenção de Novos IDs (para manter consistência):**
+  - `npcId`: `snake_case` prefixado (`npc_dona_lurdes`, `npc_rex`, `npc_dono`, `npc_sombra_veludo`, etc.).
+  - `missaoSecundariaId`: `side_<terreno>_<tema>` (ex.: `side_rua_tigela_perdida`).
+  - `minigameId`: `mini_<tema>` (ex.: `mini_salto_varal`).
+  - `comboId`: `combo_<jobA>_<jobB>` (ex.: `combo_guerreiro_ninja`).
+  - `retratos`: `public/assets/retratos/<id>-<expressao>.png` registrados no `public/assets/manifest.json`.
+
+---
+
+## 5. Kit de Prompts — Protocolo de Abertura e Fechamento de Chat
+
+Copie e cole o bloco abaixo ao abrir **qualquer novo chat especializado**, substituindo apenas o `[NÚMERO E NOME DO MÓDULO]`:
+
+```markdown
+Estamos planejando o módulo **[XX — NOME DO MÓDULO]** do jogo *Bolas de Pelo: Guerra dos Becos* (TypeScript + HTML + CSS, trabalho de POO do IFPI).
+
+Antes de propor qualquer coisa, leia obrigatoriamente:
+1. `docs/planejamento/00-INDICE-MESTRE.md` (contratos compartilhados e regras invioláveis)
+2. `docs/planejamento/XX-arquivo-do-modulo.md` (estado atual e decisões pendentes deste módulo)
+3. Os módulos listados em "Depende de" no cabeçalho desse arquivo (e `public/assets/manifest.json` se envolver arte/UI).
+
+Regras deste chat:
+- Foque exclusivamente neste módulo, respeitando rigorosamente os IDs congelados (13 combinações blindadas, 5 terrenos, Lente Felina × Humana, ritmo rápido Sakurai e zero DOM no `src/domain`).
+- Vamos debater e decidir em passos curtos (sem fazer tudo de uma vez).
+- Ao fecharmos cada decisão, atualize `docs/planejamento/XX-arquivo-do-modulo.md` e o status na tabela do `docs/planejamento/00-INDICE-MESTRE.md` para manter todos os outros chats sincronizados.
+```
+
+---
+
+## 6. Registro de Sincronização (Changelog do Planejamento)
+
+| Data | Módulo(s) | Atualização Realizada |
+| :--- | :--- | :--- |
+| 2026-12-04 | `00`–`15` | Criação da arquitetura modular de planejamento integrado (`v1.0.0` incluindo Missões Secundárias e Minigames enxutos), sincronizada com o commit `619bf5f` e `public/assets/manifest.json`. |
