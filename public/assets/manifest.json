@@ -1,0 +1,638 @@
+{
+  "schemaVersion": 1,
+  "artStyle": "Hi-Bit Pixel Art 32-bit (PS1/GBA)",
+  "renderingHint": "image-rendering: pixelated; mirror enemies with transform: scaleX(-1)",
+  "spriteSheetSpec": {
+    "width": 640,
+    "height": 640,
+    "cellWidth": 160,
+    "cellHeight": 160,
+    "columns": 4,
+    "rows": 4,
+    "baselineY": 146,
+    "facing": "right",
+    "animations": {
+      "idle": {
+        "row": 0,
+        "frames": 4,
+        "fps": 6,
+        "loop": true
+      },
+      "attack": {
+        "row": 1,
+        "frames": 4,
+        "fps": 10,
+        "loop": false
+      },
+      "special": {
+        "row": 2,
+        "frames": 4,
+        "fps": 10,
+        "loop": false
+      },
+      "hurt": {
+        "row": 3,
+        "frames": 4,
+        "fps": 10,
+        "loop": false
+      }
+    }
+  },
+  "sprites": {
+    "vira-lata-guerreiro-poste": {
+      "file": "/assets/sprites/vira-lata-guerreiro-poste.png",
+      "raca": "vira-lata",
+      "job": "guerreiro-poste",
+      "classeNome": "Guerreiro da Luz de Poste",
+      "especialNome": "Corte da Espinha Sagrada",
+      "status": "final"
+    },
+    "vira-lata-fortaleza-lata": {
+      "file": "/assets/sprites/vira-lata-fortaleza-lata.png",
+      "raca": "vira-lata",
+      "job": "fortaleza-lata",
+      "classeNome": "Fortaleza de Lata",
+      "especialNome": "Revirar a Lixeira",
+      "status": "final"
+    },
+    "vira-lata-ninja-telhado": {
+      "file": "/assets/sprites/vira-lata-ninja-telhado.png",
+      "raca": "vira-lata",
+      "job": "ninja-telhado",
+      "classeNome": "Ninja do Telhado",
+      "especialNome": "Emboscada do Telhado",
+      "status": "final"
+    },
+    "bombaim-cavaleiro-sombrio": {
+      "file": "/assets/sprites/bombaim-cavaleiro-sombrio.png",
+      "raca": "bombaim",
+      "job": "cavaleiro-sombrio",
+      "classeNome": "Cavaleiro Sombrio do Beco",
+      "especialNome": "Mordida Carmesim",
+      "status": "final"
+    },
+    "bombaim-guerreiro-poste": {
+      "file": "/assets/sprites/bombaim-guerreiro-poste.png",
+      "raca": "bombaim",
+      "job": "guerreiro-poste",
+      "classeNome": "Guerreiro da Luz de Poste",
+      "especialNome": "Corte da Espinha Sagrada",
+      "status": "final"
+    },
+    "maine-coon-fortaleza-lata": {
+      "file": "/assets/sprites/maine-coon-fortaleza-lata.png",
+      "raca": "maine-coon",
+      "job": "fortaleza-lata",
+      "classeNome": "Fortaleza de Lata",
+      "especialNome": "Revirar a Lixeira",
+      "status": "final"
+    },
+    "maine-coon-cavaleiro-sombrio": {
+      "file": "/assets/sprites/maine-coon-cavaleiro-sombrio.png",
+      "raca": "maine-coon",
+      "job": "cavaleiro-sombrio",
+      "classeNome": "Cavaleiro Sombrio do Beco",
+      "especialNome": "Mordida Carmesim",
+      "status": "final"
+    },
+    "persa-sacerdote-sache": {
+      "file": "/assets/sprites/persa-sacerdote-sache.png",
+      "raca": "persa",
+      "job": "sacerdote-sache",
+      "classeNome": "Sacerdote do Sachê",
+      "especialNome": "Bênção do Sachê / Miar Sagrado",
+      "status": "final"
+    },
+    "persa-mago-caldeirao": {
+      "file": "/assets/sprites/persa-mago-caldeirao.png",
+      "raca": "persa",
+      "job": "mago-caldeirao",
+      "classeNome": "Mago Negro de Caldeirão",
+      "especialNome": "Sexta-Feira 13",
+      "status": "final"
+    },
+    "siames-ninja-telhado": {
+      "file": "/assets/sprites/siames-ninja-telhado.png",
+      "raca": "siames",
+      "job": "ninja-telhado",
+      "classeNome": "Ninja do Telhado",
+      "especialNome": "Emboscada do Telhado",
+      "status": "final"
+    },
+    "siames-mago-caldeirao": {
+      "file": "/assets/sprites/siames-mago-caldeirao.png",
+      "raca": "siames",
+      "job": "mago-caldeirao",
+      "classeNome": "Mago Negro de Caldeirão",
+      "especialNome": "Sexta-Feira 13",
+      "status": "final"
+    },
+    "sphynx-mago-caldeirao": {
+      "file": "/assets/sprites/sphynx-mago-caldeirao.png",
+      "raca": "sphynx",
+      "job": "mago-caldeirao",
+      "classeNome": "Mago Negro de Caldeirão",
+      "especialNome": "Sexta-Feira 13",
+      "status": "final"
+    },
+    "sphynx-sacerdote-sache": {
+      "file": "/assets/sprites/sphynx-sacerdote-sache.png",
+      "raca": "sphynx",
+      "job": "sacerdote-sache",
+      "classeNome": "Sacerdote do Sachê",
+      "especialNome": "Bênção do Sachê / Miar Sagrado",
+      "status": "final"
+    },
+    "don-bigode": {
+      "file": "/assets/sprites/don-bigode.png",
+      "raca": "boss_especial",
+      "job": "don-bigode",
+      "classeNome": "Rei Demônio do Quarteirão",
+      "especialNome": "Miado do Chefão",
+      "sheetOverride": {
+        "width": 1536,
+        "height": 1536,
+        "cellWidth": 256,
+        "cellHeight": 256,
+        "columns": 6,
+        "rows": 6,
+        "baselineY": 232,
+        "facing": "right",
+        "animations": {
+          "idle": { "row": 0, "frames": 6, "fps": 7, "loop": true },
+          "charge": { "row": 1, "frames": 6, "fps": 9, "loop": true },
+          "attack": { "row": 2, "frames": 6, "fps": 12, "loop": false },
+          "special": { "row": 3, "frames": 6, "fps": 12, "loop": false },
+          "hurt": { "row": 4, "frames": 6, "fps": 10, "loop": false },
+          "transform": { "row": 5, "frames": 6, "fps": 8, "loop": false }
+        }
+      },
+      "status": "final"
+    },
+    "don-bigode-fase2": {
+      "file": "/assets/sprites/don-bigode-fase2.png",
+      "raca": "boss_especial",
+      "job": "don-bigode-fase2",
+      "classeNome": "Rei Demônio (Fase 2 — Fúria)",
+      "especialNome": "Miado do Rei Furioso",
+      "sheetOverride": {
+        "width": 1536,
+        "height": 1536,
+        "cellWidth": 256,
+        "cellHeight": 256,
+        "columns": 6,
+        "rows": 6,
+        "baselineY": 232,
+        "facing": "right",
+        "animations": {
+          "idle": { "row": 0, "frames": 6, "fps": 7, "loop": true },
+          "charge": { "row": 1, "frames": 6, "fps": 9, "loop": true },
+          "attack": { "row": 2, "frames": 6, "fps": 12, "loop": false },
+          "special": { "row": 3, "frames": 6, "fps": 12, "loop": false },
+          "hurt": { "row": 4, "frames": 6, "fps": 10, "loop": false },
+          "defeat": { "row": 5, "frames": 6, "fps": 8, "loop": false }
+        }
+      },
+      "status": "final"
+    }
+  },
+  "cenarios": {
+    "rua-das-casas": {
+      "file": "/assets/cenarios/rua-das-casas.png",
+      "width": 1280,
+      "height": 720,
+      "status": "final"
+    },
+    "area-gramada": {
+      "file": "/assets/cenarios/area-gramada.png",
+      "width": 1280,
+      "height": 720,
+      "status": "final"
+    },
+    "terreno-baldio": {
+      "file": "/assets/cenarios/terreno-baldio.png",
+      "width": 1280,
+      "height": 720,
+      "status": "final"
+    },
+    "pequeno-corrego": {
+      "file": "/assets/cenarios/pequeno-corrego.png",
+      "width": 1280,
+      "height": 720,
+      "status": "final"
+    },
+    "quintal-do-cachorro": {
+      "file": "/assets/cenarios/quintal-do-cachorro.png",
+      "width": 1280,
+      "height": 720,
+      "status": "final"
+    },
+    "mapa-bairro": {
+      "file": "/assets/cenarios/mapa-bairro.png",
+      "width": 1280,
+      "height": 720,
+      "status": "final",
+      "hubNodesNormalized": {
+        "rua_das_casas": {
+          "x": 0.21,
+          "y": 0.8
+        },
+        "area_gramada": {
+          "x": 0.27,
+          "y": 0.44
+        },
+        "terreno_baldio": {
+          "x": 0.53,
+          "y": 0.57
+        },
+        "pequeno_corrego": {
+          "x": 0.74,
+          "y": 0.59
+        },
+        "quintal_do_cachorro": {
+          "x": 0.82,
+          "y": 0.24
+        }
+      }
+    }
+  },
+  "retratos": {
+    "don-bigode-majestoso": {
+      "file": "/assets/retratos/don-bigode-majestoso.png",
+      "npcId": "npc_don_bigode",
+      "expressao": "majestoso",
+      "width": 160,
+      "height": 160,
+      "status": "final"
+    },
+    "don-bigode-furia": {
+      "file": "/assets/retratos/don-bigode-furia.png",
+      "npcId": "npc_don_bigode",
+      "expressao": "furia",
+      "width": 160,
+      "height": 160,
+      "status": "final"
+    },
+    "don-bigode-derrotado": {
+      "file": "/assets/retratos/don-bigode-derrotado.png",
+      "npcId": "npc_don_bigode",
+      "expressao": "derrotado",
+      "width": 160,
+      "height": 160,
+      "status": "final"
+    },
+    "don-bigode-sardinha": {
+      "file": "/assets/retratos/don-bigode-sardinha.png",
+      "npcId": "npc_don_bigode",
+      "expressao": "sardinha",
+      "width": 160,
+      "height": 160,
+      "status": "final"
+    },
+    "heroi-vira-lata-guerreiro-poste": {
+      "file": "/assets/retratos/heroi-vira-lata-guerreiro-poste.png",
+      "spriteVarianteId": "vira-lata-guerreiro-poste",
+      "raca": "vira-lata",
+      "job": "guerreiro-poste",
+      "width": 160,
+      "height": 160,
+      "status": "final"
+    },
+    "heroi-vira-lata-fortaleza-lata": {
+      "file": "/assets/retratos/heroi-vira-lata-fortaleza-lata.png",
+      "spriteVarianteId": "vira-lata-fortaleza-lata",
+      "raca": "vira-lata",
+      "job": "fortaleza-lata",
+      "width": 160,
+      "height": 160,
+      "status": "final"
+    },
+    "heroi-vira-lata-ninja-telhado": {
+      "file": "/assets/retratos/heroi-vira-lata-ninja-telhado.png",
+      "spriteVarianteId": "vira-lata-ninja-telhado",
+      "raca": "vira-lata",
+      "job": "ninja-telhado",
+      "width": 160,
+      "height": 160,
+      "status": "final"
+    },
+    "heroi-bombaim-cavaleiro-sombrio": {
+      "file": "/assets/retratos/heroi-bombaim-cavaleiro-sombrio.png",
+      "spriteVarianteId": "bombaim-cavaleiro-sombrio",
+      "raca": "bombaim",
+      "job": "cavaleiro-sombrio",
+      "width": 160,
+      "height": 160,
+      "status": "final"
+    },
+    "heroi-bombaim-guerreiro-poste": {
+      "file": "/assets/retratos/heroi-bombaim-guerreiro-poste.png",
+      "spriteVarianteId": "bombaim-guerreiro-poste",
+      "raca": "bombaim",
+      "job": "guerreiro-poste",
+      "width": 160,
+      "height": 160,
+      "status": "final"
+    },
+    "heroi-maine-coon-fortaleza-lata": {
+      "file": "/assets/retratos/heroi-maine-coon-fortaleza-lata.png",
+      "spriteVarianteId": "maine-coon-fortaleza-lata",
+      "raca": "maine-coon",
+      "job": "fortaleza-lata",
+      "width": 160,
+      "height": 160,
+      "status": "final"
+    },
+    "heroi-maine-coon-cavaleiro-sombrio": {
+      "file": "/assets/retratos/heroi-maine-coon-cavaleiro-sombrio.png",
+      "spriteVarianteId": "maine-coon-cavaleiro-sombrio",
+      "raca": "maine-coon",
+      "job": "cavaleiro-sombrio",
+      "width": 160,
+      "height": 160,
+      "status": "final"
+    },
+    "heroi-persa-sacerdote-sache": {
+      "file": "/assets/retratos/heroi-persa-sacerdote-sache.png",
+      "spriteVarianteId": "persa-sacerdote-sache",
+      "raca": "persa",
+      "job": "sacerdote-sache",
+      "width": 160,
+      "height": 160,
+      "status": "final"
+    },
+    "heroi-persa-mago-caldeirao": {
+      "file": "/assets/retratos/heroi-persa-mago-caldeirao.png",
+      "spriteVarianteId": "persa-mago-caldeirao",
+      "raca": "persa",
+      "job": "mago-caldeirao",
+      "width": 160,
+      "height": 160,
+      "status": "final"
+    },
+    "heroi-siames-ninja-telhado": {
+      "file": "/assets/retratos/heroi-siames-ninja-telhado.png",
+      "spriteVarianteId": "siames-ninja-telhado",
+      "raca": "siames",
+      "job": "ninja-telhado",
+      "width": 160,
+      "height": 160,
+      "status": "final"
+    },
+    "heroi-siames-mago-caldeirao": {
+      "file": "/assets/retratos/heroi-siames-mago-caldeirao.png",
+      "spriteVarianteId": "siames-mago-caldeirao",
+      "raca": "siames",
+      "job": "mago-caldeirao",
+      "width": 160,
+      "height": 160,
+      "status": "final"
+    },
+    "heroi-sphynx-mago-caldeirao": {
+      "file": "/assets/retratos/heroi-sphynx-mago-caldeirao.png",
+      "spriteVarianteId": "sphynx-mago-caldeirao",
+      "raca": "sphynx",
+      "job": "mago-caldeirao",
+      "width": 160,
+      "height": 160,
+      "status": "final"
+    },
+    "heroi-sphynx-sacerdote-sache": {
+      "file": "/assets/retratos/heroi-sphynx-sacerdote-sache.png",
+      "spriteVarianteId": "sphynx-sacerdote-sache",
+      "raca": "sphynx",
+      "job": "sacerdote-sache",
+      "width": 160,
+      "height": 160,
+      "status": "final"
+    },
+    "rei-ronrom-neutro": {
+      "file": "/assets/retratos/rei-ronrom-neutro.png",
+      "npcId": "npc_rei_ronrom",
+      "expressao": "neutro",
+      "width": 160,
+      "height": 160,
+      "status": "final"
+    },
+    "rei-ronrom-dramatico": {
+      "file": "/assets/retratos/rei-ronrom-dramatico.png",
+      "npcId": "npc_rei_ronrom",
+      "expressao": "dramatico",
+      "width": 160,
+      "height": 160,
+      "status": "final"
+    },
+    "dona-mimi-neutro": {
+      "file": "/assets/retratos/dona-mimi-neutro.png",
+      "npcId": "npc_dona_mimi",
+      "expressao": "neutro",
+      "width": 160,
+      "height": 160,
+      "status": "final"
+    },
+    "dona-mimi-feliz": {
+      "file": "/assets/retratos/dona-mimi-feliz.png",
+      "npcId": "npc_dona_mimi",
+      "expressao": "feliz",
+      "width": 160,
+      "height": 160,
+      "status": "final"
+    },
+    "mestre-malhado-neutro": {
+      "file": "/assets/retratos/mestre-malhado-neutro.png",
+      "npcId": "npc_mestre_malhado",
+      "expressao": "neutro",
+      "fallbackSpriteVarianteId": "vira-lata-fortaleza-lata",
+      "width": 160,
+      "height": 160,
+      "status": "final"
+    },
+    "mestre-malhado-dramatico": {
+      "file": "/assets/retratos/mestre-malhado-dramatico.png",
+      "npcId": "npc_mestre_malhado",
+      "expressao": "dramatico",
+      "fallbackSpriteVarianteId": "vira-lata-fortaleza-lata",
+      "width": 160,
+      "height": 160,
+      "status": "final"
+    },
+    "capitao-lata-neutro": {
+      "file": "/assets/retratos/capitao-lata-neutro.png",
+      "npcId": "npc_capitao_lata",
+      "expressao": "neutro",
+      "fallbackSpriteVarianteId": "maine-coon-fortaleza-lata",
+      "width": 160,
+      "height": 160,
+      "status": "final"
+    },
+    "capitao-lata-dramatico": {
+      "file": "/assets/retratos/capitao-lata-dramatico.png",
+      "npcId": "npc_capitao_lata",
+      "expressao": "dramatico",
+      "fallbackSpriteVarianteId": "maine-coon-fortaleza-lata",
+      "width": 160,
+      "height": 160,
+      "status": "final"
+    },
+    "sombra-veludo-dramatico": {
+      "file": "/assets/retratos/sombra-veludo-dramatico.png",
+      "npcId": "npc_sombra_veludo",
+      "expressao": "dramatico",
+      "fallbackSpriteVarianteId": "bombaim-cavaleiro-sombrio",
+      "width": 160,
+      "height": 160,
+      "status": "final"
+    },
+    "sombra-veludo-feliz": {
+      "file": "/assets/retratos/sombra-veludo-feliz.png",
+      "npcId": "npc_sombra_veludo",
+      "expressao": "feliz",
+      "fallbackSpriteVarianteId": "bombaim-cavaleiro-sombrio",
+      "width": 160,
+      "height": 160,
+      "status": "final"
+    },
+    "general-pacoca-neutro": {
+      "file": "/assets/retratos/general-pacoca-neutro.png",
+      "npcId": "npc_general_pacoca",
+      "expressao": "neutro",
+      "fallbackSpriteVarianteId": "maine-coon-cavaleiro-sombrio",
+      "width": 160,
+      "height": 160,
+      "status": "final"
+    },
+    "general-pacoca-dramatico": {
+      "file": "/assets/retratos/general-pacoca-dramatico.png",
+      "npcId": "npc_general_pacoca",
+      "expressao": "dramatico",
+      "fallbackSpriteVarianteId": "maine-coon-cavaleiro-sombrio",
+      "width": 160,
+      "height": 160,
+      "status": "final"
+    },
+    "chrono-dramatico": {
+      "file": "/assets/retratos/chrono-dramatico.png",
+      "npcId": "npc_chrono",
+      "expressao": "dramatico",
+      "origem": "foto_real",
+      "width": 160,
+      "height": 160,
+      "status": "final"
+    },
+    "chrono-feliz": {
+      "file": "/assets/retratos/chrono-feliz.png",
+      "npcId": "npc_chrono",
+      "expressao": "feliz",
+      "origem": "foto_real",
+      "width": 160,
+      "height": 160,
+      "status": "final"
+    },
+    "dona-lurdes-feliz": {
+      "file": "/assets/retratos/dona-lurdes-feliz.png",
+      "npcId": "npc_dona_lurdes",
+      "expressao": "feliz",
+      "width": 160,
+      "height": 160,
+      "status": "final"
+    },
+    "bolinha-dramatico": {
+      "file": "/assets/retratos/bolinha-dramatico.png",
+      "npcId": "npc_bolinha",
+      "expressao": "dramatico",
+      "fallbackSpriteVarianteId": "vira-lata-guerreiro-poste",
+      "width": 160,
+      "height": 160,
+      "status": "final"
+    },
+    "dono-feliz": {
+      "file": "/assets/retratos/dono-feliz.png",
+      "npcId": "npc_dono",
+      "expressao": "feliz",
+      "origem": "foto_real",
+      "width": 160,
+      "height": 160,
+      "status": "final"
+    },
+    "homura-neutro": {
+      "file": "/assets/retratos/homura-neutro.png",
+      "npcId": "npc_homura",
+      "expressao": "neutro",
+      "origem": "foto_real",
+      "width": 160,
+      "height": 160,
+      "status": "final"
+    },
+    "thorfinn-neutro": {
+      "file": "/assets/retratos/thorfinn-neutro.png",
+      "npcId": "npc_thorfinn",
+      "expressao": "neutro",
+      "origem": "foto_real",
+      "width": 160,
+      "height": 160,
+      "status": "final"
+    },
+    "tifa-feliz": {
+      "file": "/assets/retratos/tifa-feliz.png",
+      "npcId": "npc_tifa",
+      "expressao": "feliz",
+      "origem": "foto_real",
+      "width": 160,
+      "height": 160,
+      "status": "final"
+    },
+    "gatinho-dramatico": {
+      "file": "/assets/retratos/gatinho-dramatico.png",
+      "npcId": "npc_gatinho",
+      "expressao": "dramatico",
+      "origem": "foto_real",
+      "width": 160,
+      "height": 160,
+      "status": "final"
+    },
+    "bill-feliz": {
+      "file": "/assets/retratos/bill-feliz.png",
+      "npcId": "npc_bill",
+      "expressao": "feliz",
+      "origem": "foto_real",
+      "width": 160,
+      "height": 160,
+      "status": "final"
+    },
+    "bell-feliz": {
+      "file": "/assets/retratos/bell-feliz.png",
+      "npcId": "npc_bell",
+      "expressao": "feliz",
+      "origem": "foto_real",
+      "width": 160,
+      "height": 160,
+      "status": "final"
+    },
+    "querem-dramatico": {
+      "file": "/assets/retratos/querem-dramatico.png",
+      "npcId": "npc_querem",
+      "expressao": "dramatico",
+      "origem": "foto_real",
+      "width": 160,
+      "height": 160,
+      "status": "final"
+    },
+    "slime-felino-feliz": {
+      "file": "/assets/retratos/slime-felino-feliz.png",
+      "npcId": "npc_slime_felino",
+      "expressao": "feliz",
+      "width": 160,
+      "height": 160,
+      "status": "final"
+    }
+  },
+  "vinhetas": {
+    "epilogo-oncinha-sardinha": {
+      "file": "/assets/vinhetas/epilogo-oncinha-sardinha.png",
+      "width": 1280,
+      "height": 720,
+      "cena": "epilogo_campanha",
+      "status": "final"
+    }
+  }
+}
