@@ -122,9 +122,9 @@ describe("Passo 3A — Formacao 2x2 (Esquadrao), Ciclo Dia/Noite, Elementos e 5 
     const evLixeiraSorte = lixeira.interagir(fortaleza, "dia", () => 0.01);
     expect(evLixeiraSorte.pontosDelta).toBe(2); // 1 base + 1 bonus Fortaleza
 
-    const laranja = new GuerreiroDaLuzDePoste({ id: 3, nome: "Tangerina", raca: RACAS_GATO.laranja });
-    laranja.perderPontosHabilidade(3); // 0 pts
-    const evLixeiraAzar = lixeira.interagir(laranja, "dia", () => 0.99);
+    const bombaim = new GuerreiroDaLuzDePoste({ id: 3, nome: "Pantera", raca: RACAS_GATO.bombaim });
+    bombaim.perderPontosHabilidade(3); // 0 pts
+    const evLixeiraAzar = lixeira.interagir(bombaim, "dia", () => 0.99);
     expect(evLixeiraAzar.statusAplicado).toBe("Adoentado");
     expect(evLixeiraAzar.pontosDelta).toBe(2);
 
@@ -146,32 +146,32 @@ describe("Passo 3A — Formacao 2x2 (Esquadrao), Ciclo Dia/Noite, Elementos e 5 
     // Dona Lurdes: somente de Dia, cura + limpa debuffs + 1 pt
     const donaLurdes = new MulherQueAlimentaGatos();
     expect(donaLurdes.estaDisponivel("noite")).toBe(false);
-    expect(() => donaLurdes.interagir(laranja, "noite")).toThrow(BatalhaInvalidaError);
+    expect(() => donaLurdes.interagir(bombaim, "noite")).toThrow(BatalhaInvalidaError);
 
-    laranja.receberDano(25, { ignorarDefesa: true, ignorarEscudo: true });
-    laranja.aplicarEfeito(new DoenteEffect(2));
-    const evLurdes = donaLurdes.interagir(laranja, "dia");
+    bombaim.receberDano(25, { ignorarDefesa: true, ignorarEscudo: true });
+    bombaim.aplicarEfeito(new DoenteEffect(2));
+    const evLurdes = donaLurdes.interagir(bombaim, "dia");
     expect(evLurdes.cura).toBeGreaterThanOrEqual(16);
-    expect(laranja.efeitos).toHaveLength(0); // debuff limpo!
+    expect(bombaim.efeitos).toHaveLength(0); // debuff limpo!
   });
 
   it("deve validar RuaDasCasas (susto 25% ao atravessar), AreaGramada (Cochilo +10) e TerrenoBaldio (+15% furtivo)", () => {
     // 1. Rua das Casas: corpo_a_corpo atravessa e pode se assustar; distancia NAO atravessa!
     const rua = new RuaDasCasas({ geradorAleatorio: () => 0.05 }); // < 0.25 -> dispara susto
-    const guerreiroLaranja = new GuerreiroDaLuzDePoste({
+    const guerreiroBombaim = new GuerreiroDaLuzDePoste({
       id: 1,
-      nome: "Tangerina",
-      raca: RACAS_GATO.laranja,
+      nome: "Pantera",
+      raca: RACAS_GATO.bombaim,
     });
     const mago = new MagoNegroDeCaldeirao({ id: 2, nome: "Salém", raca: RACAS_GATO.sphynx });
 
-    expect(rua.aoRealizarAtaque(mago, guerreiroLaranja)).toBeNull(); // distancia nao atravessa!
+    expect(rua.aoRealizarAtaque(mago, guerreiroBombaim)).toBeNull(); // distancia nao atravessa!
 
-    const sustoRua = rua.aoRealizarAtaque(guerreiroLaranja, mago);
+    const sustoRua = rua.aoRealizarAtaque(guerreiroBombaim, mago);
     expect(sustoRua?.tipo).toBe("SUSTO");
-    // Laranja transforma susto em Furia sem perder vida nem pontos!
-    expect(guerreiroLaranja.vida).toBe(guerreiroLaranja.vidaMaxima);
-    expect(guerreiroLaranja.efeitos.map((e) => e.id)).toEqual(["furia"]);
+    // Bombaim transforma susto em Furia sem perder vida nem pontos!
+    expect(guerreiroBombaim.vida).toBe(guerreiroBombaim.vidaMaxima);
+    expect(guerreiroBombaim.efeitos.map((e) => e.id)).toEqual(["furia"]);
 
     // 2. Area Gramada: sombra +10 HP + Dia +8 HP + Persa +12 HP no Cochilo da Tarde!
     const grama = new AreaGramada();
@@ -179,12 +179,12 @@ describe("Passo 3A — Formacao 2x2 (Esquadrao), Ciclo Dia/Noite, Elementos e 5 
     persa.receberDano(40, { ignorarDefesa: true, ignorarEscudo: true });
     const cochiloGrama = persa.cochiloDaTarde(grama);
     expect(cochiloGrama.cura).toBe(30); // 12 (Persa) + 8 (Dia) + 10 (AreaGramada) = 30!
-    expect(grama.modificarDanoCausado(guerreiroLaranja, 20)).toBe(22); // Infantaria +10%
+    expect(grama.modificarDanoCausado(guerreiroBombaim, 20)).toBe(22); // Infantaria +10%
 
     // 3. Terreno Baldio: furtivo e retaguarda ganham +15%
     const baldio = new TerrenoBaldio();
     expect(baldio.modificarDanoCausado(mago, 20)).toBe(23); // retaguarda +15%
-    expect(baldio.modificarDanoCausado(guerreiroLaranja, 20)).toBe(20); // infantaria corpo_a_corpo neutro
+    expect(baldio.modificarDanoCausado(guerreiroBombaim, 20)).toBe(20); // infantaria corpo_a_corpo neutro
   });
 
   it("deve validar PequenoCorrego (frio no Sphynx, -3 Vel Infantaria, lava Sangramento) e QuintalDoCachorro (Rex)", () => {

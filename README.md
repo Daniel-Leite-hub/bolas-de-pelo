@@ -57,7 +57,7 @@ Calibradas para **batalhas rápidas** (`55–95 HP`, fórmula linear de Defesa `
 | Raça | Vida | Garra | For | Def | Vel | Furt | Int | Classes Permitidas | Bônus Racial / Fraqueza Cômica |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :--- | :--- |
 | **Vira-Lata (SRD)** | 72 | 2/5 | 18 | 10 | 13 | 13 | 13 | **Guerreiro**, **Fortaleza**, **Ninja** *(versátil — 3)* | **+20%** em curas / `Cochilo` dá `+2` pts (olho aberto) |
-| **Laranja** | 74 | 3/5 | 23 | 6 | 15 | 5 | 6 | **Cavaleiro Sombrio**, **Guerreiro** | Susto vira **Fúria** sem perder pts / `Afiar` sem escudo |
+| **Bombaim (Gato Preto)** | 74 | 3/5 | 23 | 6 | 15 | 5 | 6 | **Cavaleiro Sombrio**, **Guerreiro** | Susto vira **Fúria** sem perder pts (*Coragem de Pantera*) / `Afiar` sem escudo |
 | **Maine Coon** | 95 | 2/5 | 22 | 14 | 7 | 4 | 10 | **Fortaleza**, **Cavaleiro Sombrio** | **Imune** a empurrão de linha / `+15%` dano à distância |
 | **Persa** | 80 | 2/6 | 13 | 16 | 6 | 8 | 17 | **Sacerdote**, **Mago Negro** | `Cochilo` cura **+12 HP** / `-10%` ataque básico (manicure) |
 | **Siamês** | 60 | 2/5 | 16 | 6 | 20 | 19 | 15 | **Ninja**, **Mago Negro** | 1º ataque **+25%** dano / `+15%` dano corpo a corpo |
@@ -99,8 +99,8 @@ Calibradas para **batalhas rápidas** (`55–95 HP`, fórmula linear de Defesa `
    - **Ciclo Dia ↔ Noite (2 rodadas):** altera curas, gatos noturnos, Dona Lurdes e o latido do cachorro Rex.
    - **Inversão de Flanco 180°:** habilidades viram `Infantaria ↔ Retaguarda` no meio da luta.
    - **Lente Felina ↔ Lente Humana:** alterna entre a saga épica e o humor cotidiano — revelando a **intenção exata sabotável da IA** (PvE) ou o **Radar do Bairro + Alerta de Ameaças Públicas** (PvP).
-4. **Sustos do Bairro sem Violência (`reagirAoSusto()`):** carros/motos e latidos causam apenas sustos — evitáveis com `Furtividade`, bloqueados pela `FortalezaDeLata` ou convertidos em `Fúria` pelo gato `Laranja`.
-5. **Engenharia Documentada com ADRs:** 15 registros formais em [docs/decisoes-tecnicas.md](docs/decisoes-tecnicas.md) + arquitetura hexagonal pronta para sala online (`CanalPartida`).
+4. **Sustos do Bairro sem Violência (`reagirAoSusto()`):** carros/motos e latidos causam apenas sustos — evitáveis com `Furtividade`, bloqueados pela `FortalezaDeLata` ou convertidos em `Fúria` pelo gato `Bombaim (Gato Preto)`.
+5. **Engenharia Documentada com ADRs:** 16 registros formais em [docs/decisoes-tecnicas.md](docs/decisoes-tecnicas.md) + arquitetura hexagonal pronta para sala online (`CanalPartida`).
 
 ---
 

@@ -3,7 +3,7 @@ import type { CodigoJobGato } from "../types/CombateTypes";
 
 export type CodigoRacaGato =
   | "vira_lata"
-  | "laranja"
+  | "bombaim"
   | "maine_coon"
   | "persa"
   | "siames"
@@ -206,11 +206,11 @@ export const RACAS_GATO: Record<CodigoRacaGato, RacaGato> = {
       pontosCochiloDaTarde: 2,
     },
   }),
-  laranja: new RacaGato({
-    codigo: "laranja",
-    nome: "Laranja",
+  bombaim: new RacaGato({
+    codigo: "bombaim",
+    nome: "Bombaim (Gato Preto)",
     descricao:
-      "Energia caótica movida a um único neurônio compartilhado: altíssima Força e 3 Pontos iniciais, zero noção do perigo.",
+      "A lendária 'mini-pantera' preta de olhos dourados: altíssima Força e 3 Pontos iniciais, encara qualquer susto de frente mas ignora a defesa por puro orgulho.",
     vidaBase: 74,
     forcaBase: 23,
     defesaBase: 6,
@@ -221,9 +221,9 @@ export const RACAS_GATO: Record<CodigoRacaGato, RacaGato> = {
     pontosMaximos: 5,
     classesPermitidas: ["cavaleiro_sombrio_beco", "guerreiro_luz_poste"],
     peculiaridade: {
-      titulo: "Um Neurônio Só",
+      titulo: "Coragem de Pantera / Orgulho Intempestivo",
       descricaoBonus: "Ao levar Susto, não perde Pontos e ganha Fúria (Arrepiado) por 1 turno.",
-      descricaoFraqueza: "Afiar Garras não gera Pelo Blindado (se distrai com uma borboleta).",
+      descricaoFraqueza: "Afiar Garras não gera Pelo Blindado (orgulhoso demais para se proteger).",
       furiaNoSustoSemPerda: true,
       afiarGarrasSemEscudo: true,
     },

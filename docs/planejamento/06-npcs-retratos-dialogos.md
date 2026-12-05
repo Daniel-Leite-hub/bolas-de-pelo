@@ -30,7 +30,7 @@
 | `npc_mestre_malhado` | **Mestre Malhado** | *Sensei do Templo do Ferro* ↔ *Gato Rajado da Calçada* | **`vira_lata` · `fortaleza_lata`** (`vira-lata-fortaleza-lata`). Gato rajado/malhado de faixa vermelha na testa e halteres de lata (*"NO PAIN, NO SACHÊ!"*). | `rua_das_casas` (Dia · pós-Ato I), `mini_treino_malhado`, `side_rua_templo_ferro`, *Festa do Portão* |
 | `npc_bolinha` | **Bolinha da Esquina** | *Batedor do Império* ↔ *Gatinho Folgado da Rua* | `vira_lata` · `guerreiro_luz_poste`. Bandaninha torta e graveto/espinha; valentão de 1ª fase que cobra pedágio de petisco. | Ato I (`rua_das_casas`) |
 | `npc_capitao_lata` | **Capitão Lata-Velha** | *Guardião do Varal* ↔ *Gatão da Lixeira* | `maine_coon` · `fortaleza_lata`. Tampa de lixeira como escudo e postura militar honrada (*"Pela honra do Varal!"*). | Ato II (`area_gramada`), `side_grama_desforra_varal`, *Festa do Portão* |
-| `npc_sombra_veludo` | **Sombra de Veludo** | *Rival Sombrio do Beco* ↔ *Gato Laranja Dramático* | `laranja` · `cavaleiro_sombrio_beco`. Gato laranja *edgy* de pano escuro/carvão em cima dum tijolo sofrendo pelo fundo da tigela. | Ato III (`terreno_baldio`), `side_baldio_opera_rival`, *Festa do Portão* |
+| `npc_sombra_veludo` | **Sombra de Veludo** | *Rival Sombrio do Beco* ↔ *Gato Preto Dramático* | `bombaim` · `cavaleiro_sombrio_beco` *(ADR-016)*. Gato preto Bombaim (*mini-pantera* de olhos dourados) dramaticíssimo de pano escuro em cima dum tijolo sofrendo pelo fundo da tigela. | Ato III (`terreno_baldio`), `side_baldio_opera_rival`, *Festa do Portão* |
 | `npc_general_pacoca` | **General Paçoca** | *Comandante da Guarda Real* ↔ *Gatão com Medo de Poça* | `maine_coon` · `cavaleiro_sombrio_beco`. Estrategista pomposo que perde a pose ao molhar a pata na água rasa. | Ato IV (`pequeno_corrego`), `side_corrego_leviata_sardinha`, *Festa do Portão* |
 | `npc_chrono` | **Chrono** *(ex-Rex)* | *Cérbero da Cerca* ↔ *Chrono, Cachorro do Quintal* | **Foto real (`awaiting_real_pet_photos`).** Cachorro carinhoso e animado que late de Dia, dorme à Noite e ama seu graveto. | Ato V, `QuintalDoCachorro`, `side_quintal_tregua_cerbero` e *Festa do Portão* |
 | `npc_dono` | **A Criança** | *Pequena Entidade Suprema* ↔ *A Criança (Casa do Fundo)* | Retrato Hi-Bit 32-bit alegre de criança sorridente de roupa caseira com colher/braços abertos. Chama **"Oncinha"** para o **macarrão com sardinha**! | *Foreshadowing* (Prólogo–Ato IV) e Epílogo (`EPILOGO_DONO_CAMPANHA`) |
@@ -92,7 +92,7 @@
 | **A · Núcleo** | `npc_dona_mimi` | `dona-mimi-neutro.png`, `dona-mimi-feliz.png` | `2` | `aliado_bairro` | `planned` | — |
 | **A · Núcleo** | `npc_mestre_malhado` | `mestre-malhado-neutro.png`, `mestre-malhado-dramatico.png` | `2` | `aliado_bairro` | `planned` | `vira-lata-fortaleza-lata` |
 | **A · Núcleo** | `npc_capitao_lata` | `capitao-lata-neutro.png`, `capitao-lata-dramatico.png` | `2` | `imperio` | `planned` | `maine-coon-fortaleza-lata` |
-| **A · Núcleo** | `npc_sombra_veludo` | `sombra-veludo-dramatico.png`, `sombra-veludo-feliz.png` | `2` | `imperio` | `planned` | `laranja-cavaleiro-sombrio` |
+| **A · Núcleo** | `npc_sombra_veludo` | `sombra-veludo-dramatico.png`, `sombra-veludo-feliz.png` | `2` | `imperio` | `planned` | `bombaim-cavaleiro-sombrio` |
 | **A · Núcleo** | `npc_general_pacoca` | `general-pacoca-neutro.png`, `general-pacoca-dramatico.png` | `2` | `imperio` | `planned` | `maine-coon-cavaleiro-sombrio` |
 | **A · Núcleo** | `npc_chrono` | `chrono-dramatico.png`, `chrono-feliz.png` | `2` | `aliado_bairro` | `awaiting_real_pet_photos` *(foto real)* | — |
 | **A · Pontual** | `npc_dona_lurdes` | `dona-lurdes-feliz.png` | `1` | `aliado_bairro` | `planned` | — |
@@ -194,9 +194,9 @@
 - **Ato II (`area_gramada` — `npc_capitao_lata`):**
   - *Abertura:* `npc_capitao_lata` (`dramatico`): `"Ninguém tocará na Relíquia Pendurada nos Céus! Pela honra do Varal, {nomeLider}, em guarda!"` × `"Um gatão cinza usando uma tampa de lixeira vigia o varal na sombra da árvore."` → **`[Viemos pela Carne!]`** / **`[Vamos amassar essa lata!]`**.
   - *Vitória:* `npc_capitao_lata` (`neutro`): `"Minha tampa amassada... luta honrosa! Cuidado — o Rival Sombrio espera nas Ruínas do Terreno Baldio!"` × `"O gatão saiu rolando dentro da lata até o muro enquanto abanava a pata em respeito."` Em seguida, **Narrador Épico** (*Foreshadowing 3/6*): `"O aroma proibido dos Sete Mares sopra pela floresta!"` × `"Um cheirinho irresistível de macarrão com sardinha escapou da janela — os gatos pararam 1s farejando."`
-- **Ato III (`terreno_baldio` — `npc_sombra_veludo`, gato laranja *edgy*):**
-  - *Abertura:* `npc_sombra_veludo` (`dramatico`): `"Heh... {nomeLider}, vocês jamais conheceram a dor de ver o fundo da tigela com ração só nas bordas! Acham mesmo que o poder da amizade vence a noite?"` × `"Um gato laranja dramaticíssimo, enrolado num pano escuro em cima de um tijolo, miou alto pra lua."` → **`[Com certeza!]`** / **`[Só vim pelo sachê.]`**.
-  - *Vitória / Redenção:* `npc_sombra_veludo` (`feliz`): `"Tsc... talvez exista mesmo luz neste beco. Atravessem o Rio da Perdição... Espere — ouviram o Eco dos Passos da Pequena Entidade?"` × `"O gato laranja lambeu a pata fingindo não ligar, enquanto a criança passou correndo pela sala batendo a colher no pratinho."` *(Foreshadowing 4/6)*.
+- **Ato III (`terreno_baldio` — `npc_sombra_veludo`, gato preto Bombaim *edgy*):**
+  - *Abertura:* `npc_sombra_veludo` (`dramatico`): `"Heh... {nomeLider}, vocês jamais conheceram a dor de ver o fundo da tigela com ração só nas bordas! Acham mesmo que o poder da amizade vence a noite?"` × `"Um gato preto de olhos dourados dramaticíssimo, enrolado num pano escuro em cima de um tijolo, miou alto pra lua."` → **`[Com certeza!]`** / **`[Só vim pelo sachê.]`**.
+  - *Vitória / Redenção:* `npc_sombra_veludo` (`feliz`): `"Tsc... talvez exista mesmo luz neste beco. Atravessem o Rio da Perdição... Espere — ouviram o Eco dos Passos da Pequena Entidade?"` × `"O gato preto lambeu a pata fingindo não ligar, enquanto a criança passou correndo pela sala batendo a colher no pratinho."` *(Foreshadowing 4/6)*.
 - **Ato IV (`pequeno_corrego` — `npc_general_pacoca`):**
   - *Abertura:* `npc_general_pacoca` (`neutro`): `"Contemplem o horror absoluto, {nomeLider}: ÁGUA CORRENTE! A Guarda Real jamais recua!"` × `"Os gatos estão todos na ponta das patas tentando não molhar o pelo num riachinho de 20 cm."` → **`[Atravessaremos!]`** / **`[Vou pular pelas pedras!]`**.
   - *Vitória:* `npc_general_pacoca` (`dramatico`): `"AI, MOLHOU MINHA PATA!! RECUAR COM DIGNIDADE! Cuidado — o Cérbero Chrono já acordou na cerca!"` × `"Paçoca escorregou numa poça chacoalhando a patinha com nojo; na casa do fundo, a luz da cozinha acendeu e a criança encostou o rosto na vidraça procurando o gatão."` *(Foreshadowing 5/6)*.
@@ -221,9 +221,9 @@
 | `npc_capitao_lata` | `entrada_campo` | `dramatico` | `"Pela honra do Varal, ninguém passará!"` × `"O gatão ajeitou a tampa de lata como escudo."` |
 | `npc_capitao_lata` | `especial` | `dramatico` | `"Formação Blindada — REVIRAR A LIXEIRA!"` × `"Capitão Lata-Velha sacudiu a lata fazendo barulhão."` |
 | `npc_capitao_lata` | `derrota` | `neutro` | `"Bela disciplina... saúdo vossa vitória!"` × `"O gatão rolou na grama e bateu continência."` |
-| `npc_sombra_veludo` | `entrada_campo` | `dramatico` | `"Contemplem o abismo do fundo da tigela!"` × `"O gato laranja fez pose dramática no tijolo."` |
+| `npc_sombra_veludo` | `entrada_campo` | `dramatico` | `"Contemplem o abismo do fundo da tigela!"` × `"O gato preto fez pose dramática no tijolo."` |
 | `npc_sombra_veludo` | `especial` | `dramatico` | `"Mordida Carmesim das Sombras Noturnas!"` × `"Sombra de Veludo avançou dramático sob a lua."` |
-| `npc_sombra_veludo` | `derrota` | `feliz` | `"Tsc... talvez exista luz neste bairro."` × `"O gato laranja lambeu a pata fingindo que não ligou."` |
+| `npc_sombra_veludo` | `derrota` | `feliz` | `"Tsc... talvez exista luz neste bairro."` × `"O gato preto lambeu a pata fingindo que não ligou."` |
 | `npc_general_pacoca` | `entrada_campo` | `neutro` | `"Avante, Guarda Real — mas sem pisar na água!"` × `"Paçoca andou na pontinha das patas longe da poça."` |
 | `npc_general_pacoca` | `especial` | `dramatico` | `"Fúria Seca da Guarda Real!"` × `"Paçoca deu um salto calculado evitando cada gota."` |
 | `npc_general_pacoca` | `derrota` | `dramatico` | `"NÃO NA POÇA!! MINHA PATA MOLHOU!!"` × `"Paçoca correu pro seco chacoalhando a patinha."` |

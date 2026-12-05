@@ -51,7 +51,7 @@ describe("Petiscos/Relíquias, IA Tática (Lente Humana) e 4 Modos de Batalha", 
     const g1 = new GuerreiroDaLuzDePoste({
       id: 10,
       nome: "Léo",
-      raca: RACAS_GATO.laranja,
+      raca: RACAS_GATO.bombaim,
       geradorAleatorio: () => 0.99,
     });
     const g2 = new MagoNegroDeCaldeirao({
@@ -143,7 +143,7 @@ describe("Petiscos/Relíquias, IA Tática (Lente Humana) e 4 Modos de Batalha", 
     const guerreiro = new GuerreiroDaLuzDePoste({
       id: 30,
       nome: "Arthur",
-      raca: RACAS_GATO.laranja,
+      raca: RACAS_GATO.bombaim,
       posicaoInicial: "infantaria",
       geradorAleatorio: () => 0.99,
     });
@@ -281,7 +281,7 @@ describe("Petiscos/Relíquias, IA Tática (Lente Humana) e 4 Modos de Batalha", 
     const heroi1 = new GuerreiroDaLuzDePoste({
       id: 50,
       nome: "Arthur de Poste",
-      raca: RACAS_GATO.laranja,
+      raca: RACAS_GATO.bombaim,
       bonusAtaque: 35, // Calibrado para garantir vitória rápida no teste end-to-end da campanha
       posicaoInicial: "infantaria",
       geradorAleatorio: () => 0.99,
@@ -407,7 +407,7 @@ describe("Petiscos/Relíquias, IA Tática (Lente Humana) e 4 Modos de Batalha", 
     const campeao1 = new GuerreiroDaLuzDePoste({
       id: 60,
       nome: "Lenda 1",
-      raca: RACAS_GATO.laranja,
+      raca: RACAS_GATO.bombaim,
       bonusAtaque: 30,
       geradorAleatorio: () => 0.99,
     });
@@ -435,7 +435,7 @@ describe("Petiscos/Relíquias, IA Tática (Lente Humana) e 4 Modos de Batalha", 
     const a1 = new GuerreiroDaLuzDePoste({
       id: 70,
       nome: "Zorro",
-      raca: RACAS_GATO.laranja,
+      raca: RACAS_GATO.bombaim,
       posicaoInicial: "infantaria",
       geradorAleatorio: () => 0.99,
     });
@@ -496,7 +496,7 @@ describe("Petiscos/Relíquias, IA Tática (Lente Humana) e 4 Modos de Batalha", 
     const gatoTeste = new GuerreiroDaLuzDePoste({
       id: 74,
       nome: "Parkour",
-      raca: RACAS_GATO.laranja,
+      raca: RACAS_GATO.bombaim,
       posicaoInicial: "infantaria",
       geradorAleatorio: () => 0.99,
     });

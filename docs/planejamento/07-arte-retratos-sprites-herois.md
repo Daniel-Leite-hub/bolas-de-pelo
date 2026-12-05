@@ -22,8 +22,8 @@
   1. `vira-lata-guerreiro-poste.png`
   2. `vira-lata-fortaleza-lata.png`
   3. `vira-lata-ninja-telhado.png`
-  4. `laranja-cavaleiro-sombrio.png`
-  5. `laranja-guerreiro-poste.png`
+  4. `bombaim-cavaleiro-sombrio.png`
+  5. `bombaim-guerreiro-poste.png`
   6. `maine-coon-fortaleza-lata.png`
   7. `maine-coon-cavaleiro-sombrio.png`
   8. `persa-sacerdote-sache.png`
@@ -58,7 +58,7 @@
   - 4 linhas congeladas: `row 0: idle` (`4` frames, `6 fps`, loop), `row 1: attack` (`4` frames, `10 fps`), `row 2: special` (`4` frames, `10 fps`), `row 3: hurt` (`4` frames, `10 fps`).
 - **Hierarquia de Escala entre as 6 Raças (altura do corpo em `idle`, desconsiderando pontas de chapéus/armas):**
   - **Pequenos / Esbeltos (`~72–78%` da altura-base):** `sphynx` (esguio, orelhas grandes) e `siames` (alongado, ágil).
-  - **Médios (`~85–90%`):** `vira_lata` (atlético equilibrado), `laranja` (robusto/travesso) e `persa` (baixo, porém bem **largo e felpudo**).
+  - **Médios (`~85–90%`):** `vira_lata` (atlético equilibrado), `bombaim` (musculoso/felino de mini-pantera) e `persa` (baixo, porém bem **largo e felpudo**).
   - **Colosso (`~100%` da área útil do herói):** `maine_coon` (ombros largos, juba volumosa, tufos nas orelhas — ainda claramente menor que `don-bigode`).
 - **Regras de Limpeza de Frames & VFX (Handoff `10`):**
   - `special`: gato sempre visível de **corpo inteiro** dentro da célula (sem close-up de pata nem cones cortados na borda superior da célula); efeitos de tela cheia/projéteis pesados ficam com o Módulo `10`.
@@ -70,7 +70,7 @@
 - **Regra de Leitura Instantânea (`0,5s` desktop/mobile):** **Raça** define porte, rosto, expressão e pelagem · **Job** define silhueta do traje, cor-assinatura e equipamento improvisado de bairro.
 - **Identidade das 6 Raças:**
   - **`vira_lata` (Médio · `~88%`):** caramelo/marrom tigrado, barriga creme, topete espetado estilo Crono/Cloud, pique heroico na orelha, olhar determinado — *combinações:* `guerreiro-poste`, `fortaleza-lata`, `ninja-telhado`.
-  - **`laranja` (Médio · `~88%`):** laranja-tangerina vivo tigrado, tufos arrepiados caóticos, olhos arregalados destemidos / intensidade "um neurônio só" — *combinações:* `cavaleiro-sombrio`, `guerreiro-poste`.
+  - **`bombaim` (Médio · `~88%` — ADR-016):** pelagem **preto azeviche brilhante** com reflexos frios **azul-petróleo/índigo** (garantindo contorno 100% legível sobre o `terreno_baldio` à noite!), **olhos dourado-cobre intensos**, silhueta elegante e destemida de "mini-pantera" — *combinações:* `cavaleiro-sombrio` *(usar capa carmesim/roxa destacada para contraste contra o pelo preto!)*, `guerreiro-poste` *(capa azul heroica + Espinha dourada em alto contraste!)*.
   - **`maine_coon` (Colosso · `~100%`):** cinza-grafite/marrom escuro tigrado *(contrasta diretamente com o bege-areia de Don Bigode)*, juba enorme no peito, ombros largos, tufos pontudos nas orelhas estilo lince — *combinações:* `fortaleza-lata`, `cavaleiro-sombrio`.
   - **`persa` (Médio-Largo · `~85%`):** pelagem longa creme-pêssego ultra-felpuda, bochechas cheinhas, juba fofa, olhos âmbar-cobre e ar aristocrático — *combinações:* `sacerdote-sache`, `mago-caldeirao`.
   - **`siames` (Esbelto · `~76%`):** corpo alongado e ágil, pelagem creme com máscara facial/orelhas/patas/cauda chocolate escuro e olhos azuis brilhantes — *combinações:* `ninja-telhado`, `mago-caldeirao`.
@@ -100,7 +100,7 @@
   - **`13` Retratos de Heróis** (`heroi-<spriteVarianteId>`, `160×160`).
   - **`29` Retratos de NPCs (`06`):** `4` VIP de Don Bigode já `"final"`, `9` de fotos reais prontos com referência em `Fotos animais/` (`Chrono` ×2, `Homura`, `Thorfinn`, `Tifa`, `Gatinho`, `Bill`, `Bell`, `Querem`) e `16` originais (`Rei Ronrom`, `Dona Mimi`, `Dona Lurdes`, `Mestre Malhado`, `Bolinha`, `Capitão Lata-Velha`, `Sombra de Veludo`, `General Paçoca`, `A Criança` coerente com `garoto1–3.jpg`/Epílogo e `Slime Peludo`), preservando `fallbackSpriteVarianteId` nos 6 NPCs combatentes.
 - **Produção da Arte Final em Ondas (Opção A — executada diretamente neste chat, com revisão visual por onda):**
-  - **Onda 1A (`5` spritesheets `640×640`):** `vira-lata-guerreiro-poste` *(polimento final do piloto)*, `vira-lata-fortaleza-lata`, `vira-lata-ninja-telhado`, `laranja-guerreiro-poste`, `laranja-cavaleiro-sombrio`.
+  - **Onda 1A (`5` spritesheets `640×640`):** `vira-lata-guerreiro-poste` *(polimento final do piloto)*, `vira-lata-fortaleza-lata`, `vira-lata-ninja-telhado`, `bombaim-guerreiro-poste`, `bombaim-cavaleiro-sombrio`.
   - **Onda 1B (`4` spritesheets `640×640`):** `maine-coon-fortaleza-lata`, `maine-coon-cavaleiro-sombrio`, `persa-sacerdote-sache`, `persa-mago-caldeirao`.
   - **Onda 1C (`4` spritesheets `640×640`):** `siames-ninja-telhado`, `siames-mago-caldeirao`, `sphynx-mago-caldeirao`, `sphynx-sacerdote-sache`.
   - **Onda 2 (`13` retratos de Heróis `160×160`):** `heroi-<spriteVarianteId>.png` derivados das 13 combinações finais.

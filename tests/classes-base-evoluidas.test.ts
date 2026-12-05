@@ -29,21 +29,21 @@ const RACA_BASE = new RacaGato({
 });
 
 describe("Jobs Base Evoluidos — GuerreiroDaLuzDePoste e MagoNegroDeCaldeirao", () => {
-  it("deve refletir os 7 atributos calibrados da raca Laranja", () => {
-    const laranja = new GuerreiroDaLuzDePoste({
+  it("deve refletir os 7 atributos calibrados da raca Bombaim (Gato Preto)", () => {
+    const bombaim = new GuerreiroDaLuzDePoste({
       id: 1,
-      nome: "Garfield do Poste",
-      raca: RACAS_GATO.laranja,
+      nome: "Pantera do Poste",
+      raca: RACAS_GATO.bombaim,
     });
 
-    expect(laranja.raca.nome).toBe("Laranja");
-    expect(laranja.vidaMaxima).toBe(74);
-    expect(laranja.forca).toBe(23);
-    expect(laranja.defesa).toBe(6);
-    expect(laranja.velocidade).toBe(15);
-    expect(laranja.furtividade).toBe(5);
-    expect(laranja.inteligencia).toBe(6);
-    expect(laranja.pontosHabilidade).toBe(3);
+    expect(bombaim.raca.nome).toBe("Bombaim (Gato Preto)");
+    expect(bombaim.vidaMaxima).toBe(74);
+    expect(bombaim.forca).toBe(23);
+    expect(bombaim.defesa).toBe(6);
+    expect(bombaim.velocidade).toBe(15);
+    expect(bombaim.furtividade).toBe(5);
+    expect(bombaim.inteligencia).toBe(6);
+    expect(bombaim.pontosHabilidade).toBe(3);
   });
 
   it("deve validar GuerreiroDaLuzDePoste: bonusAtaque, vantagem Infantaria e Corte da Espinha Sagrada quebrando escudo", () => {

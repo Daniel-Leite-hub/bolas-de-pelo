@@ -76,9 +76,17 @@ export class PersistenciaService {
         return null;
       }
 
+      const gatosNormalizados: DadosGatoPersistido[] = dados.gatos.map((gato) => {
+        const codigoBruto = (gato as { codigoRaca?: string }).codigoRaca;
+        if (codigoBruto === "laranja") {
+          return { ...gato, codigoRaca: "bombaim" };
+        }
+        return gato;
+      });
+
       return {
         versao: 1,
-        gatos: dados.gatos,
+        gatos: gatosNormalizados,
         melhoresRanksDesafios:
           dados.melhoresRanksDesafios && typeof dados.melhoresRanksDesafios === "object"
             ? dados.melhoresRanksDesafios

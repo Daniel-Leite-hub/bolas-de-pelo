@@ -80,7 +80,7 @@ describe("Camada de Aplicação — GerenciadorJogo, FabricaGatos, PersistenciaS
       gerenciador.cadastrarGato({
         id: 1,
         nome: "Clone",
-        codigoRaca: "laranja",
+        codigoRaca: "bombaim",
         codigoJob: "guerreiro_luz_poste",
       })
     ).toThrow(JogadorDuplicadoError);
@@ -240,7 +240,7 @@ describe("Camada de Aplicação — GerenciadorJogo, FabricaGatos, PersistenciaS
 
     // Vira-Lata tem 3 classes (versátil da rua); demais 5 raças têm exatamente 2
     expect(listarJobsPermitidosParaRaca("vira_lata")).toHaveLength(3);
-    expect(listarJobsPermitidosParaRaca("laranja")).toHaveLength(2);
+    expect(listarJobsPermitidosParaRaca("bombaim")).toHaveLength(2);
     expect(listarJobsPermitidosParaRaca("maine_coon")).toHaveLength(2);
     expect(listarJobsPermitidosParaRaca("persa")).toHaveLength(2);
     expect(listarJobsPermitidosParaRaca("siames")).toHaveLength(2);
@@ -285,7 +285,7 @@ describe("Camada de Aplicação — GerenciadorJogo, FabricaGatos, PersistenciaS
 
     // Blindagem direta nos construtores de domínio (impossível burlar mesmo fora da fábrica!)
     expect(
-      () => new MagoNegroDeCaldeirao({ id: 801, nome: "Laranja Mago", raca: RACAS_GATO.laranja })
+      () => new MagoNegroDeCaldeirao({ id: 801, nome: "Bombaim Mago", raca: RACAS_GATO.bombaim })
     ).toThrow(CombinacaoRacaClasseError);
     expect(
       () => new FortalezaDeLata({ id: 802, nome: "Persa Lixeira", raca: RACAS_GATO.persa })
@@ -297,6 +297,30 @@ describe("Camada de Aplicação — GerenciadorJogo, FabricaGatos, PersistenciaS
     // Chefão preserva sprite próprio
     const chefe = new GatoChefe({ id: 900 });
     expect(chefe.spriteVarianteId).toBe("don-bigode");
+
+    // Retrocompatibilidade: saves legados com codigoRaca "laranja" migram silenciosamente para "bombaim"
+    const memoriaLegada = new ArmazenamentoMemoria();
+    memoriaLegada.setItem(
+      PersistenciaService.CHAVE_PADRAO,
+      JSON.stringify({
+        versao: 1,
+        gatos: [
+          {
+            id: 77,
+            nome: "Legado",
+            codigoRaca: "laranja",
+            codigoJob: "cavaleiro_sombrio_beco",
+            vitorias: 2,
+          },
+        ],
+        melhoresRanksDesafios: {},
+        campanhasConcluidas: 0,
+        lentePreferida: "felina",
+        audioMudo: false,
+      })
+    );
+    const migrado = new PersistenciaService(memoriaLegada).carregar();
+    expect(migrado?.gatos[0]?.codigoRaca).toBe("bombaim");
 
     // GerenciadorJogo também propaga CombinacaoRacaClasseError sem cadastrar o gato
     const gerenciador = new GerenciadorJogo({

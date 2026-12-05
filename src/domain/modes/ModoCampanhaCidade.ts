@@ -271,7 +271,7 @@ export const ATOS_CAMPANHA: readonly DefinicaoAtoCampanha[] = [
         new CavaleiroSombrioDoBeco({
           id: 9301,
           nome: "Sombra de Veludo",
-          raca: RACAS_GATO.laranja,
+          raca: RACAS_GATO.bombaim,
           posicaoInicial: "infantaria",
           geradorAleatorio: rng,
         }),
@@ -733,7 +733,7 @@ export class ModoCampanhaCidade {
           new CavaleiroSombrioDoBeco({
             id,
             nome: "Presa Rubra",
-            raca: RACAS_GATO.laranja,
+            raca: RACAS_GATO.bombaim,
             posicaoInicial: "infantaria",
             geradorAleatorio: this._geradorAleatorio,
           }),

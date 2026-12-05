@@ -103,3 +103,11 @@ Este documento registra as decisões críticas de arquitetura, modelagem POO e e
   3. Cada um dos 6 Jobs define sua raça-assinatura como padrão quando `raca` não é informada, e `Gato.spriteVarianteId` gera o identificador visual único Raça+Classe (`<raca>-<spriteId>`) para suportar até **13 sprites únicos + `don-bigode`** na Fase 4.
   4. Alinhamos todos os inimigos/times recomendados de `ModoCampanhaCidade` e `ModoDesafiosTaticos` à matriz de 13 combinações.
 - **Consequências:** Identidade forte por raça, nova regra de negócio blindada por POO e exceção dedicada, interface de cadastro mais clara e produção artística 64% mais enxuta e expressiva (validado com teste exaustivo dos 36 pares em Vitest — 39 testes passando).
+
+---
+
+## ADR-016 — Substituição da Raça `laranja` por `bombaim` (*Bombaim — Gato Preto*)
+- **Status:** Aceita
+- **Contexto:** Ao revisar a identidade das 6 raças antes da produção final da Onda 1A (`07`), percebemos que *Laranja* representava apenas uma cor de pelagem (enquanto as demais raças são raças formais + o icônico *Vira-Lata SRD*) e que faltava uma silhueta de alto contraste preto azeviche na paleta dos 6 heróis.
+- **Decisão:** Substituir `codigoRaca: "laranja"` por **`"bombaim"` (*Bombaim — Gato Preto*)**, preservando integralmente os 7 atributos calibrados (`74 HP`, `For 23`, `Def 6`, `Vel 15`, `Furt 5`, `Int 6`, `3/5` Pontos de Garra), as mesmas 2 classes permitidas (`cavaleiro_sombrio_beco` e `guerreiro_luz_poste` → `bombaim-cavaleiro-sombrio` e `bombaim-guerreiro-poste`) e os flags mecânicos da peculiaridade (`furiaNoSustoSemPerda` / `afiarGarrasSemEscudo`), renomeada para **Coragem de Pantera / Orgulho Intempestivo**. Em `PersistenciaService.carregar()`, saves legados com `"laranja"` migram silenciosamente para `"bombaim"`.
+- **Consequências:** Paleta 100% distinta entre as 6 raças (pelagem preta com reflexos azul-petróleo e olhos dourado-cobre), máxima coerência visual com `CavaleiroSombrioDoBeco` e `Sombra de Veludo` (Ato III), zero quebra de balanceamento e 100% de retrocompatibilidade em saves existentes.

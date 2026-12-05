@@ -271,8 +271,8 @@ export const ELENCO_DEMO_PADRAO: readonly DadosCadastroGato[] = [
   },
   {
     id: 104,
-    nome: "Tangerina Carmesim",
-    codigoRaca: "laranja",
+    nome: "Pantera Carmesim",
+    codigoRaca: "bombaim",
     codigoJob: "cavaleiro_sombrio_beco",
     apelidoGangue: "Fúria do Beco",
     posicaoInicial: "infantaria",

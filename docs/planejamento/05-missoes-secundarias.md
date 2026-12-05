@@ -13,7 +13,7 @@
 
 Para dar vida de RPG clássico ao bairro sem diluir o ritmo rápido do jogo:
 - **Quantidade ideal na `v1.0.0`:** **4 a 5 Missões Secundárias** (*Causos do Quarteirão*), 1 por território do mapa (`rua_das_casas`, `area_gramada`, `terreno_baldio`, `pequeno_corrego`, `quintal_do_cachorro`), desbloqueadas em escada durante o estado **`exploracao_bairro`** (contrato fechado em `04-historia-missao-principal.md`)!
-  - Venceu Ato I → libera ganchos da `rua_das_casas`; Ato II → `area_gramada`; Ato III → `terreno_baldio` *(incluindo arco pós-redenção de `npc_sombra_veludo`, gato laranja edgy)*; Ato IV → `pequeno_corrego` e preparativos finais pré-Ato V no `quintal_do_cachorro`.
+  - Venceu Ato I → libera ganchos da `rua_das_casas`; Ato II → `area_gramada`; Ato III → `terreno_baldio` *(incluindo arco pós-redenção de `npc_sombra_veludo`, gato preto Bombaim edgy)*; Ato IV → `pequeno_corrego` e preparativos finais pré-Ato V no `quintal_do_cachorro`.
 - **Variedade sem inflar o código:** cada side quest combina elementos que o jogo já tem ou terá na `v1.0.0`:
   - Encontros de diálogo/escolha com NPC (`06`, protagonista silencioso estilo DQ3),
   - Um dos **6 Minigames oficiais (`03`)** — exigindo **Rank `A` ou superior** para concluir a missão *(com diálogo bônus de admiração em Rank `S`)*:
@@ -40,7 +40,7 @@ Para dar vida de RPG clássico ao bairro sem diluir o ritmo rápido do jogo:
 | :-: | :--- | :--- | :--- | :--- | :--- |
 | **1** | `side_rua_templo_ferro` | `rua_das_casas` *(Dia · pós-Ato I)* | `npc_mestre_malhado` | Provar valor no *Templo do Ferro* (*"NO PAIN, NO SACHÊ!"*) × gato tigrado se espreguiçando sério na calçada. | **Minigame (`ObjetivoMinigame`):** `mini_treino_malhado` (**Rank `A+`**, fala bônus em `S`). |
 | **2** | `side_grama_desforra_varal` | `area_gramada` *(Dia · pós-Ato II)* | `npc_capitao_lata` | Pós-derrota no Ato II, Capitão Lata-Velha convoca uma desforra honrosa de treino no gramado × gatos disputando a sombra do varal. | **Combate Tático Opcional (`ObjetivoCombateTatico`):** vencer mini-duelo opcional no gramado cumprindo condição tática (100% nas 13 combinações blindadas). |
-| **3** | `side_baldio_opera_rival` | `terreno_baldio` *(Noite · pós-Ato III)* | `npc_sombra_veludo` | Arco pós-redenção do gato laranja *edgy*: por trás da pose sombria, ele só queria companhia para cantar sobre a tigela vazia sob a lua. | **Minigame (`ObjetivoMinigame`):** `mini_serenata_telhado` (**Rank `A+`**, fala bônus em `S`). |
+| **3** | `side_baldio_opera_rival` | `terreno_baldio` *(Noite · pós-Ato III)* | `npc_sombra_veludo` | Arco pós-redenção do gato preto Bombaim *edgy*: por trás da pose sombria de mini-pantera, ele só queria companhia para cantar sobre a tigela vazia sob a lua. | **Minigame (`ObjetivoMinigame`):** `mini_serenata_telhado` (**Rank `A+`**, fala bônus em `S`). |
 | **4** | `side_corrego_leviata_sardinha` | `pequeno_corrego` *(Noite · pós-Ato IV)* | `npc_general_pacoca` | Após cair na poça no Ato IV, General Paçoca pede ajuda para enfrentar o pavor dos 20 cm de água corrente e fisgar a sardinha lendária (*foreshadowing* do jantar). | **Minigame (`ObjetivoMinigame`):** `mini_pesca_corrego` (**Rank `A+`**, fala bônus em `S`). |
 | **5** | `side_quintal_tregua_cerbero` | `quintal_do_cachorro` *(Dia · pré-Ato V)* | `npc_rex` | Acalmar o temível *Cérbero da Cerca* antes do Ato V por meio de escolhas cômicas estilo *Like a Dragon* (descobrindo que Rex só quer brincar/carinho). | **Narrativa de Escolha *Like a Dragon* (`ObjetivoInteracaoNpc`):** sequência curta de escolhas cômicas (`opcoesResposta` DQ3) sem combate redundante antes do chefe. |
 
@@ -124,16 +124,16 @@ Todas as falas respeitam **protagonista silencioso estilo DQ3** (`opcoesResposta
 
 #### 3) `side_baldio_opera_rival` — *Ópera da Tigela Vazia* × *Serenata no Muro às 2h*
 - **Terreno / Abertura:** `terreno_baldio` (Noite · pós-Ato III, `atoMinimoDesbloqueio: 3`).
-- **NPC:** `npc_sombra_veludo` (*Sombra de Veludo* — gato laranja *edgy* pós-redenção).
+- **NPC:** `npc_sombra_veludo` (*Sombra de Veludo* — gato preto Bombaim *edgy* pós-redenção).
 - **Objetivo (`ObjetivoMinigame`):** atingir **Rank `A` ou superior** em `mini_serenata_telhado` na Campanha atual *(reconhecimento retroativo na mesma Campanha)*.
 - **Recompensa:** Título ***Alma da Lua Cheia*** + Bônus de Pré-Luta de `mini_serenata_telhado` (`03`) + **Cura Total**.
 - **Abertura & Escolha DQ3:**
   - *Felina:* `"Hmph... não ria, {nomeLider}. Nas noites solitárias eu só canto minha elegia para o fundo vazio da tigela... Cante um dueto comigo sob a lua cheia?"`
-  - *Humana:* `"O gato laranja todo dramático em cima do tijolo limpou a garganta com vergonha e chamou {nomeLider} pra miar junto no muro de madrugada."`
+  - *Humana:* `"O gato preto todo dramático em cima do tijolo limpou a garganta com vergonha e chamou {nomeLider} pra miar junto no muro de madrugada."`
   - *Opções:* **`[Vamos cantar sob a lua!]`** / **`[Talvez depois]`**.
-- **Retry (Rank `B`):** *Felina:* `"Faltou sofrimento existencial nesse miado! Vamos repetir do refrão!"` × *Humana:* `"Um vizinho acendeu a luz e fechou a cortina; o gato laranja já está pronto pra tentar de novo."`
+- **Retry (Rank `B`):** *Felina:* `"Faltou sofrimento existencial nesse miado! Vamos repetir do refrão!"` × *Humana:* `"Um vizinho acendeu a luz e fechou a cortina; o gato preto já está pronto pra tentar de novo."`
 - **Desfecho (`Rank A` / bônus `Rank S`):**
-  - *Rank A (Felina × Humana):* `"Incrível... pela primeira vez minha tigela parece meio cheia. Você merece o título Alma da Lua Cheia!"` × `"O gato laranja ronronou emocionado fingindo que era só poeira no olho."`
+  - *Rank A (Felina × Humana):* `"Incrível... pela primeira vez minha tigela parece meio cheia. Você merece o título Alma da Lua Cheia!"` × `"O gato preto ronronou emocionado fingindo que era só poeira no olho."`
   - *Bônus Rank S:* `"ESSE DUETO ECOOU ATÉ O OLIMPO DOS TELHADOS! Nem o vizinho teve coragem de gritar 'XÔ'!"` × `"Os dois gatos acertaram um miado tão harmonioso que até o vizinho da janela bateu palminha."`
 
 #### 4) `side_corrego_leviata_sardinha` — *O Retorno do General e o Leviatã* × *Pesca no Córrego de 20 cm*

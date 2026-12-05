@@ -504,7 +504,7 @@ export abstract class Gato {
   /**
    * Ação temática de recuperação segura: afia as garras no muro,
    * ganhando +2 Pontos de Garra e 1 turno de Pelo Blindado
-   * (exceto raças distraídas como Laranja, que não geram escudo!).
+   * (exceto raças orgulhosas como Bombaim, que não geram escudo!).
    */
   public afiarGarras(): EventoCombate {
     this.validarPodeAgir("afiar as garras");
@@ -520,8 +520,8 @@ export abstract class Gato {
         alvoNome: this._nome,
         pontosDelta: ganhoPontos,
         peculiaridadeAtivada: this._raca.peculiaridade.titulo,
-        mensagem: `${this._nome} afiou as garras (+${ganhoPontos} pts), mas se distraiu com uma borboleta e esqueceu do Pelo Blindado!`,
-        mensagemHumana: `${this._nome} arranhou o muro e logo correu atrás de uma borboleta sem prestar atenção em nada.`,
+        mensagem: `${this._nome} afiou as garras (+${ganhoPontos} pts), mas por puro orgulho de pantera ignorou o Pelo Blindado!`,
+        mensagemHumana: `${this._nome} arranhou o muro fazendo pose destemida e nem pensou em se proteger.`,
       };
     }
 
@@ -589,7 +589,7 @@ export abstract class Gato {
       };
     }
 
-    // Laranja ("Um Neurônio Só"): não perde pontos nem recua — entra em Fúria!
+    // Bombaim ("Coragem de Pantera"): não perde pontos nem recua — entra em Fúria!
     if (this._raca.peculiaridade.furiaNoSustoSemPerda) {
       const furia = new FuriaEffect(1, 0.3);
       this.aplicarEfeito(furia);
@@ -601,8 +601,8 @@ export abstract class Gato {
         alvoNome: this._nome,
         statusAplicado: furia.nome,
         peculiaridadeAtivada: this._raca.peculiaridade.titulo,
-        mensagem: `${origem}! Mas ${this._nome} tem zero noção do perigo: não perdeu pontos e ficou ${furia.nome} por 1 turno!`,
-        mensagemHumana: `${origem} — em vez de fugir, ${this._nome} arrepiou o rabo e encarou o barulho na coragem!`,
+        mensagem: `${origem}! Mas ${this._nome} encarou como uma mini-pantera destemida: não perdeu pontos e ficou ${furia.nome} por 1 turno!`,
+        mensagemHumana: `${origem} — em vez de fugir, ${this._nome} arrepiou o pelo preto e encarou o barulho na coragem!`,
       };
     }
 

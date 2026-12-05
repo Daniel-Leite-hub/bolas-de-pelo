@@ -128,22 +128,22 @@ describe("Classe abstrata Gato (6 Racas Reimaginadas, Defesa 0.35x, Pontos de Ga
     expect(cochiloViraLata.pontosDelta).toBe(2);
     expect(viraLata.pontosHabilidade).toBe(2);
 
-    // 2. Laranja: no susto nao perde pontos e ganha Furia / Afiar Garras nao gera Escudo
-    const laranja = new GatoTeste({
+    // 2. Bombaim (Gato Preto): no susto nao perde pontos e ganha Furia / Afiar Garras nao gera Escudo
+    const bombaim = new GatoTeste({
       id: 102,
-      nome: "Tangerina",
-      raca: RACAS_GATO.laranja,
+      nome: "Pantera",
+      raca: RACAS_GATO.bombaim,
       posicaoInicial: "infantaria",
       geradorAleatorio: () => 0.99,
     });
-    const sustoLaranja = laranja.reagirAoSusto("Buzina de moto");
-    expect(laranja.pontosHabilidade).toBe(3); // 0 perda!
-    expect(laranja.posicao).toBe("infantaria");
-    expect(sustoLaranja.statusAplicado).toBe("Arrepiado");
-    expect(laranja.efeitos.map((e) => e.id)).toEqual(["furia"]);
+    const sustoBombaim = bombaim.reagirAoSusto("Buzina de moto");
+    expect(bombaim.pontosHabilidade).toBe(3); // 0 perda!
+    expect(bombaim.posicao).toBe("infantaria");
+    expect(sustoBombaim.statusAplicado).toBe("Arrepiado");
+    expect(bombaim.efeitos.map((e) => e.id)).toEqual(["furia"]);
 
-    laranja.afiarGarras();
-    expect(laranja.efeitos.some((e) => e.id === "escudo_pelo")).toBe(false);
+    bombaim.afiarGarras();
+    expect(bombaim.efeitos.some((e) => e.id === "escudo_pelo")).toBe(false);
 
     // 3. Maine Coon: imune a empurrao de linha / sofre +15% dano a distancia
     const maineCoon = new GatoTeste({

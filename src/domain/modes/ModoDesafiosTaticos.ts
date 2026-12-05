@@ -126,9 +126,9 @@ export const CATALOGO_DESAFIOS: readonly DefinicaoDesafioTatico[] = [
     dificuldade: "Aprendiz",
     titulo: "Prova 2: Travessia do Perigo",
     descricao:
-      "Hora do rush na Rua das Casas! Vença em no máximo 6 rodadas aproveitando quem ignora sustos (Fortaleza de Lata) ou transforma susto em Fúria (Laranja)!",
+      "Hora do rush na Rua das Casas! Vença em no máximo 6 rodadas aproveitando quem ignora sustos (Fortaleza de Lata) ou transforma susto em Fúria (Bombaim)!",
     dicaTatica:
-      "Gatos Laranja viram qualquer buzina em Arrepiado (+30% ataque) sem perder pontos, e Dona Lurdes cura + limpa debuffs de Dia!",
+      "Gatos Bombaim (Gato Preto) viram qualquer buzina em Arrepiado (+30% ataque) sem perder pontos, e Dona Lurdes cura + limpa debuffs de Dia!",
     codigoTerreno: "rua_das_casas",
     periodoInicial: "dia",
     tamanhoEsquadraoJogador: 3,
@@ -138,8 +138,8 @@ export const CATALOGO_DESAFIOS: readonly DefinicaoDesafioTatico[] = [
     criarTimeRecomendado: (rng) => [
       new CavaleiroSombrioDoBeco({
         id: 7201,
-        nome: "Tangerina Caótica",
-        raca: RACAS_GATO.laranja,
+        nome: "Pantera Caótica",
+        raca: RACAS_GATO.bombaim,
         posicaoInicial: "infantaria",
         geradorAleatorio: rng,
       }),
@@ -170,7 +170,7 @@ export const CATALOGO_DESAFIOS: readonly DefinicaoDesafioTatico[] = [
         new GuerreiroDaLuzDePoste({
           id: 7912,
           nome: "Bravinho",
-          raca: RACAS_GATO.laranja,
+          raca: RACAS_GATO.bombaim,
           posicaoInicial: "infantaria",
           geradorAleatorio: rng,
         }),
@@ -225,7 +225,7 @@ export const CATALOGO_DESAFIOS: readonly DefinicaoDesafioTatico[] = [
         new CavaleiroSombrioDoBeco({
           id: 7921,
           nome: "Drácula de Beco",
-          raca: RACAS_GATO.laranja,
+          raca: RACAS_GATO.bombaim,
           posicaoInicial: "infantaria",
           geradorAleatorio: rng,
         }),
@@ -295,7 +295,7 @@ export const CATALOGO_DESAFIOS: readonly DefinicaoDesafioTatico[] = [
         new GuerreiroDaLuzDePoste({
           id: 7931,
           nome: "Espinha Furiosa",
-          raca: RACAS_GATO.laranja,
+          raca: RACAS_GATO.bombaim,
           posicaoInicial: "infantaria",
           geradorAleatorio: rng,
         }),
@@ -330,7 +330,7 @@ export const CATALOGO_DESAFIOS: readonly DefinicaoDesafioTatico[] = [
     descricao:
       "Desafio Supremo! Don Bigode já começa DESPERTO NA FASE 2 no Quintal do Cachorro em pleno Dia (Rex latindo nas rodadas pares!), escoltado por dois guardas!",
     dicaTatica:
-      "Proteja sua linha contra o latido do Rex na Rodada 2 (Fortaleza/Laranja ou Retaguarda), limpe o Sangramento com Sacerdote e encadeie Pulo em Bando!",
+      "Proteja sua linha contra o latido do Rex na Rodada 2 (Fortaleza/Bombaim ou Retaguarda), limpe o Sangramento com Sacerdote e encadeie Pulo em Bando!",
     codigoTerreno: "quintal_do_cachorro",
     periodoInicial: "dia",
     tamanhoEsquadraoJogador: 4,
@@ -347,7 +347,7 @@ export const CATALOGO_DESAFIOS: readonly DefinicaoDesafioTatico[] = [
       new GuerreiroDaLuzDePoste({
         id: 7502,
         nome: "Paladino do Poste",
-        raca: RACAS_GATO.laranja,
+        raca: RACAS_GATO.bombaim,
         posicaoInicial: "infantaria",
         geradorAleatorio: rng,
       }),
@@ -378,7 +378,7 @@ export const CATALOGO_DESAFIOS: readonly DefinicaoDesafioTatico[] = [
         new CavaleiroSombrioDoBeco({
           id: 7951,
           nome: "Carrasco do Portão",
-          raca: RACAS_GATO.laranja,
+          raca: RACAS_GATO.bombaim,
           posicaoInicial: "infantaria",
           geradorAleatorio: rng,
         }),

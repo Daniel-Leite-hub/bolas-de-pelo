@@ -34,7 +34,7 @@ export class CavaleiroSombrioDoBeco extends Gato {
       id: opcoes.id,
       nome: opcoes.nome,
       codigoJob: "cavaleiro_sombrio_beco",
-      raca: opcoes.raca ?? RACAS_GATO.laranja,
+      raca: opcoes.raca ?? RACAS_GATO.bombaim,
       alcance: "corpo_a_corpo",
       spriteId: "cavaleiro-sombrio",
       ...(opcoes.apelidoGangue ? { apelidoGangue: opcoes.apelidoGangue } : {}),
