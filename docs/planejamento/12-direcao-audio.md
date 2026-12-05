@@ -22,14 +22,17 @@
 1. **Tema do Mapa do Bairro:** alegre e aconchegante estilo *Yo-kai Watch* / cidadezinha de JRPG *(nota `06`: o Mapa-Múndi não possui ciclo Dia/Noite; eventual variação Dia/Noite de áudio fica restrita às batalhas!)*.
 2. **Tema de Batalha Comum:** enérgico e rápido estilo *FF / Chrono Trigger*.
 3. **Tema de Minigames (`03`):** tema geral ritmado/brincalhão + **faixa dedicada `bgm_serenata_telhado` (`~32s`)** — paródia dramática de *Baka Mitai* sincronizada à partitura de 24–28 notas do Karaoke felino.
-4. **Tema do Chefe Final — Don Bigode Fase 1 (`11`):** dramático/pomposo, paródia de chefe de castelo.
-5. **Tema do Chefe Final — Don Bigode Fase 2 (`11`):** frenético, coral/órgão 16-bit épico estilo *NieR* / *FFVI*.
-6. **Epílogo da Criança (`11` / `04`):** **corte brusco** (record scratch / *CREEEAK!* da porta da cozinha + passos correndo da criança + chamado do **macarrão com sardinha**) entrando numa musiquinha fofa e calma de cozinha/vitória!
+4. **`bgm_chefe_fase1` (`11`):** dramático/pomposo, paródia de chefe de castelo (entra no Ato V após a oferta *"Metade do Quarteirão"*).
+5. **`bgm_chefe_fase2` (`11`):** frenético, coral/órgão 16-bit épico estilo *NieR* / *FFVI* (dispara na troca para Fase 2 do Ato V e desde a Rodada 1 no Desafio 5).
+6. **`bgm_epilogo_cozinha` (`11` / `04`):** **corte brusco** (`sfx_record_scratch` + `250ms` silêncio → `sfx_porta_creeak` + `sfx_passos_crianca` + chamado de **Oncinha** pro **macarrão com sardinha**) entrando numa musiquinha fofa e calma de cozinha/vitória!
 
 ### 2.2 Catálogo de SFX Essenciais (Web Audio API Procedural — 100% Offline)
 - **UI & Diálogos:** clique de menu, confirmação, erro/exceção POO (`DominioError`), "blip" curto de voz em diálogo (tom diferente por NPC/gato!), troca de `Lente Felina ↔ Humana`.
 - **Combate:** arranhão básico, golpe crítico, habilidade especial, `Afiar Garras` (metal/escudo), `Cochilo da Tarde` (ronronado suave), cura/sachê, `Pulo em Bando` (fanfarra de cut-in!), esquiva (*whoosh*), `Susto` (buzina curta/latido do **Chrono** + miado assustado), quebra de escudo, transição Fase 2.
-- **Foreshadowing Narrativo & Epílogo (`04` / `06`):** estalo metálico de lata de sardinha abrindo (Ato I), cheiro/sopro suave de cozinha (Ato II), colher batendo no prato (Ato III), clique de interruptor acendendo a luz (Ato IV) e **`sfx_porta_creeak`** *(ID oficial usado em `06` na fala da Criança!)* + passos rápidos da criança (Epílogo).
+- **Foreshadowing Narrativo & Cue Sheet VIP Don Bigode/Epílogo (`04` / `06` / `11` — 10 SFX fechados):**
+  - *Foreshadowing Atos I–IV:* lata de sardinha abrindo (Ato I), sopro suave de cozinha (Ato II), colher batendo no prato (Ato III), clique de interruptor (Ato IV).
+  - *Batalha Final VIP (`11`):* `sfx_chefe_carga`, `sfx_miado_chefao`, `sfx_selo_quebrado`, `sfx_fase2_despertar`, `sfx_miado_rei_furioso`.
+  - *Epílogo & Festa do Portão (`06` / `11`):* `sfx_record_scratch`, `sfx_porta_creeak`, `sfx_passos_crianca`, `sfx_brilho_sardinha`, `sfx_latido_chrono_feliz`.
 - **Minigames (`03` — contrato fechado de 15 SFX):**
   - **8 compartilhados:** `sfx_mini_start`, `sfx_mini_hit_bom`, `sfx_mini_hit_perfeito`, `sfx_mini_erro`, `sfx_mini_combo_fever`, `sfx_mini_rank_b`, `sfx_mini_rank_a`, `sfx_mini_rank_s`.
   - **7 temáticos:** `sfx_buzina_susto` (`mini_corrida_latas`), `sfx_peso_pose` (`mini_treino_malhado`), `sfx_ronco_sono` (`mini_vigilia_soneca`), `sfx_homerun_patada` (`mini_rebatida_beco`), `sfx_vizinho_xo` (`mini_serenata_telhado`), `sfx_respingo_agua` e `sfx_peixe_fisgado` (`mini_pesca_corrego`).

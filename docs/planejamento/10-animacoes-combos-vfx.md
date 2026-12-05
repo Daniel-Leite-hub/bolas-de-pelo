@@ -3,8 +3,8 @@
 - **Núcleo:** C · Arte, Interface, Espetáculo & Áudio
 - **Status:** `PLANEJAMENTO` *(mecânica de `Pulo em Bando` já existe no domínio; falta coreografia de combos entre personagens, cut-ins e VFX)*
 - **Versão Alvo:** `v1.0.0`
-- **Depende de:** `01-sistema-batalha.md`, `07-arte-retratos-sprites-herois.md`, `09-tela-batalha.md`
-- **Alimenta:** `09-tela-batalha.md`, `11-chefe-final-don-bigode.md`, `12-direcao-audio.md`
+- **Depende de:** `01-sistema-batalha.md`, `07-arte-retratos-sprites-herois.md`, `09-tela-batalha.md`, `11-chefe-final-don-bigode.md`
+- **Alimenta:** `09-tela-batalha.md`, `12-direcao-audio.md`
 - **Código Vinculado:** `src/domain/modes/ModoBatalha.ts` *(disparo de `PULO_EM_BANDO`)*, `src/ui/vfx/*` *(a criar)*
 
 ---
@@ -12,7 +12,7 @@
 ## 1. O Que Já Existe Hoje (Baseline no Domínio)
 
 - **Pulo em Bando (já implementado em `ModoBatalha.ts`):** quando um gato acerta um **Crítico** ou **Habilidade Especial ofensiva**, o aliado vivo na **mesma fileira** (`Infantaria` ou `Retaguarda`) dispara automaticamente um ataque combinado de apoio (`35%` do ataque, subindo para `50%` com `Manual de Parkour do Telhado`, `1x` por aliado/rodada), emitindo um `EventoCombate` do tipo `"PULO_EM_BANDO"`.
-- **Animações base de spritesheet (`manifest.json`):** `idle` (row 0), `attack` (row 1), `special` (row 2), `hurt` (row 3) — todas `4` frames por linha.
+- **Animações base de spritesheet (`manifest.json`):** heróis `640×640` (`4×4` células `160×160`: `idle`, `attack`, `special`, `hurt`) + **Chefe Final VIP (`11` — `sheetOverride`)** em `1536×1536` (`6×6` células `256×256`: `idle`, `charge`, `attack`, `special`, `hurt`, `transform` na Fase 1 / `defeat` na Fase 2).
 
 ---
 
@@ -30,8 +30,12 @@ Para criar espetáculo inesquecível **sem destruir o ritmo rápido** (duração
    - `combo_cavaleiro_fortaleza` — **"Demolição da Caçamba"** *(Cavaleiro Sombrio + Fortaleza)*: pancada pesada com tremor de tela.
    - *(Opcional)* **Combo Supremo do Quarteto** ou animação especial contra **Don Bigode (`11`)**!
 3. **Biblioteca de *Game Feel* ("Juice" — Masahiro Sakurai):**
-   - **Hitstop:** `50ms` (ataque básico), `90ms` (crítico/especial), `130ms` (transição Fase 2 de Don Bigode).
-   - **Screen-shake:** micro (ataque), médio (especial/combo), pesado (Miado do Rei Furioso / latido do Rex).
+   - **Hitstop:** `50ms` (ataque básico), `90ms` (crítico / *Miado do Chefão*), `110ms` (*Miado do Rei Furioso* + riscos carmesim + arco 180°), `130ms` (transição Fase 2 de Don Bigode).
+   - **Screen-shake:** micro (ataque), médio (especial/combo/*Miado do Chefão*), pesado (*Miado do Rei Furioso* / transição Fase 2 / latido do **Chrono**).
+   - **Cue Sheet VIP de Don Bigode (`11` — timings fechados):**
+     - *Carga do Rei (`>= 3` Garra):* row 1 `charge` + pulso visual de aura;
+     - *Transição Fase 2 (`<= 50%` HP — única pausa modal):* `t=0ms` hitstop `130ms` + estilhaço do selo `50%` → `t=130–700ms` escurecimento + shake pesado + row 5 `transform` → `t=700ms` modal `boss_vip` (`don-bigode-furia.png`) → confirmação: flash roxo/carmesim `250ms` trocando spritesheet para `don-bigode-fase2.png` + aura permanente;
+     - *Derrota Fase 2:* row 5 `defeat` → vinheta `16:9` `epilogo-oncinha-sardinha.png` com feixe dourado na Batida 2/3!
    - **VFX Leves (Canvas/CSS/SVG pixelado):** riscos de garra, partículas de maldição roxa (`Adoentado`), gotas/garras vermelhas (`Arranhado`), aura elétrica/pelos eriçados (`Arrepiado`), escudo metálico (`Pelo Blindado`), corações/peixes dourados (`Cura`), exclamação cômica `!` + pulo no ar (`Susto`).
    - **Transições de Perspectiva:** escurecimento azul-índigo suave + vaga-lumes/postes acendendo ao virar para **Noite**; flash quente ao virar para **Dia**; efeito sutil de lente ao alternar **Felina ↔ Humana**.
 

@@ -36,6 +36,7 @@
 - **Pode receber (extensões cirúrgicas aprovadas pelos módulos `03`, `05`, `10` e `11`):**
   - Novos metadados em `EventoCombate` para **Combos Duplos Especiais** (Módulo `10`) sem alterar a economia base de turnos.
   - Recompensas leves vindas de **Minigames (`03`)** e **Missões Secundárias (`05`)** usando **slot único `bonusPreLutaAtivo`** (sem criar novas `PetiscoReliquia`!) + flag opcional cirúrgica `treguaChronoAtiva` *(ex-`treguaRexAtiva`, sincronizada com `npc_chrono` do Módulo `06`)* em `QuintalDoCachorro` (protegendo apenas a Infantaria aliada via `idsAliadosProtegidos` no 1º latido de Dia da Rodada 2; default `false`, zero impacto no Desafio 5).
+  - Extensões POO cirúrgicas aprovadas no **Módulo VIP `11`** em `GatoChefe.ts` (zero alteração nos números congelados `165 HP`, `3 pts`, `1.25×` / `1.55×`): `public override get spriteVarianteId(): string` (`"don-bigode-fase2"` na Fase 2, `"don-bigode"` na Fase 1 — zero `instanceof` na UI) e getter `especialPronto` (`pontosHabilidade >= custoPontosEspecial`) + alerta de Telegraphing *Carga do Rei* em `PainelLenteHumana`.
   - Ajustes finos numéricos (playtest de curva de dano nos 5 Atos e 5 Desafios).
 
 ---

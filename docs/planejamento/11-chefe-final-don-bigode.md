@@ -1,7 +1,7 @@
 # Módulo 11 — Chefe Final: Don Bigode (Módulo VIP — Arte, Retratos, Batalha Final & Epílogo)
 
 - **Núcleo:** C · Arte, Interface, Espetáculo & Áudio *(Módulo VIP transversal)*
-- **Status:** `EM_PROGRESSO` *(classe `GatoChefe` pronta no domínio; sprites `don-bigode.png` e `don-bigode-fase2.png` em `prototype_awaiting_real_cat_photos`)*
+- **Status:** `APROVADO` *(design fechado e todos os 7 assets VIP do Oncinha finalizados, aprovados e registrados como `"final"` em `public/assets/manifest.json`)*
 - **Versão Alvo:** `v1.0.0`
 - **Depende de:** `01-sistema-batalha.md`, `04-historia-missao-principal.md`, `05-missoes-secundarias.md`, `06-npcs-retratos-dialogos.md`, `10-animacoes-combos-vfx.md`, `12-direcao-audio.md`
 - **Alimenta:** `09-tela-batalha.md`, `15-governanca-poo-escopo-qa.md`
@@ -20,7 +20,7 @@
   - Começa de **Dia** (**Chrono** `npc_chrono`, ex-Rex, late nas rodadas pares assustando a Infantaria); alterna para **Noite** a cada 2 rodadas (Chrono dorme!).
   - Elementos disputáveis: *Carne no Varal do Quintal* e *Lixeira do Portão*.
   - Acompanhantes no Ato V: `Guarda Real Latão` (`vira_lata` Fortaleza) + `Mordomo do Rei` (`persa` Sacerdote).
-- **Arte Atual (`manifest.json`):** `don-bigode.png` e `don-bigode-fase2.png` marcados como `prototype_awaiting_real_cat_photos` — **homenagem especial baseada em fotos reais do gato (nome real: `Oncinha`, irmão de `Diego` e marido da gata persa durona `Querem`!)**.
+- **Arte VIP (`manifest.json`):** protótipos iniciais substituídos pelos **7 assets VIP finais** baseados em fotos reais de **Oncinha** e de seu dono (`Fotos animais/Oncinha/` — homenagem especial ao gato real `Oncinha`, irmão de `Diego` e marido da gata persa durona `Querem`!): 4 retratos `160×160`, 2 spritesheets `1536×1536` (`6×6` células `256×256`) e 1 vinheta `1280×720` do Epílogo.
 - **Epílogo Oficial (atualizado pelos Módulos `04`, `05` e `06`):** no instante em que Don Bigode cai fazendo discurso apocalíptico, a porta da cozinha abre (`sfx_porta_creeak`) com luz dourada e **a Criança (`npc_dono`)** sai correndo revelando seu verdadeiro nome caseiro: *"Psiu! ONCINHA!! Vem comer, tem macarrão com sardinha!"* — e **pega Oncinha/Don Bigode no colo** (todo peludo e molenga com as patinhas balançando, o *Abraço Selador* na Lente Felina!), enquanto o quarteto corre atrás esperando sobrar um pouquinho!
   - **Regra Anti-Spoiler (`06` — `NpcBairro.obterTitulo`):** antes da fala da Criança no Epílogo, o título humano exibe **`Gato Fofão da Casa do Fundo`**; da fala de revelação em diante, passa a exibir **`Oncinha`**!
   - **Falas Bônus Progressivas (`05` / `06` — `obterFalasBonusEpilogo`):** `0/5` = Epílogo padrão · `1–4/5` = 1 fala bônus dos vizinhos já ajudados farejando no portão · `5/5` = ***Festa do Portão*** (2 falas: `Mestre Malhado`, `Capitão Lata-Velha`, `Sombra de Veludo` e `General Paçoca` no muro gritando *"CARBOIDRATO COM SARDINHA É PÓS-TREINO!!"*, mais **`Chrono`** abanando o rabo na cerca com o graveto!).
@@ -44,17 +44,115 @@ Este é o **clímax emocional e cômico** que faz o jogador (e o professor/avali
 
 ---
 
-## 3. Decisões Pendentes para Chat Focado (Chat VIP do Chefe Final)
+## 3. Decisões Fechadas
 
-- [ ] **Curadoria das Fotos Reais do Gato:** escolher quais fotos servem de referência para pelagem, postura majestosa (Fase 1), expressão brava/eriçada (Fase 2) e cara fofa pedindo comida (Epílogo).
-- [ ] **Escala Especial na Arena:** Don Bigode usa o mesmo grid `160×160` com presença maior no quadro (ex.: renderizado `1.25×` maior na arena) ou precisa de sprite dedicado maior?
-- [ ] **Mecânica Adicional da Batalha Final (opcional, sem quebrar o ritmo de 6–8 rodadas):** adicionar um aviso telegrafado especial antes do *Miado do Rei Furioso* ou interações únicas com os latidos do Rex?
-- [ ] **Storyboard da Cena do Epílogo:** quantos quadros/cenas rápidas (3 a 4 batidas cômicas) compõem o desfecho do Dono chamando para comer, incluindo eventuais falas bônus se o jogador concluiu Missões Secundárias (`05`)?
+### 3.1 Identidade Visual VIP, Curadoria das Fotos Reais do Oncinha & Spritesheet Dedicado *(Decisão 1 Fechada)*
+
+- **Ficha Visual Canônica do Oncinha (`Fotos animais/Oncinha/`) & Direção de Arte "Brigão de Rua Imponente":**
+  - Gato tigrado cinza-amarronzado/areia (*spotted/mackerel tabby* — o padrão de pintinhas e listras que origina o nome real **Oncinha**), **porte grande, forte, musculoso e ultra-bochechudo** (*tomcat jowls* pesados de chefão intimidador de briga de rua — nunca chibi fofo!), **"M" tigrado na testa**, delineado preto saindo dos olhos pelas bochechas, narizinho rosado-terracota com contorno escuro, olhos verde-amarelados expressivos, **bigodões brancos longos** com pontinhos escuros marcados no focinho creme e **patas grossas/cauda com anéis pretos bem definidos**.
+  - **Assinatura de Combate (Briga de Rua Real):** postura **Quadrúpede Predatório / Leão de Beco** nas 4 patas como um felino gigante e parrudo de rua, erguendo-se nas patas traseiras durante ataques e especiais para lutar com **patadas pesadas, unhas/garras brancas afiadas à mostra e mordida/rugido com presas**.
+  - **Nota de Sincronização Narrativa (`04` / `ModoCampanhaCidade.ts`):** preservar a base mecânica `RACAS_GATO.maine_coon` no domínio (`165 HP` + *Peso Pesado*), mas atualizar textos humanos antigos ("Maine Coon bem peludo") para **"gatão tigrado bochechudo"** (fiel ao Oncinha real, mantendo a trava anti-spoiler de nunca revelar `"Oncinha"` antes do Epílogo!).
+- **Figurino "Rei Demônio Improvisado":**
+  - **Fase 1 (`don-bigode.png` / `majestoso`):** pose pomposa de soberano, **coroinha dourada/papelão ligeiramente de lado**, **capa improvisada de paninho roxo/carmesim** presa a uma **coleira dourada com pingente de espinha de peixe**.
+  - **Fase 2 (`don-bigode-fase2.png` / `furia`):** pelo totalmente **eriçado como uma bola gigante**, capa esvoaçando, coroa torta brilhando, olhos acesos e **aura roxa/carmesim** permanente.
+- **Curadoria Oficial das Fotos Reais (`Fotos animais/Oncinha/` → Assets VIP):**
+  - **Corpo inteiro & Fase 1 (`don-bigode.png`):** `Recovered_jpg_file(9578).jpg` (perfil soberano na janela) + `Recovered_jpg_file(3418).jpg` (patas dianteiras listradas) + `Recovered_jpg_file(9586).jpg` (rosto bochechudo).
+  - **Retrato `don-bigode-majestoso.png` (`160×160` — APROVADO):** `Recovered_jpg_file(9586).jpg` (e `9587`) — âncora oficial do porte massivo, bochechas enormes, olhar superior frio, coroa de 5 pontas, capa roxa-e-carmesim e coleira com espinha de peixe.
+  - **Spritesheet Fase 2 (`don-bigode-fase2.png`) & Retrato `don-bigode-furia.png` (`160×160` — APROVADO):** `Recovered_jpg_file(9550).jpg` — gatão parrudo de briga de rua com orelhas achatadas, boca escancarada mostrando presas, **patona grossa listrada com garras afiadas em primeiro plano**, coroa faiscando e aura roxa/carmesim.
+  - **Retrato `don-bigode-derrotado.png` (`160×160` — APROVADO):** mesmo busto pesado e imponente do `majestoso`, porém surrado de briga de rua (olho semicerrado, arranhões, ofegando com presas à mostra, patona apoiada e coroa amassada/torta).
+  - **Retrato `don-bigode-sardinha.png` (`160×160` — APROVADO):** mesmo busto pesado e bochechudo inclinado na cozinha dourada diante da **tigela fumegante de macarrão com duas sardinhas**, pupilas dilatadas de hipnose culinária e lambendo o beiço.
+- **Especificação do Spritesheet VIP Elaborado (`public/assets/manifest.json`):**
+  - Diferente dos personagens comuns (`640×640`, `4×4` células `160×160`), `don-bigode.png` e `don-bigode-fase2.png` usam grid VIP dedicado **`1536×1536` px** (**`6×6`** células de **`256×256` px**, `baselineY: 232`, `1.6×` maior que os heróis comuns, `facing: "right"` espelhado via `scaleX(-1)`).
+  - **6 linhas exclusivas de Chefão (`6` frames/linha = `36` frames por fase):**
+    - `row 0: idle` (`6` frames, `7 fps`, loop) — postura quadrúpede de *Leão de Beco*, respiração pesada, capa ondulando, rabo grosso chicoteando;
+    - `row 1: charge` (`6` frames, `9 fps`, loop — *exclusiva do Chefe*) — Telegraphing **"Carga do Rei"** (`>= 3` Garra), cravando garras e acumulando aura;
+    - `row 2: attack` (`6` frames, `12 fps`) — ergue-se nas patas traseiras para golpe brutal de briga de rua com **patada de garras rasgando + bote de mordida**;
+    - `row 3: special` (`6` frames, `12 fps`) — *Miado do Chefão* (Fase 1: rugido com presas e onda roxa) / *Miado do Rei Furioso* (Fase 2: investida bestial com corte em X carmesim + rugido);
+    - `row 4: hurt` (`6` frames, `10 fps`) — recuo pesado de tanque (*Peso Pesado*: aguenta firme sem recuar linha, cerra os dentes e encara de volta);
+    - `row 5: transform` *(Fase 1: selo estoura, pelo arrepia e aura desperta)* / `defeat` *(Fase 2: cambaleia exausto apoiando a patona e a coroa entorta)* (`6` frames, `8 fps`, `loop: false`).
+  - Registrado via campo opcional **`sheetOverride`** completo em `manifest.json` (`width`, `height`, `cellWidth`, `cellHeight`, `columns`, `rows`, `baselineY` e `animations`) — zero quebra para o `spriteSheetSpec` padrão (`640×640`, `160×160`, `4×4`) das 13 combinações de heróis.
+  - Os **4 retratos VIP** permanecem exatamente **`160×160` px** em `/assets/retratos/don-bigode-*.png` (contrato congelado com `06` — **Wave 5A concluída e aprovada!**).
+  - **Produção VIP:** a geração e acabamento dos 2 spritesheets `1536×1536`, dos 4 retratos `160×160` e da vinheta `16:9` do Epílogo são executados diretamente neste Módulo VIP.
+
+### 3.2 Coreografia da Batalha Final, HUD VIP & Telegraphing *(Decisão 2 Fechada)*
+
+- **Barra de HP VIP do Chefão (Topo da Arena — Handoff `09`):**
+  - Barra larga e ornamentada no topo durante o **Ato V** e o **Desafio 5**, com **selo visual na marca de `50%` (`82 HP`)** que estilhaça quando a Fase 2 desperta.
+  - **Reativa à Lente + Trava Anti-Spoiler (`06`):**
+    - *Lente Felina:* **`DON BIGODE`** — *Rei Demônio do Quarteirão (Fase I)* → ***Rei Demônio Desperto (Fase II)*** com borda pulsante roxa/carmesim.
+    - *Lente Humana:* **`Gato Fofão da Casa do Fundo`** — *Deitado pomposo na casinha do Chrono* → *Todo eriçado arqueando as costas no quintal!* (**zero menção a "Oncinha" antes da fala da Criança no Epílogo**).
+- **Abertura & Oferta Clássica Dragon Quest (`04` / `06`):**
+  - No **Ato V**, entra a cena com `don-bigode-majestoso.png` + oferta *"METADE DO QUARTEIRÃO... e dois biscoitos secos!"* (`[Jamais!]` / `[Metade do quarteirão?!]` com reação cômica imediata) + *bark line* não-bloqueante de entrada (`~2,2s`) e **Tema Fase 1 (`12`)**.
+- **Coreografia da Transição Fase 2 (`<= 50%` HP) & Paridade com Desafio 5:**
+  - **No Ato V:** ao disparar `MUDANCA_FASE` (`<= 50%` HP), ocorre a **única pausa dramática modal do jogo** (`06`):
+    1. *Hitstop* pesado (`130ms`) + *screen-shake* + escurecimento breve da arena (`~600ms`) + estilhaço do selo `50%` na barra de HP,
+    2. Caixa modal VIP (`boss_vip`, `don-bigode-furia.png`): *"ESTA NEM É MINHA FORMA FINAL!!"* × *"O gatão eriçou o pelo inteiro parecendo uma bola gigante!"*,
+    3. Flash púrpura/carmesim trocando `don-bigode.png` → `don-bigode-fase2.png` (via `spriteVarianteId` polimórfico), aura permanente ligada, borda da barra em Fase II e virada instantânea para o **Tema Fase 2 (`12`)**.
+  - **No Desafio 5 (`despertar_rei_demonio`, `iniciarEmFase2: true`):** entra direto com `don-bigode-fase2.png`, barra já em Fase II, aura ativa e **Tema Fase 2** desde a Rodada 1 (sem oferta DQ e sem Epílogo).
+- **Balanceamento Congelado + Telegraphing VIP ("Carga do Rei") & Chrono (Opção A):**
+  - **Zero alteração numérica em `GatoChefe.ts`** (`165 HP`, mesmos custos `3 pts` e multiplicadores `1.25×` / `1.55×`, preservando o ritmo Sakurai de `6–8` rodadas e 100% dos testes Vitest existentes).
+  - **Telegraphing VIP ("Carga do Rei"):** sempre que Don Bigode atingir `>= 3` Pontos de Garra, seu sprite exibe um **pulso/brilho de carga** e a **Lente Humana** destaca um banner explícito de ameaça:
+    - *Fase 1:* **`PRÓXIMO: Miado do Chefão (+Adoentado)`** + alvo pretendido,
+    - *Fase 2:* **`ALERTA: Miado do Rei Furioso (+Arranhado + Inversão de Flanco!)`** + alvo pretendido — premiando leitura tática (`Afiar Garras`, `Reposicionar`, `Mau-Olhado`, `Lata Sônica`).
+  - **Interação com Chrono (`QuintalDoCachorro`):**
+    - Se `treguaChronoAtiva === true`, **somente na Rodada 2 (1º latido de Dia)**, Chrono poupa a Infantaria aliada e dispara a dupla de *bark lines* (`npc_chrono` `feliz` + `npc_don_bigode` `furia`: *"TRAIDOR CANINO!! VOLTE A LATIR PRA ELES!!"*).
+    - Quando o próprio Don Bigode recebe o latido do Chrono nas rodadas pares de Dia (já imune a recuo pelo *Peso Pesado*), o log exibe uma micro-reação cômica (*"Mesmo morando no mesmo quintal, Don Bigode reclamou do barulhão do Chrono!"*).
+
+### 3.3 Storyboard Completo do Epílogo, Vinheta `16:9` & Créditos *(Decisão 3 Fechada)*
+
+- **Apresentação Visual (Opção B aprovada — FINAL):** além dos 4 retratos VIP `160×160`, o Epílogo inclui **1 vinheta/ilustração `16:9` (`1280×720`) dedicada em Hi-Bit Pixel Art 32-bit** — `/assets/vinhetas/epilogo-oncinha-sardinha.png` — mostrando o **Oncinha** suspenso no colo pela Criança (baseada nas fotos reais `garoto1.jpg`–`garoto3.jpg` em `Fotos animais/Oncinha/` — o *Abraço Selador*) perto da porta iluminada da cozinha, coroinha e capa imperiais, olhões brilhando pelo **macarrão com sardinha** e o quarteto de gatos heróis de 4 raças distintas (**Sphynx**, **Laranja**, **Siamês** e **Persa**) trotando alegremente atrás!
+- **Sequência das 5 Batidas Cômicas:**
+  1. **Batida 1 — Discurso Apocalíptico Interrompido (`don-bigode-derrotado.png` · `oncinhaRevelado: false`):** sobre `quintal-do-cachorro.png` com vinheta dramática, Don Bigode (título humano ainda **`Gato Fofão da Casa do Fundo`**) declama o monólogo final interrompido (*"...o meu império ressurgir—"* × *"O gatão tigrado bochechudo se jogou de barriga pra cima no gramado fazendo o maior drama"*).
+  2. **Batida 2 — Corte Seco & Revelação de "Oncinha" (`dono-feliz.png` · `sfx_porta_creeak`):** corte seco da música épica (*record scratch* + `250ms` de silêncio) → `sfx_porta_creeak` + feixe de luz dourada + passos rápidos → entra a música alegre da cozinha e a Criança (`npc_dono`) chama: *"Psiu! ONCINHA!! Vem comer, tem macarrão com sardinha!!"*
+  3. **Batida 3 — O *Abraço Selador* & Vinheta `16:9` (`don-bigode-sardinha.png` + `epilogo-oncinha-sardinha.png` · `oncinhaRevelado: true`):** revela ao vivo o título humano **`Oncinha`**, abre a ilustração `16:9` do colo + macarrão com sardinha com a fala *"E-EU DISSE PRA NÃO ME CHAMAR DE ONCINHA NA FRENTE DOS MEUS RIVAIS!! ...Espera, macarrão com sardinha?!"* e encerra a guerra épica de 15 minutos antes do jantar!
+  4. **Batida 4 — Epílogo Progressivo das Side Quests (`05` / `06` — `obterFalasBonusEpilogo`):**
+     - `0/5`: pula direto para a Batida 5.
+     - `1–4/5`: 1 fala bônus dos vizinhos já ajudados espiando no portão.
+     - `5/5` (***Festa do Portão***): 2 falas bônus — coro no muro (*Mestre Malhado*, *Capitão Lata-Velha*, *Sombra de Veludo*, *General Paçoca*: *"CARBOIDRATO COM SARDINHA É PÓS-TREINO!!"*) + `npc_chrono` (`chrono-feliz.png`) abanando o rabo na grade com o graveto!
+  5. **Batida 5 — Cartão Final de Vitória & Créditos Rápidos (`~15s`, puláveis):**
+     - Resumo da Campanha (quarteto campeão com sprites `idle`, rodadas, Relíquias, Side Quests `X/5` e Títulos conquistados).
+     - Bloco especial **"Elenco Real de Quatro Patas"** homenageando **Oncinha** (*Don Bigode*), **Querem**, **Diego**, **Chrono**, **Bell**, **Homura**, **Thorfinn**, **Tifa** e **Bill** + créditos do trabalho de POO do IFPI.
+     - Botões de retorno: **`[Continuar Explorando o Bairro]`** *(pós-campanha com "Oncinha" revelado)* · **`[Desafio 5: Don Bigode Desperto]`** · **`[Menu Principal]`**.
+
+### 3.4 Cue Sheet de Áudio/VFX, Contrato POO & Registro no `manifest.json` *(Decisão 4 Fechada)*
+
+- **Cue Sheet Sincronizado (Handoffs `10` VFX & `12` Áudio):**
+  - **Ato V (Fase 1):** `bgm_chefe_fase1` entra após a oferta *"Metade do Quarteirão"*; ao atingir `>= 3` Garra toca `sfx_chefe_carga` + pulso visual de *Carga do Rei*; *Miado do Chefão* dispara `sfx_miado_chefao` + *hitstop* `90ms` + *screen-shake* médio + partículas roxas (`Adoentado`).
+  - **Transição Fase 2 (`<= 50%` HP — única pausa modal):**
+    - `t = 0ms`: *hitstop* `130ms` + estilhaço do selo `50%` (`sfx_selo_quebrado`) + corte seco em `bgm_chefe_fase1`;
+    - `t = 130–700ms`: escurecimento da arena + *screen-shake* pesado + `sfx_fase2_despertar`;
+    - `t = 700ms`: modal VIP `boss_vip` (`don-bigode-furia.png`, *"ESTA NEM É MINHA FORMA FINAL!!"*);
+    - Ao confirmar modal: flash roxo/carmesim (`250ms`) trocando `don-bigode.png` → `don-bigode-fase2.png`, aura permanente ligada e virada imediata para `bgm_chefe_fase2` (órgão/coral 16-bit estilo *NieR*/*FFVI*).
+  - **Fase 2 (*Miado do Rei Furioso*):** `sfx_miado_rei_furioso` + *hitstop* `110ms` + *screen-shake* pesado + riscos carmesim (`Arranhado`) + arco da **Inversão de Flanco 180°** (`10`).
+  - **Epílogo (`EPILOGO_DONO_CAMPANHA`):**
+    - Batida 1 (`don-bigode-derrotado.png`): acorde final dramático sustentado;
+    - Batida 2: `sfx_record_scratch` (corta a música épica) + `250ms` silêncio → `sfx_porta_creeak` (ID congelado `06`) + `sfx_passos_crianca` + feixe dourado → entra `bgm_epilogo_cozinha`;
+    - Batida 3 (`don-bigode-sardinha.png` + vinheta `16:9` `epilogo-oncinha-sardinha.png`): `sfx_brilho_sardinha` + revelação de **`Oncinha`**;
+    - Batida 4 (*Festa do Portão* `5/5`): `sfx_latido_chrono_feliz` na fala de **Chrono**.
+- **Contrato POO Cirúrgico em `src/domain/` (Zero DOM — Handoff `01` & `15`):**
+  - **Polimorfismo de Sprite (`GatoChefe.ts`):** implementar `public override get spriteVarianteId(): string` retornando `this._faseAtual === 2 ? "don-bigode-fase2" : "don-bigode"` — eliminando checagens `instanceof GatoChefe` na UI (`09`).
+  - **Telegraphing no Domínio (`GatoChefe.ts` / `ModoBatalha.ts`):** getter limpo `especialPronto` (`pontosHabilidade >= custoPontosEspecial`) + alerta descritivo de fase/alvo no `PainelLenteHumana` sem alterar nenhum valor numérico congelado (`165 HP`, custos e multiplicadores).
+  - **QA (`15`):** testes Vitest cobrindo `spriteVarianteId` em Fase 1/2 (e `iniciarEmFase2: true`), `especialPronto`, `treguaChronoAtiva` exclusiva da Rodada 2 e trava anti-spoiler de `Oncinha` antes do Epílogo.
+- **Pacote VIP no `public/assets/manifest.json` (`7` Assets Finais):**
+  - `sprites["don-bigode"]` e `sprites["don-bigode-fase2"]`: `sheetOverride` VIP (`1536×1536`, `6×6` células `256×256`, `baselineY: 232`, `animations` com `idle`, `charge`, `attack`, `special`, `hurt`, `transform`/`defeat`).
+  - Nova seção `retratos` (`160×160` px, contrato `06`): `don-bigode-majestoso`, `don-bigode-furia`, `don-bigode-derrotado`, `don-bigode-sardinha`.
+  - Nova seção `vinhetas` (`1280×720` px): `epilogo-oncinha-sardinha` (`/assets/vinhetas/epilogo-oncinha-sardinha.png`).
 
 ---
 
-## 4. Critério de Pronto (DoD)
+## 4. Decisões Pendentes para Chat Focado (Chat VIP do Chefe Final)
 
-- [ ] Sprites finais `don-bigode.png` e `don-bigode-fase2.png` baseados nas fotos reais + 4 retratos VIP registrados no `public/assets/manifest.json`.
-- [ ] Roteiro completo da Intro, Transição Fase 2 e Epílogo do Dono aprovado (Felino + Humano + dicas de áudio para o Módulo `12`).
-- [ ] Status atualizado em `00-INDICE-MESTRE.md`.
+- [x] **Curadoria das Fotos Reais do Gato:** fechada em `3.1` usando `Fotos animais/Oncinha/`.
+- [x] **Escala Especial na Arena:** fechada em `3.1` — spritesheet VIP elaborado **`1536×1536`** (`6×6` células `256×256`, `baselineY: 232`, 6 animações exclusivas de Chefe, postura Quadrúpede Predatório / Leão de Beco, `sheetOverride` no `manifest.json`).
+- [x] **Mecânica Adicional & Coreografia da Batalha Final:** fechada em `3.2` — Barra VIP com selo `50%` + anti-spoiler, transição modal única da Fase 2, paridade do Desafio 5, Telegraphing *Carga do Rei* e interações com Chrono (Opção A).
+- [x] **Storyboard da Cena do Epílogo:** fechada em `3.3` — 5 batidas cômicas + vinheta `16:9` dedicada (`epilogo-oncinha-sardinha.png`, Opção B) + *Festa do Portão* + créditos *"Elenco Real de Quatro Patas"*.
+- [x] **Cue Sheet de Áudio/VFX & Contrato POO:** fechada em `3.4` — 3 BGMs + 9 SFX, `spriteVarianteId` polimórfico, `especialPronto` e estrutura `manifest.json`.
+- [x] **Produção & Aprovação da Arte VIP do Oncinha (Passo 5):** **Wave 5A (`4` retratos `160×160`), Wave 5B (`2` spritesheets `1536×1536` `6×6` células `256×256`) e Wave 5C (`vinheta 1280×720` com dono baseado em `garoto1–3.jpg` e 4 raças distintas)** concluídas, aprovadas e registradas como `"final"` em `public/assets/manifest.json`.
+
+---
+
+## 5. Critério de Pronto (DoD)
+
+- [x] Sprites finais `don-bigode.png` e `don-bigode-fase2.png` (`1536×1536`, `6×6` células `256×256`), 4 retratos VIP (`160×160`) e vinheta `epilogo-oncinha-sardinha.png` (`1280×720`) baseados nas fotos reais do **Oncinha** (e `garoto1–3.jpg`) e registrados como `"final"` no `public/assets/manifest.json`.
+- [x] Roteiro completo da Intro, Transição Fase 2, Cue Sheet de Áudio/VFX, Contrato POO e Epílogo do Dono aprovado (Felino + Humano + dicas para `09`, `10`, `12` e `15`).
+- [x] Status atualizado para `APROVADO` em `11-chefe-final-don-bigode.md` e `00-INDICE-MESTRE.md`.

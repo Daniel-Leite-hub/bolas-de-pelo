@@ -87,7 +87,7 @@
 
 | Grupo | `npcId` | Expressões Fechadas (Arquivos em `/assets/retratos/`) | Qtd | Moldura Felina | Origem / Status no `manifest.json` | Fallback Sprite |
 | :--- | :--- | :--- | :-: | :--- | :--- | :--- |
-| **A · VIP `11`** | `npc_don_bigode` | `don-bigode-majestoso.png`, `don-bigode-furia.png`, `don-bigode-derrotado.png`, `don-bigode-sardinha.png` | `4` | `boss_vip` | `awaiting_real_pet_photos` *(Módulo VIP `11`)* | `don-bigode` / `don-bigode-fase2` |
+| **A · VIP `11`** | `npc_don_bigode` | `don-bigode-majestoso.png`, `don-bigode-furia.png`, `don-bigode-derrotado.png`, `don-bigode-sardinha.png` | `4` | `boss_vip` | **`final`** *(4/4 entregues no Módulo VIP `11` + `manifest.json`)* | `don-bigode` / `don-bigode-fase2` |
 | **A · Núcleo** | `npc_rei_ronrom` | `rei-ronrom-neutro.png`, `rei-ronrom-dramatico.png` | `2` | `aliado_bairro` | `planned` | — |
 | **A · Núcleo** | `npc_dona_mimi` | `dona-mimi-neutro.png`, `dona-mimi-feliz.png` | `2` | `aliado_bairro` | `planned` | — |
 | **A · Núcleo** | `npc_mestre_malhado` | `mestre-malhado-neutro.png`, `mestre-malhado-dramatico.png` | `2` | `aliado_bairro` | `planned` | `vira-lata-fortaleza-lata` |
@@ -106,7 +106,7 @@
 | **B · Homenagem** | `npc_bell` | `bell-feliz.png` | `1` | `morador_homenagem` | `awaiting_real_pet_photos` *(foto real)* | — |
 | **B · Homenagem** | `npc_querem` | `querem-dramatico.png` | `1` | `morador_homenagem` | `awaiting_real_pet_photos` *(foto real)* | — |
 | **C · Easter Egg** | `npc_slime_felino` | `slime-felino-feliz.png` | `1` | `easter_egg_dq` | `planned` | — |
-| **TOTAL** | **19 NPCs** | **29 arquivos `160×160` PNG** | **`29`** | **5 temas** | **`13` fotos reais + `16` originais** | **6 fallbacks diretos** |
+| **TOTAL** | **19 NPCs** | **29 arquivos `160×160` PNG** | **`29`** | **5 temas** | **`4` finais (`11`) + `9` fotos reais pendentes + `16` originais** | **6 fallbacks diretos** |
 
 > **Micro-expressividade CSS (`13` / `09`):** além da troca de expressão, a caixa de diálogo aplica animações leves por clima (pulinho em `feliz`, tremidinha em `dramatico`/`furia`, brilho suave em `sardinha`), garantindo vivacidade mesmo nos NPCs de retrato único.
 

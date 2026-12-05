@@ -35,8 +35,8 @@
 | **07** | C · Arte & UX | Arte, Retratos & Sprites dos Heróis | [07-arte-retratos-sprites-herois.md](./07-arte-retratos-sprites-herois.md) | `v1.0.0` | `EM_PROGRESSO` | `01`, `06` | `09`, `10`, `13` |
 | **08** | C · Arte & UX | Design & Arte do Mapa-Múndi (Bairro) | [08-mapa-mundi.md](./08-mapa-mundi.md) | `v1.0.0` | `EM_PROGRESSO` | `02`, `03`, `04`, `05`, `06` | `13`, `15` |
 | **09** | C · Arte & UX | Design & Arte da Tela de Batalha | [09-tela-batalha.md](./09-tela-batalha.md) | `v1.0.0` | `EM_PROGRESSO` | `01`, `06`, `07`, `10`, `11`, `13` | `15` |
-| **10** | C · Arte & UX | Animações de Combos, VFX & Game Feel | [10-animacoes-combos-vfx.md](./10-animacoes-combos-vfx.md) | `v1.0.0` | `PLANEJAMENTO` | `01`, `07`, `09` | `09`, `11`, `12` |
-| **11** | C · Arte & UX | Chefe Final — Don Bigode (Módulo VIP) | [11-chefe-final-don-bigode.md](./11-chefe-final-don-bigode.md) | `v1.0.0` | `EM_PROGRESSO` | `01`, `04`, `05`, `06`, `10`, `12` | `09`, `15` |
+| **10** | C · Arte & UX | Animações de Combos, VFX & Game Feel | [10-animacoes-combos-vfx.md](./10-animacoes-combos-vfx.md) | `v1.0.0` | `PLANEJAMENTO` | `01`, `07`, `09`, `11` | `09`, `12` |
+| **11** | C · Arte & UX | Chefe Final — Don Bigode (Módulo VIP) | [11-chefe-final-don-bigode.md](./11-chefe-final-don-bigode.md) | `v1.0.0` | `APROVADO` | `01`, `04`, `05`, `06` | `01`, `09`, `10`, `12`, `15` |
 | **12** | C · Arte & UX | Direção de Áudio (BGM, SFX & Epílogo) | [12-direcao-audio.md](./12-direcao-audio.md) | `v1.0.0` | `PLANEJAMENTO` | `03`, `04`, `10`, `11` | `08`, `09`, `13` |
 | **13** | C · Arte & UX | UI/UX Global, Menus & Design System | [13-ui-ux-menus-design-system.md](./13-ui-ux-menus-design-system.md) | `v1.0.0` | `PLANEJAMENTO` | `01`, `02`, `03`, `05`, `06`, `07`, `08` | `09`, `15` |
 | **14** | D · Técnico | Multiplayer Online & Vizinhança Interativa | [14-multiplayer-online-vizinhanca.md](./14-multiplayer-online-vizinhanca.md) | `v1.0.0` *(Local)* / `v1.1+` *(Online)* | `EM_PROGRESSO` | `01`, `02` | `09`, `13`, `15` |
@@ -91,6 +91,7 @@ flowchart LR
   M07 --> M09
   M10 --> M09
   M11 --> M09
+  M11 --> M10
   M07 --> M10
   M10 --> M12
   M11 --> M12
@@ -149,7 +150,8 @@ flowchart LR
   - `missaoSecundariaId` *(5 oficiais `v1.0.0` — Módulo `05` APROVADO)*: `side_rua_templo_ferro`, `side_grama_desforra_varal`, `side_baldio_opera_rival`, `side_corrego_leviata_sardinha`, `side_quintal_tregua_cerbero`.
   - `minigameId` *(6 oficiais `v1.0.0` — Módulo `03` APROVADO)*: `mini_corrida_latas`, `mini_treino_malhado`, `mini_vigilia_soneca`, `mini_rebatida_beco`, `mini_serenata_telhado`, `mini_pesca_corrego`.
   - `comboId`: `combo_<jobA>_<jobB>` (ex.: `combo_guerreiro_ninja`).
-  - `retratos`: `public/assets/retratos/<id>-<expressao>.png` registrados no `public/assets/manifest.json`.
+  - `retratos`: `public/assets/retratos/<id>-<expressao>.png` (`160×160`) registrados no `public/assets/manifest.json`.
+  - `vinhetas`: `public/assets/vinhetas/<id>.png` (`1280×720`, ex.: `epilogo-oncinha-sardinha.png`) registradas no `public/assets/manifest.json`.
 
 ---
 
@@ -200,3 +202,10 @@ Regras deste chat:
 | 2026-12-04 | `06`, `00` | Decisão 4A fechada: roteiro bilíngue (Felina × Humana) aprovado para o Prólogo DQ3 (`npc_rei_ronrom` + `npc_dona_mimi`), *Fuga pra Varanda*, Epílogo com revelação do nome real **Oncinha** + *Festa do Portão* (`npc_chrono`), falas rotativas dos **7 moradores homenagem** (sem spoiler de Oncinha) e fala clássica DQ5 do **`npc_slime_felino`**. |
 | 2026-12-04 | `06`, `00` | **Módulo `06` APROVADO (Decisão 4B):** roteiro completo dos Atos I–V (+ *foreshadowing* 2–5), falas de mapa do Grupo A (sem ciclo Dia/Noite no Mapa-Múndi), 19 *bark lines* não-bloqueantes de combate (`~2,2s`, pausa modal só na Fase 2 de Don Bigode), 29 retratos `160×160` (`13` de fotos reais + `16` originais), POO pura em `src/domain/narrative/` e handoffs fechados para `04`, `05`, `07`, `08`, `09`, `11`, `13` e `15`. |
 | 2026-12-04 | `00`, `01`, `04`, `05`, `07`, `08`, `09`, `11`, `12`, `13`, `15` | **Auditoria QG do Módulo `06`:** mapeadas as 5 fontes + 1 teste para renomeação `Rex` → `Chrono` (zero quebra de IDs), validada a trava anti-spoiler de **Oncinha**, a divisão `npc_dona_mimi` × `npc_dona_lurdes`, o Mapa-Múndi sem Dia/Noite, `sfx_porta_creeak` e os 29 retratos `160×160`; contratos propagados para todos os módulos afetados. |
+| 2026-12-04 | `11`, `00` | Decisão 1 fechada: curadoria oficial das fotos reais do **Oncinha** (`Fotos animais/Oncinha/`), figurino *Rei Demônio Improvisado*, spritesheet maior dedicado **`800×800`** (`200×200`/célula, `baselineY: 184`, `sheetOverride` em `manifest.json`), 4 retratos VIP `160×160` e produção da arte VIP incluída neste módulo. |
+| 2026-12-04 | `11`, `00` | Decisão 2 fechada: Barra de HP VIP no topo com selo `50%` e trava anti-spoiler (`Gato Fofão da Casa do Fundo`), transição modal única da Fase 2, paridade do Desafio 5 (`iniciarEmFase2: true`), zero alteração numérica em `GatoChefe` + Telegraphing *Carga do Rei* (`>= 3` Garra) e interações com **Chrono** (Rodada 2 `treguaChronoAtiva` + reação no log). |
+| 2026-12-04 | `11`, `00` | Decisão 3 fechada: Storyboard do Epílogo em 5 batidas com corte seco musical, revelação de **Oncinha**, **vinheta `16:9` (`1280×720`) dedicada** (`/assets/vinhetas/epilogo-oncinha-sardinha.png`), *Festa do Portão* (`5/5`) e créditos *"Elenco Real de Quatro Patas"*. |
+| 2026-12-04 | `11`, `00` | Decisão 4 fechada: Cue Sheet de Áudio/VFX (`3` BGMs + `9` SFX, timings da Fase 2 e Epílogo), contrato POO cirúrgico (`spriteVarianteId` polimórfico + `especialPronto` em `GatoChefe`, zero DOM) e estrutura do pacote de 7 assets VIP no `manifest.json`; iniciada produção da arte VIP do **Oncinha**. |
+| 2026-12-04 | `11`, `00` | **Wave 5A Aprovada & Upgrade VIP dos Spritesheets:** 4 retratos VIP `160×160` (`majestoso`, `furia`, `derrotado`, `sardinha`) concluídos e salvos em `public/assets/retratos/` com direção de arte de gatão parrudo/imponente de briga de rua; spritesheets dedicados elevados para **`1536×1536` (`6×6` células `256×256`, `baselineY: 232`)** com 6 animações exclusivas de Chefe (`idle`, `charge`, `attack`, `special`, `hurt`, `transform`/`defeat`) em postura **Quadrúpede Predatório / Leão de Beco**. |
+| 2026-12-05 | `11`, `00` | **Módulo `11` APROVADO (Waves 5B & 5C concluídas — 7/7 assets VIP finais em `public/assets/manifest.json`):** finalizados e aprovados os 2 spritesheets VIP `1536×1536` (`don-bigode.png` e `don-bigode-fase2.png`, `6×6` células `256×256`, `baselineY: 232`, `globalScale` travado entre fases) e a vinheta `16:9` do Epílogo (`public/assets/vinhetas/epilogo-oncinha-sardinha.png`, `1280×720`, com dono baseado em `garoto1–3.jpg` e quarteto de 4 raças distintas: Sphynx, Laranja, Siamês e Persa); seções `retratos`, `sprites` (`sheetOverride`) e `vinhetas` sincronizadas como `"final"` no `manifest.json` e DoD 100% fechado. |
+| 2026-12-05 | `00`, `01`, `04`, `06`, `09`, `10`, `12`, `15` | **Auditoria QG do Módulo `11` (Onda 1 100% Fechada!):** validados em disco os 7/7 PNGs VIP com dimensões pixel-perfect (`1536×1536`, `160×160`, `1280×720`) e `manifest.json` válido; adicionada proteção de `Fotos animais/` ao `.gitignore`; propagados `sheetOverride`, `spriteVarianteId` polimórfico, `especialPronto`, Cue Sheet de VFX/Áudio (`3` BGMs + `10` SFX), Barra de HP VIP + selo `50%` e 4/29 retratos marcados como `"final"` aos módulos downstream. |
