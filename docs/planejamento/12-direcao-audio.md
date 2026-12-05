@@ -28,7 +28,10 @@
 
 ### 2.2 Catálogo de SFX Essenciais (Web Audio API Procedural — 100% Offline)
 - **UI & Diálogos:** clique de menu, confirmação, erro/exceção POO (`DominioError`), "blip" curto de voz em diálogo (tom diferente por NPC/gato!), troca de `Lente Felina ↔ Humana`.
-- **Combate:** arranhão básico, golpe crítico, habilidade especial, `Afiar Garras` (metal/escudo), `Cochilo da Tarde` (ronronado suave), cura/sachê, `Pulo em Bando` (fanfarra de cut-in!), esquiva (*whoosh*), `Susto` (buzina curta/latido do **Chrono** + miado assustado), quebra de escudo, transição Fase 2.
+- **Combate, Combos & VFX (`10` — contrato fechado de `20` SFX sincronizados frame-a-frame via `onSfx(sfxId)`):**
+  - *Combate Base (`7`):* `sfx_ataque_arranhao`, `sfx_critico_impacto`, `sfx_esquiva_whoosh`, `sfx_tampa_clang` (*absorvidoPorTampa* / Mecha bloqueando susto), `sfx_escudo_quebrado`, `sfx_afiar_garras`, `sfx_cochilo_ronrono`.
+  - *Especiais & Movimento (`7`):* `sfx_especial_corte`, `sfx_especial_lata_sonica` (vapor Mecha + Lata Sônica), `sfx_especial_magia`, `sfx_cura_sache`, `sfx_susto_miado`, `sfx_inversao_flanco`, `sfx_peso_pesado` (resistência Maine Coon / Don Bigode).
+  - *Combos, Perspectiva & Vitória (`6`):* `sfx_combo_cutin`, `sfx_combo_impacto`, `sfx_combo_final_fanfarra` (`combo_final_quarteirao` contra Don Bigode), `sfx_turno_dia_noite`, `sfx_troca_lente`, `sfx_vitoria_fanfarra` *(suprimido no Ato V contra Don Bigode para preservar o acorde suspenso + corte seco `sfx_record_scratch` do Epílogo `11`; toca normalmente no Desafio 5 e demais lutas)*.
 - **Foreshadowing Narrativo & Cue Sheet VIP Don Bigode/Epílogo (`04` / `06` / `11` — 10 SFX fechados):**
   - *Foreshadowing Atos I–IV:* lata de sardinha abrindo (Ato I), sopro suave de cozinha (Ato II), colher batendo no prato (Ato III), clique de interruptor (Ato IV).
   - *Batalha Final VIP (`11`):* `sfx_chefe_carga`, `sfx_miado_chefao`, `sfx_selo_quebrado`, `sfx_fase2_despertar`, `sfx_miado_rei_furioso`.

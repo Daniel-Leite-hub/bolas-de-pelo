@@ -1,11 +1,11 @@
 # Módulo 10 — Animações de Combos, VFX & *Game Feel* ("Juice")
 
 - **Núcleo:** C · Arte, Interface, Espetáculo & Áudio
-- **Status:** `PLANEJAMENTO` *(mecânica de `Pulo em Bando` já existe no domínio; falta coreografia de combos entre personagens, cut-ins e VFX)*
+- **Status:** `APROVADO` *(design 100% fechado e sincronizado com `00`, `01`, `09` e `12`: 6 Combos Duplos Nomeados + `combo_final_quarteirao`, stack híbrida CSS+SVG+Canvas 2D, coreografias e timings Sakurai, `CatalogoCombos` POO, `SequenciadorCombate` e catálogo fechado de 20 SFX)*
 - **Versão Alvo:** `v1.0.0`
 - **Depende de:** `01-sistema-batalha.md`, `07-arte-retratos-sprites-herois.md`, `09-tela-batalha.md`, `11-chefe-final-don-bigode.md`
 - **Alimenta:** `09-tela-batalha.md`, `12-direcao-audio.md`
-- **Código Vinculado:** `src/domain/modes/ModoBatalha.ts` *(disparo de `PULO_EM_BANDO`)*, `src/ui/vfx/*` *(a criar)*
+- **Código Vinculado:** `src/domain/types/CombateTypes.ts`, `src/domain/battle/CatalogoCombos.ts` *(a criar — zero DOM)*, `src/domain/modes/ModoBatalha.ts` *(disparo de `PULO_EM_BANDO`)*, `src/ui/vfx/*` *(a criar)*
 
 ---
 
@@ -45,27 +45,171 @@ Para criar espetáculo inesquecível **sem destruir o ritmo rápido** (duração
 
 ---
 
-## 3. Contratos Que Este Módulo Consome e Produz
+## 3. Decisões Fechadas
 
-- **Consome:** tipos de `EventoCombate` (`01`), `spriteSheetSpec` e retratos (`07`), coordenadas de palco (`09`).
+### 3.1 Combos Duplos Nomeados, Contrato POO & Combo Final Contra Don Bigode *(Decisão 1 Fechada)*
+
+- **Regra Mecânica vs. Espetáculo (Opção A — Zero Risco ao Balanceamento `01`):**
+  - Os **Combos Duplos Nomeados** sobre o *Pulo em Bando* são **100% visuais e narrativos**, preservando intactos os multiplicadores calibrados de `01` (`35%` base / `50%` com `Manual de Parkour do Telhado`, `1×` por aliado/rodada) e todos os `39+` testes Vitest existentes.
+  - **Contrato POO Cirúrgico em `src/domain/` (Zero DOM):**
+    - Nova classe/catálogo puro `CatalogoCombos` em `src/domain/battle/CatalogoCombos.ts` (lookup simétrico por par não-ordenado de `CodigoJobGato`: `(jobA, jobB) === (jobB, jobA)`).
+    - Extensão opcional retrocompatível em `EventoCombate` (`src/domain/types/CombateTypes.ts`, já prevista no Módulo `01`): `iniciadorComboId?: number`, `comboId?: CodigoComboDuplo`, `comboNome?: string`.
+    - `ModoBatalha.tentarPuloEmBando()` consulta `CatalogoCombos.resolverCombo(ator.codigoJob, parceiro.codigoJob)`: se houver combo nomeado, preenche `comboId`, `comboNome`, `iniciadorComboId: ator.id` e as falas bilíngues exclusivas (`mensagem` Felina e `mensagemHumana`); caso contrário, preenche `iniciadorComboId: ator.id` mantendo a **Coreografia Padrão de *Pulo em Bando***.
+- **Catálogo Oficial dos 6 Combos Duplos Nomeados (`v1.0.0`):**
+
+| # | `comboId` | Par de Jobs (`CodigoJobGato`) | Fileira Típica | Nome (Lente Felina) | Log Lente Felina (modelo) | Log Lente Humana (modelo) | Paleta Assinatura |
+| :-: | :--- | :--- | :---: | :--- | :--- | :--- | :--- |
+| **1** | `combo_guerreiro_ninja` | `guerreiro_luz_poste` + `ninja_telhado` | Infantaria | **Corte Sombra do Poste** | *"{A} e {B} cruzaram o ar em Corte Sombra do Poste contra {Alvo} (+{D} dano)!"* | *"{A} distraiu {Alvo} embaixo do poste enquanto {B} pulou certeiro do muro!"* | Dourado `#F5C542` × Azul-noturno `#1E3A8A` |
+| **2** | `combo_guerreiro_fortaleza` | `guerreiro_luz_poste` + `fortaleza_lata` | Infantaria | **Bari-Lata Heroica** | *"{A} e {B} detonaram a Bari-Lata Heroica em {Alvo} (+{D} dano)!"* | *"{A} pegou impulso na tampa da lixeira de {B} e deu um patão de cinema em {Alvo}!"* | Dourado `#F5C542` × Aço/Âmbar `#D97706` |
+| **3** | `combo_cavaleiro_ninja` | `cavaleiro_sombrio_beco` + `ninja_telhado` | Infantaria | **Frenesi do Beco Escuro** | *"{A} e {B} rasgaram as sombras em Frenesi do Beco Escuro contra {Alvo} (+{D} dano)!"* | *"{A} e {B} viraram um redemoinho de pelo escuro no meio do beco em cima de {Alvo}!"* | Carmesim `#DC2626` × Roxo-noite `#581C87` |
+| **4** | `combo_cavaleiro_fortaleza` | `cavaleiro_sombrio_beco` + `fortaleza_lata` | Infantaria | **Demolição da Caçamba** | *"{A} e {B} esmagaram a defesa de {Alvo} com Demolição da Caçamba (+{D} dano)!"* | *"{A} e {B} empurraram a lata de metal fazendo um estardalhaço no asfalto contra {Alvo}!"* | Carmesim `#DC2626` × Aço/Âmbar `#B45309` |
+| **5** | `combo_mago_sacerdote` | `mago_negro_caldeirao` + `sacerdote_sache` | Retaguarda | **Eclipse do Sachê** | *"{A} e {B} alinharam luz e agouro em Eclipse do Sachê sobre {Alvo} (+{D} dano)!"* | *"Enquanto {A} encarava sinistro, {B} balançou o sachê deixando {Alvo} totalmente confuso!"* | Roxo-arcano `#9333EA` × Turquesa/Ouro `#14B8A6` |
+| **6** | `combo_mago_ninja` | `mago_negro_caldeirao` + `ninja_telhado` | Retaguarda | **Agouro das Telhas** | *"{A} e {B} choveram maldição e tampinhas em Agouro das Telhas sobre {Alvo} (+{D} dano)!"* | *"{A} miou assustador no telhado enquanto {B} jogava tampinhas lá de cima em {Alvo}!"* | Roxo-arcano `#7E22CE` × Carmesim `#E11D48` |
+
+  - *Fallback garantido:* qualquer outra dupla viva na mesma fileira (ex.: dois gatos do mesmo Job ou `guerreiro_luz_poste` + `cavaleiro_sombrio_beco`, `sacerdote_sache` + `ninja_telhado`, etc.) dispara a **Coreografia Padrão de *Pulo em Bando*** com os dois retratos `160×160` lado a lado e badge `"PULO EM BANDO!"`.
+- **Combo Final Especial Visual (`combo_final_quarteirao` — *"Patada Suprema do Quarteirão"*):**
+  - **Gatilho:** puramente visual/cinematográfico disparado pelo `SequenciadorCombate` (`src/ui/vfx/`) no **golpe letal** de um herói aliado que derruba **`GatoChefe` (`Don Bigode` — Fase 2)** para `0 HP` (no **Ato V** e no **Desafio 5**), sem alterar nenhuma regra ou dano do domínio!
+  - **Participantes:** adapta-se dinamicamente aos **`1–4` heróis vivos** do esquadrão aliado (cut-in horizontal estilo *All-Out Attack* com os retratos `160×160` dos sobreviventes + avanço sincronizado + nuvem/estrela de impacto + *hitstop* dramático), entregando direto na animação `defeat` (row 5 de `don-bigode-fase2.png`) → Batida 1 do Epílogo (`11`)!
+  - **Textos Dual-Lente do Finisher:**
+    - *Lente Felina:* **`PATADA SUPREMA DO QUARTEIRÃO!`** — *"O bando reuniu toda a honra dos becos no golpe derradeiro contra o Rei Demônio!"*
+    - *Lente Humana:* **`BOLO DE PELO FINAL!`** — *"Todos os gatos pularam juntos numa nuvem de poeira de desenho animado até o gatão cair de barriga pra cima!"*
+
+### 3.2 Stack Técnica dos VFX, Coreografia de Cut-ins, Inversão 180° & Estados `defeated`/`victory` *(Decisão 2 Fechada)*
+
+- **Stack Técnica Oficial (Opção A — Híbrido Leve Zero Dependências):**
+  - **Camada 1 — CSS Keyframes (`transform`/`filter`/`clip-path` na GPU):** dash dos sprites, hit-flash branco→vermelho (usando `hurt` limpo dos 13 sprites finais de `07`), *screen-shake* no palco, faixas diagonais de cut-in, filtro Dia↔Noite, moldura da Lente Felina↔Humana e poses `defeated`/`victory`.
+  - **Camada 2 — SVG Pixelado Inline (`shape-rendering="crispEdges"`):** cortes em X, ondas sônicas da Lata, seta giratória `180°`, exclamação `!` de susto, estilhaço do selo `50%` de Don Bigode e badges estilizados (`COMBO!`, `CRÍTICO!`, `ESQUIVOU!`, `TAMPA!`, `PESO PESADO!`).
+  - **Camada 3 — 1 `<canvas>` 2D Leve em Overlay (`pointer-events: none`, `imageSmoothingEnabled = false`, pool fixo ≤ `80` partículas quadradas `2×2`–`4×4` px):** vapor/faíscas do **Mecha de Lata**, fumaça ninja, runas roxas/verdes do caldeirão, estrelinhas douradas, gotas carmesim, vaga-lumes da Noite e a nuvem de poeira cartunesca do **Combo Final**.
+  - **Acessibilidade (`prefers-reduced-motion`):** reduz amplitude de *screen-shake* em `75%`, substitui flashes de tela inteira por fade suave e limita partículas ambientais.
+- **Coreografia & Timings dos Cut-ins (`1x` base · `2x` divide por `2` · `Instantâneo` pula direto ao estado final):**
+  - **Combo Duplo Nomeado (`1150ms` em `1x`):**
+    1. `0–350ms`: faixa diagonal dupla entrando pelas bordas com os `2` retratos `160×160` (`heroi-<spriteVarianteId>.png`), paleta assinatura da dupla e título Felino *(ou badge + micro-subtítulo na Lente Humana)* + fundo escurecido (`opacity: 0.45`);
+    2. `350–650ms`: avanço sincronizado (ou disparo em conjunto na Retaguarda) com `special`/`attack` + VFX assinatura do par;
+    3. `650–740ms`: impacto + ***hitstop* `90ms`** + hit-flash branco→vermelho no alvo + *screen-shake* médio + badge **`COMBO!`** + número flutuante estilizado;
+    4. `740–1150ms`: retorno elástico aos slots + dissipação das partículas.
+  - **Coreografia Padrão de *Pulo em Bando* (qualquer outra dupla na mesma fileira — `900ms` em `1x`):** cut-in compacto (`0–280ms`) com os 2 retratos + badge `"PULO EM BANDO!"` → dash sincronizado (`280–520ms`) → impacto + *hitstop* `80ms` + *shake* médio (`520–600ms`) → retorno (`600–900ms`).
+  - **Combo Final `combo_final_quarteirao` (*Patada Suprema do Quarteirão* — `1750ms` em `1x`, pulável com clique/Espaço):**
+    1. `0–500ms`: faixa horizontal *All-Out* dividida em **`1` a `4` painéis diagonais** (um por herói vivo!) com retratos `160×160` + banner **`PATADA SUPREMA DO QUARTEIRÃO!`** *(Humana: **`BOLO DE PELO FINAL!`**)*;
+    2. `500–1050ms`: sobreviventes convergem sobre Don Bigode numa **nuvem de poeira pixelada estilo desenho animado** (linhas radiais, garras e faíscas);
+    3. `1050–1200ms`: flash branco-dourado + ***hitstop* `150ms`** + *screen-shake* pesado;
+    4. `1200–1750ms`: heróis pousam em pose triunfante enquanto Don Bigode roda `defeat` (row 5 de `don-bigode-fase2.png`) → entrega direto à **Batida 1 do Epílogo (`11`)** (ou tela de vitória no Desafio 5).
+- **Animação de Inversão de Flanco 180° & Reposicionamento:**
+  - **Inversão bem-sucedida (`inverterFlancoAlvo: true` — `Ninja`, `Don Bigode` Fase 2, `Lata Sônica` · `520ms`):** arco parabólico no ar entre Infantaria ↔ Retaguarda + **seta giratória `180°` SVG pixelada** + rastro pontilhado + poeirinha no pouso.
+  - **Resistência por *Peso Pesado* (`inverterFlancoAlvo: false` em `Maine Coon` / `Don Bigode` · `280ms`):** micro-recuo travado (`6px` vai-e-volta) + ícone de **âncora/escudo pixelado** + badge **`PESO PESADO!`** + faísca nos pés (zero deslocamento de slot).
+  - **Reposicionar voluntário (`REPOSICIONAR` · `320ms`):** salto rápido e limpo sem *shake* (ação gratuita de turno mantém ritmo Sakurai).
+- **Estados `defeated` e `victory` (Delegados do Módulo `07`):**
+  - **`defeated`:** ao zerar HP (heróis e inimigos comuns), executa `hurt[0..3]` → trava em **`hurt[3]` tombado** (`rotate(-14deg)` ancorado em `baselineY`), dessaturação leve (`grayscale(45%) brightness(0.82)`) + partículas **`Zzz`** subindo em loop suave *(exceto `Don Bigode` Fase 2, que usa sua row 5 dedicada `defeat`)*.
+  - **`victory`:** nos sobreviventes do esquadrão vencedor, pulinho ritmado (`bounce` CSS de `6px` em `idle`/`special[0]`) + **estrelinhas douradas** no Canvas overlay (com jatos festivos de vapor nos escapamentos quando houver **Mecha de Lata** `fortaleza_lata`).
+
+### 3.3 Biblioteca de *Game Feel* ("Juice" Sakurai), VFX por Evento, Status, Perspectiva & Cue Sheet VIP *(Decisão 3 Fechada)*
+
+- **Assinaturas Globais de Impacto:**
+  - **Hit-flash CSS (sobre o `hurt` limpo dos 13 sprites de `07`):** `0–60ms` branco puro (`brightness(2.8) saturate(0)`) → `60–140ms` vermelho-impacto (`sepia(1) hue-rotate(-50deg) saturate(4)`).
+  - **3 Níveis de *Screen-Shake*:** `micro` (`±2px · 120ms`), `medio` (`±5px · 200ms`), `pesado` (`±9px · 320ms`) — reduzidos em `75%` sob `prefers-reduced-motion`.
+  - **Números Flutuantes Pixelados (Popups):** dano comum **Branco** com borda preta · Crítico/Combo **Dourado (`1.35×`)** com bounce elástico · Sangramento `Arranhado` **Carmesim** · Cura **Verde-esmeralda** · Pontos de Garra **Ciano/Ouro (`±N 🐾`)**.
+- **Tabela Mestre de Timings (`1x`) por `TipoEventoCombate`:**
+
+| `TipoEventoCombate` | Duração (`1x`) | *Hitstop* | *Shake* | Assinatura Visual |
+| :--- | :---: | :---: | :---: | :--- |
+| `ATAQUE` | `420ms` | `50ms` | `micro` | Dash curto + risco de garra SVG *(se `absorvidoPorTampa`: faísca aço + badge `TAMPA!`)* |
+| `CRITICO` | `560ms` | `90ms` | `medio` | Micro-zoom `1.04×` + corte dourado + faíscas + badge **`CRÍTICO!`** |
+| `ESQUIVA` | `380ms` | `0ms` | `—` | Salto lateral (`±18px`) + *afterimage* fantasma (`opacity: 0.4`) + badge **`ESQUIVOU!`** |
+| `HABILIDADE` (6 Jobs) | `680–820ms` | `80–90ms` | `medio` | **Guerreiro:** facho de poste + arco dourado + estilhaço de escudo · **Fortaleza (Mecha):** vapor/faísca + Lata Sônica com ondas SVG *(ou sardinha + solda na tampa se `<= 50%` HP)* · **Ninja:** puff de fumaça + corte em X + Inversão 180° · **Cavaleiro:** aura/rasgo carmesim + orbes de roubo de vida voltando ao ator · **Mago:** caldeirão + runas roxas/verdes sobre o alvo · **Sacerdote:** halo turquesa/ouro + corações/peixinhos *(ou raio dourado + auto-cura em Miar Sagrado)* |
+| `CURA` | `520ms` | `0ms` | `—` | Halo turquesa-dourado + corações/peixinhos subindo + popup verde *(+ brilho de purificação se limpou debuffs)* |
+| `AFIAR_GARRAS` | `420ms` | `0ms` | `—` | Faíscas no chão + `+2 🐾` + brilho `Pelo Blindado` *(Bombaim: faísca sem escudo · Fortaleza: solda `+1` carga na tampa)* |
+| `COCHILO_DA_TARDE` | `460ms` | `0ms` | `—` | Postura baixa relaxada + `Zzz` mornos + `+3 🐾` *(+ `+HP` verde no Persa / Sol do Dia)* |
+| `SUSTO` | `480ms` | `0ms` | `micro` | Exclamação **`!`** + salto vertical `-22px` *(Bombaim: arrepiado sem recuar · Fortaleza: flash metálico `CLANG!` + badge `BLINDADO!`)* |
+| `STATUS_TICK` / `STATUS_APLICADO` | `360ms` | `0ms` | `micro` *(tick)* | Pulso na cor do status + popup rápido sem quebrar o ritmo |
+| `CENARIO` / `RELIQUIA` / `HORA_DA_RACAO` / `TERRITORIO` / `VIZINHANCA` | `450–650ms` | `0ms` | `micro` *(ou `pesado` no latido do Chrono)* | Banner compacto no topo + partículas temáticas (*Hora da Ração* = pulso âmbar nas bordas; *Chrono* = onda sonora de latido + *bark line* `~2,2s` não-bloqueante) |
+
+- **VFX Persistentes dos 4 Status (Opção A — Clean & Legível, preservando a pixel art dos 13 heróis):**
+  - `Arranhado` (`SangramentoEffect`): `2–3` gotinhas carmesim sutis na base + risco vermelho no tick.
+  - `Adoentado` (`DoenteEffect`): `3` bolhinhas roxo-esverdeadas lentas subindo.
+  - `Arrepiado` (`FuriaEffect`): faíscas elétricas âmbar/vermelhas ao redor do corpo.
+  - `Pelo Blindado` (`EscudoPeloEffect`): contorno/hexágono ciano-prateado discreto (estilhaça em fragmentos ao ser quebrado pelo *Guerreiro*).
+- **Transições de Horário & Perspectiva:**
+  - **Dia → Noite (`650ms`):** filtro azul-índigo suave (mantendo contraste do `bombaim` preto via reflexos azul-petróleo!) + cones quentes de poste/janela + `10–15` vaga-lumes pixelados lentos no Canvas.
+  - **Noite → Dia (`550ms`):** clarão dourado matinal suave + raios de sol oblíquos sutis + encerramento dos vaga-lumes.
+  - **Toggle `Lente Felina 🐾 ↔ Lente Humana 🪟` (`260ms`, não-bloqueante, utilizável a qualquer instante):** vinheta épica dourada ↔ moldura cotidiana de "janela da vizinhança" + estalo óptico leve + atualização instantânea de badges, cut-ins e log.
+- **Integração 100% Fiel ao Cue Sheet VIP de Don Bigode (`11`):**
+  - *Carga do Rei (`especialPronto === true`, `>= 3` Garra):* `charge` (row 1) + pulso roxo/dourado sob as patas.
+  - *Miado do Chefão (Fase 1):* `special` (row 3) + onda roxa + *hitstop* `90ms` + *shake* médio + nuvem `Adoentado`.
+  - *Transição Fase 2 (`MUDANCA_FASE` — única pausa modal):* `t=0ms` *hitstop* `130ms` + estilhaço SVG do selo `50%` → `t=130–700ms` escurecimento + *shake* pesado + `transform` (row 5) → `t=700ms` modal `boss_vip` (`don-bigode-furia.png`) → confirmação: flash púrpura/carmesim `250ms` trocando spritesheet para `don-bigode-fase2.png` + aura permanente ligada.
+  - *Miado do Rei Furioso (Fase 2):* `special` (row 3) + corte em X carmesim + *hitstop* `110ms` + *shake* pesado + Inversão de Flanco 180°.
+  - *Derrota → Epílogo:* `combo_final_quarteirao` (`1750ms`) → `defeat` (row 5) → feixe de luz dourada da porta da cozinha na Batida 2 → vinheta `16:9` `epilogo-oncinha-sardinha.png`.
+
+### 3.4 Arquitetura POO/UI do `SequenciadorCombate` & Handoff de Gatilhos Sonoros (`12`) *(Decisão 4 Fechada)*
+
+- **Separação Estrita POO (`src/domain/` — Zero DOM/CSS/Audio):**
+  - `src/domain/battle/CatalogoCombos.ts`: catálogo puro com `CodigoComboDuplo` (os `6` IDs oficiais), lookup simétrico `resolverCombo(jobA, jobB)` e geração de textos bilíngues (`mensagem` Felina × `mensagemHumana`).
+  - **Extensão cirúrgica em `EventoCombate`** (`src/domain/types/CombateTypes.ts`): 5 campos opcionais retrocompatíveis — `iniciadorComboId?: number`, `comboId?: CodigoComboDuplo`, `comboNome?: string`, `absorvidoPorTampa?: boolean`, `quebrouEscudo?: boolean` *(elimina parsing frágil de strings na UI e preserva 100% dos 39+ testes Vitest!)*.
+- **Motor de Fila & VFX na Camada de UI (`src/ui/vfx/` — 4 módulos enxutos):**
+  1. **`SequenciadorCombate`:** consome `readonly EventoCombate[]` em fila assíncrona cancelável (`reproduzirLote(eventos, contextoPalco)` + `pularAtual()`), suportando **`VelocidadeAnimacao = "1x" | "2x" | "instantaneo"`**:
+     - **Botão de velocidade na barra da batalha (`09`):** alterna em ciclo direto **`1x → 2x → Instantâneo`** (padrão `1x`; além de skip imediato com clique/Espaço durante cut-ins!).
+     - Em `2x`, divide durações por `2` mantendo *hitstop* mínimo legível (`≥ 40ms`).
+     - Em `"instantaneo"`, aplica o estado final imediatamente *(preservando apenas a pausa modal única da Fase 2 de Don Bigode no Ato V e a entrega ao Epílogo)*.
+     - Agrupa `HABILIDADE`/`CRITICO` + `PULO_EM_BANDO` sem pausa morta e detecta o golpe letal em `GatoChefe` Fase 2 para disparar `combo_final_quarteirao`.
+     - Consome do Módulo `09` apenas a interface **`ContextoPalco`** (`obterCoordenadaSlot(gatoId)`, `obterElementoSprite(gatoId)`, `aplicarShake(nivel)`, `abrirModalFase2()`), mantendo `09` e `10` desacoplados.
+  2. **`ControladorSpritesheet`:** lê `spriteSheetSpec` (`4×4` `640×640`) ou `sheetOverride` (`6×6` `1536×1536`) do `manifest.json` usando `gato.spriteVarianteId` polimórfico + `import.meta.env.BASE_URL` (**zero `instanceof`** na UI!).
+  3. **`MotorParticulasCanvas`:** 1 `<canvas>` 2D overlay com pool fixo (`≤ 80` partículas quadradas `2×2`–`4×4` px) e loop `requestAnimationFrame` auto-suspenso quando ocioso (`0%` CPU parada).
+  4. **`RenderizadorCutIn` + `FabricaSvgVfx`:** monta overlays de cut-in (`heroi-<spriteVarianteId>.png`) e formas SVG `crispEdges`, disparando callbacks injetados `onSfx(sfxId)` nos timestamps exatos.
+- **Catálogo Fechado de `20` Gatilhos Sonoros de Combate & VFX (Handoff Módulo `12` — timestamps `1x`):**
+
+| Grupo | `sfxId` | Gatilho / Timestamp (`1x`) |
+| :--- | :--- | :--- |
+| **Combate Base (`7`)** | `sfx_ataque_arranhao` | `t=180ms` impacto de `ATAQUE` |
+| | `sfx_critico_impacto` | `t=220ms` junto ao *hitstop* `90ms` de `CRITICO` |
+| | `sfx_esquiva_whoosh` | `t=80ms` salto lateral de `ESQUIVA` |
+| | `sfx_tampa_clang` | `t=180ms` `absorvidoPorTampa` ou bloqueio metálico de `SUSTO` na `fortaleza_lata` |
+| | `sfx_escudo_quebrado` | `t=240ms` estilhaço de `Pelo Blindado` (`quebrouEscudo`) |
+| | `sfx_afiar_garras` | `t=120ms` faíscas de `AFIAR_GARRAS` |
+| | `sfx_cochilo_ronrono` | `t=100ms` início de `COCHILO_DA_TARDE` |
+| **Especiais & Movimento (`7`)** | `sfx_especial_corte` | `t=260ms` especiais cortantes (`guerreiro_luz_poste`, `cavaleiro_sombrio_beco`, `ninja_telhado`) |
+| | `sfx_especial_lata_sonica` | `t=260ms` `Revirar a Lixeira` (vapor Mecha + Lata Sônica) |
+| | `sfx_especial_magia` | `t=240ms` `Sexta-Feira 13` / aplicação de `Adoentado` |
+| | `sfx_cura_sache` | `t=180ms` `CURA` / `Bênção do Sachê` |
+| | `sfx_susto_miado` | `t=60ms` `SUSTO` com exclamação `!` |
+| | `sfx_inversao_flanco` | `t=120ms` arco `180°` (`inverterFlancoAlvo: true`) e `REPOSICIONAR` |
+| | `sfx_peso_pesado` | `t=60ms` batida grave de resistência *Peso Pesado* (Maine Coon / Don Bigode) |
+| **Combos, Perspectiva & Vitória (`6`)** | `sfx_combo_cutin` | `t=0ms` fanfarra rápida na entrada do cut-in (*Pulo em Bando* / 6 Combos Nomeados) |
+| | `sfx_combo_impacto` | `t=650ms` impacto sincronizado do Combo Nomeado (`t=520ms` no Padrão) |
+| | `sfx_combo_final_fanfarra` | `t=0ms` + impacto épico `t=1050ms` no `combo_final_quarteirao` contra Don Bigode |
+| | `sfx_turno_dia_noite` | `t=0ms` transição `Dia ↔ Noite` (`CicloDiaNoite`) |
+| | `sfx_troca_lente` | `t=0ms` clique óptico no toggle `Lente Felina ↔ Humana` |
+| | `sfx_vitoria_fanfarra` | `t=0ms` entrada no estado `victory` *(**suprimido no Ato V contra Don Bigode** para preservar o acorde suspenso + `sfx_record_scratch` da Batida 1→2 do Epílogo `11`; toca normalmente no Desafio 5 e demais lutas!)* |
+
+  - *Preservação total do Cue Sheet VIP (`06`/`11`):* os `10` SFX VIP/Epílogo (`sfx_chefe_carga`, `sfx_miado_chefao`, `sfx_selo_quebrado`, `sfx_fase2_despertar`, `sfx_miado_rei_furioso`, `sfx_record_scratch`, `sfx_porta_creeak`, `sfx_passos_crianca`, `sfx_brilho_sardinha`, `sfx_latido_chrono_feliz`) são acionados exatamente pelos mesmos IDs congelados.
+- **Resumo de Handoffs Fechados:**
+  - **`01` (Sistema de Batalha):** `CatalogoCombos` em `src/domain/battle/` + 5 campos opcionais em `EventoCombate`, zero alteração numérica.
+  - **`09` (Tela de Batalha):** ciclo `1x → 2x → Instantâneo` na barra superior, interface `ContextoPalco`, `ControladorSpritesheet` polimórfico e overlay de `<canvas>` + cut-in.
+  - **`12` (Direção de Áudio):** catálogo fechado de `20` SFX de combate/VFX com timestamps exatos + regra de supressão da fanfarra de vitória no Ato V.
+  - **`15` (QA/POO):** testes Vitest para `CatalogoCombos` (simetria `(A,B)===(B,A)` e fallback), metadados opcionais em `EventoCombate` (`iniciadorComboId`, `comboId`, `absorvidoPorTampa`, `quebrouEscudo`) e `SequenciadorCombate` em modo `"instantaneo"`.
+
+---
+
+## 4. Contratos Que Este Módulo Consome e Produz
+
+- **Consome:** tipos de `EventoCombate` (`01`), `spriteSheetSpec` e retratos (`07`), coordenadas de palco (`09`), Cue Sheet VIP de Don Bigode (`11`).
 - **Produz:**
-  - Catálogo fechado de **Combos Duplos Nomeados** (`comboId`, par de `CodigoJobGato`, nome Felino, descrição Humana, cor do cut-in e sequência temporal em milissegundos).
-  - Especificação técnica do motor de fila de animações (`SequenciadorCombate` em `src/ui/` — consome `EventoCombate[]` em sequência limpa, suportando velocidades `1x`, `2x` e `Instantâneo`).
-  - Lista de gatilhos sonoros sincronizados frame-a-frame para o Módulo `12` (Áudio).
+  - Catálogo fechado de **Combos Duplos Nomeados** + **Combo Final** (`CatalogoCombos` em `src/domain/battle/CatalogoCombos.ts`, zero DOM).
+  - Especificação técnica do motor de fila de animações (`SequenciadorCombate` em `src/ui/vfx/` — consome `EventoCombate[]` em sequência limpa, suportando velocidades `1x`, `2x` e `Instantâneo`).
+  - Biblioteca de timings (ms), VFX leves, estados `defeated`/`victory`, Inversão 180° e lista de gatilhos sonoros sincronizados frame-a-frame para o Módulo `12` (Áudio).
 
 ---
 
-## 4. Decisões Pendentes para Chat Focado
+## 5. Decisões Pendentes para Chat Focado
 
-- [ ] **Combos Duplos Nomeados são puramente visuais/narrativos sobre o *Pulo em Bando* ou ganham um micro-bônus mecânico** (ex.: `+10%` dano ou frase especial na Lente Humana)?
-- [ ] **Lista final de 4 a 6 combos nomeados** (cobrindo duplas de Infantaria e duplas de Retaguarda para recompensar formações criativas!).
-- [ ] **Tecnologia dos VFX:** 100% CSS + SVG pixelado + Canvas leve em overlay (zero dependência pesada, super leve para GitHub Pages)?
-- [ ] **Animação de Inversão de Flanco 180° (`Ninja` e `Don Bigode`):** os dois gatos trocam de posição com arco de salto no ar e seta giratória?
+- [x] **Combos Duplos Nomeados são puramente visuais/narrativos sobre o *Pulo em Bando* ou ganham um micro-bônus mecânico** — fechada em `3.1` (Opção A: puramente visuais/narrativos + metadados POO limpos em `EventoCombate`, zero alteração no balanceamento de `01`).
+- [x] **Lista final de 4 a 6 combos nomeados (+ Combo Final contra Don Bigode)** — fechada em `3.1`: 6 combos cobrindo todos os 6 Jobs (`Infantaria` + `Retaguarda`) + fallback padrão + `combo_final_quarteirao` (*Patada Suprema do Quarteirão*) no golpe letal em Don Bigode.
+- [x] **Tecnologia dos VFX:** fechada em `3.2` (Opção A — híbrido leve zero dependências: CSS Keyframes + SVG pixelado `crispEdges` + 1 `<canvas>` 2D overlay com pool ≤ `80` partículas + `prefers-reduced-motion`).
+- [x] **Coreografia de Cut-ins, Inversão de Flanco 180° (`Ninja` e `Don Bigode`) e estados `defeated`/`victory`:** fechada em `3.2` (Combo Nomeado `1150ms`, Padrão `900ms`, Combo Final `1750ms`, Inversão `520ms` / *Peso Pesado* `280ms` / Reposicionar `320ms`, `defeated` `hurt[3]+Zzz` e `victory` `bounce+estrelinhas`).
+- [x] **Tabela completa de *Game Feel* ("Juice" Sakurai), VFX por evento, transições Dia↔Noite/Lente e Cue Sheet VIP (`11`):** fechada em `3.3` (Hit-flash `60+80ms`, 3 níveis de shake, tabela de timings por `TipoEventoCombate`, status clean Opção A, Dia↔Noite `650/550ms`, Lente `260ms` e Cue Sheet VIP `11` preservado).
+- [x] **Arquitetura do `SequenciadorCombate` (`src/ui/vfx/*`) e tabela de gatilhos SFX para o Módulo `12`:** fechada em `3.4` (`CatalogoCombos` + 5 metadados opcionais em `EventoCombate`, 4 módulos enxutos em `src/ui/vfx/`, ciclo `1x → 2x → Instantâneo`, interface `ContextoPalco`, `20` SFX sincronizados + regra do Epílogo no Ato V).
 
 ---
 
-## 5. Critério de Pronto (DoD)
+## 6. Critério de Pronto (DoD)
 
-- [ ] Tabela de timings (ms), cut-ins, partículas e combos nomeados documentada.
-- [ ] Sincronização garantida com `09-tela-batalha.md` e `12-direcao-audio.md`.
-- [ ] Status atualizado em `00-INDICE-MESTRE.md`.
+- [x] Tabela de timings (ms), cut-ins, partículas e combos nomeados documentada.
+- [x] Sincronização garantida com `01-sistema-batalha.md`, `09-tela-batalha.md` e `12-direcao-audio.md`.
+- [x] Status atualizado para `APROVADO` em `00-INDICE-MESTRE.md`.
