@@ -33,12 +33,12 @@
 | **05** | B · Narrativa | Design das Missões Secundárias | [05-missoes-secundarias.md](./05-missoes-secundarias.md) | `v1.0.0` | `APROVADO` | `01`, `03`, `04` | `01`, `04`, `06`, `08`, `11`, `13`, `15` |
 | **06** | B · Narrativa | NPCs, Retratos & Diálogos | [06-npcs-retratos-dialogos.md](./06-npcs-retratos-dialogos.md) | `v1.0.0` | `APROVADO` | `03`, `04`, `05`, `11` | `07`, `08`, `09`, `11`, `13` |
 | **07** | C · Arte & UX | Arte, Retratos & Sprites dos Heróis | [07-arte-retratos-sprites-herois.md](./07-arte-retratos-sprites-herois.md) | `v1.0.0` | `APROVADO` | `01`, `06` | `09`, `10`, `13` |
-| **08** | C · Arte & UX | Design & Arte do Mapa-Múndi (Bairro) | [08-mapa-mundi.md](./08-mapa-mundi.md) | `v1.0.0` | `EM_PROGRESSO` | `02`, `03`, `04`, `05`, `06` | `13`, `15` |
-| **09** | C · Arte & UX | Design & Arte da Tela de Batalha | [09-tela-batalha.md](./09-tela-batalha.md) | `v1.0.0` | `EM_PROGRESSO` | `01`, `06`, `07`, `10`, `11`, `13` | `15` |
+| **08** | C · Arte & UX | Design & Arte do Mapa-Múndi (Bairro) | [08-mapa-mundi.md](./08-mapa-mundi.md) | `v1.0.0` | `EM_PROGRESSO` | `02`, `03`, `04`, `05`, `06`, `12` | `13`, `15` |
+| **09** | C · Arte & UX | Design & Arte da Tela de Batalha | [09-tela-batalha.md](./09-tela-batalha.md) | `v1.0.0` | `EM_PROGRESSO` | `01`, `06`, `07`, `10`, `11`, `12`, `13` | `15` |
 | **10** | C · Arte & UX | Animações de Combos, VFX & Game Feel | [10-animacoes-combos-vfx.md](./10-animacoes-combos-vfx.md) | `v1.0.0` | `APROVADO` | `01`, `07`, `09`, `11` | `09`, `12` |
 | **11** | C · Arte & UX | Chefe Final — Don Bigode (Módulo VIP) | [11-chefe-final-don-bigode.md](./11-chefe-final-don-bigode.md) | `v1.0.0` | `APROVADO` | `01`, `04`, `05`, `06` | `01`, `09`, `10`, `12`, `15` |
-| **12** | C · Arte & UX | Direção de Áudio (BGM, SFX & Epílogo) | [12-direcao-audio.md](./12-direcao-audio.md) | `v1.0.0` | `PLANEJAMENTO` | `03`, `04`, `10`, `11` | `08`, `09`, `13` |
-| **13** | C · Arte & UX | UI/UX Global, Menus & Design System | [13-ui-ux-menus-design-system.md](./13-ui-ux-menus-design-system.md) | `v1.0.0` | `PLANEJAMENTO` | `01`, `02`, `03`, `05`, `06`, `07`, `08` | `09`, `15` |
+| **12** | C · Arte & UX | Direção de Áudio (BGM, SFX & Epílogo) | [12-direcao-audio.md](./12-direcao-audio.md) | `v1.0.0` | `APROVADO` | `03`, `04`, `10`, `11` | `08`, `09`, `13` |
+| **13** | C · Arte & UX | UI/UX Global, Menus & Design System | [13-ui-ux-menus-design-system.md](./13-ui-ux-menus-design-system.md) | `v1.0.0` | `PLANEJAMENTO` | `01`, `02`, `03`, `05`, `06`, `07`, `08`, `12` | `09`, `15` |
 | **14** | D · Técnico | Multiplayer Online & Vizinhança Interativa | [14-multiplayer-online-vizinhanca.md](./14-multiplayer-online-vizinhanca.md) | `v1.0.0` *(Local)* / `v1.1+` *(Online)* | `EM_PROGRESSO` | `01`, `02` | `09`, `13`, `15` |
 | **15** | D · Técnico | Governança POO, Escopo & QA | [15-governanca-poo-escopo-qa.md](./15-governanca-poo-escopo-qa.md) | `v1.0.0` | `EM_PROGRESSO` | Todos (`01`–`14`) | Entrega `v1.0.0` |
 
@@ -96,6 +96,9 @@ flowchart LR
   M10 --> M12
   M11 --> M12
   M04 --> M12
+  M12 --> M08
+  M12 --> M09
+  M12 --> M13
   M08 --> M13
   M02 --> M13
   M05 --> M13
@@ -150,6 +153,7 @@ flowchart LR
   - `missaoSecundariaId` *(5 oficiais `v1.0.0` — Módulo `05` APROVADO)*: `side_rua_templo_ferro`, `side_grama_desforra_varal`, `side_baldio_opera_rival`, `side_corrego_leviata_sardinha`, `side_quintal_tregua_cerbero`.
   - `minigameId` *(6 oficiais `v1.0.0` — Módulo `03` APROVADO)*: `mini_corrida_latas`, `mini_treino_malhado`, `mini_vigilia_soneca`, `mini_rebatida_beco`, `mini_serenata_telhado`, `mini_pesca_corrego`.
   - `comboId` *(6 duplos nomeados + 1 finisher final `v1.0.0` — Módulo `10` APROVADO)*: `combo_guerreiro_ninja`, `combo_guerreiro_fortaleza`, `combo_cavaleiro_ninja`, `combo_cavaleiro_fortaleza`, `combo_mago_sacerdote`, `combo_mago_ninja` + `combo_final_quarteirao` *(finisher visual contra Don Bigode Fase 2)*.
+  - `bgmId` *(7 trilhas Web Audio API 100% procedural `v1.0.0` — Módulo `12` APROVADO)*: `bgm_mapa_bairro`, `bgm_batalha_comum`, `bgm_minigame_geral`, `bgm_serenata_telhado`, `bgm_chefe_fase1`, `bgm_chefe_fase2`, `bgm_epilogo_cozinha` (+ catálogo fechado de `58` `sfxId` e `7` perfis vocais + narrador em `12-direcao-audio.md`, zero arquivos externos obrigatórios).
   - `retratos`: `public/assets/retratos/<id>-<expressao>.png` (`160×160`) registrados no `public/assets/manifest.json`.
   - `vinhetas`: `public/assets/vinhetas/<id>.png` (`1280×720`, ex.: `epilogo-oncinha-sardinha.png`) registradas no `public/assets/manifest.json`.
 
@@ -228,3 +232,8 @@ Regras deste chat:
 | 2026-12-05 | `10`, `00` | Decisão 3 fechada: biblioteca completa de *Game Feel* Sakurai (hit-flash `60+80ms` sobre `hurt` limpo, 3 níveis de shake, popups coloridos, timings `1x` por `TipoEventoCombate` cobrindo os 6 Especiais + Mecha de Lata), VFX clean dos 4 Status (Opção A), transições Dia↔Noite (`650/550ms`) e Lente (`260ms` não-bloqueante) e integração exata com o Cue Sheet VIP de Don Bigode (`11`). |
 | 2026-12-05 | `10`, `00`, `01`, `09`, `12` | **Módulo `10` APROVADO (Decisão 4 fechada):** especificadas a extensão POO cirúrgica (`CatalogoCombos` em `src/domain/battle/` + 5 metadados opcionais em `EventoCombate`, zero DOM e zero alteração numérica), a arquitetura em `src/ui/vfx/*` (`SequenciadorCombate` com ciclo `1x → 2x → Instantâneo`, `ControladorSpritesheet` polimórfico, `MotorParticulasCanvas` ≤ 80 partículas, `RenderizadorCutIn` + `FabricaSvgVfx`, interface `ContextoPalco`) e o catálogo fechado de `20` SFX de combate/VFX sincronizados (suprimindo `sfx_vitoria_fanfarra` no Ato V para preservar o corte seco do Epílogo `11`); IDs `combo_*` oficializados na Seção 4.3 e handoffs propagados para `01`, `09` e `12`. |
 | 2026-12-05 | `00`, `15` | **Auditoria QG do Módulo `10`:** validados o zero impacto numérico em *Pulo em Bando*, o reuso direto de `ResultadoDano.absorvidoPorTampa` e `removerEfeitoPorId("escudo_pelo")` para eliminar string-parsing na UI, os `20` SFX + preservação dos `10` cues VIP de `11`, e sincronizados escopo e cobertura Vitest em `15-governanca-poo-escopo-qa.md`. |
+| 2026-12-05 | `12`, `00` | Decisão 1 fechada: estratégia **100% Web Audio API Procedural (Chiptune 16-bit + SFX em TypeScript, zero arquivos externos/dependências)** e mapa oficial das **7 `CodigoBgm`** (`bgm_mapa_bairro`, `bgm_batalha_comum` com modulação Dia↔Noite + `+8%` BPM na *Hora da Ração*, `bgm_minigame_geral`, `bgm_serenata_telhado` sincronizada à partitura do Karaoke `03`, `bgm_chefe_fase1`, `bgm_chefe_fase2` e `bgm_epilogo_cozinha`). |
+| 2026-12-05 | `12`, `00` | Decisão 2 fechada: catálogo unificado de **`58` `CodigoSfx`** (`20` Combate `10` + `10` VIP/Epílogo `11` + `15` Minigames `03` + `13` UI/Side Quests/Foreshadowing/Chrono/Hora da Ração), **7 perfis de blip vocal** cobrindo todos os `19` NPCs + narrador e proteção anti-clipping (`DynamicsCompressorNode`, debounce `45/65ms`, teto de `6` vozes e colapso em `Instantâneo`). |
+| 2026-12-05 | `12`, `00` | Decisão 3 fechada: controle compacto `Som/Mudo` (atalho `M`) + mini-popover `Música (65%)` / `Efeitos (85%)` com persistência retrocompatível `volumeMusica`/`volumeSfx` em `PersistenciaService` (`versao: 1`), desbloqueio lazy de `AudioContext` + auto-pausa `visibilitychange`, *ducking* automático (`45%/70%`), modulação Dia↔Noite em batalha e cortes secos *sample-accurate* da Fase 2 e Epílogo (`250ms` silêncio). |
+| 2026-12-05 | `12`, `00` | **Módulo `12` APROVADO (Decisão 4 fechada — Onda 2 100% Fechada!):** especificada arquitetura enxuta em `src/ui/audio/` (`AudioTypes`, `CatalogoAudio`, `SintetizadorSfx`, `SequenciadorBgm` com *lookahead* sem jitter, `AudioService` + `AudioServiceNulo`, zero DOM/Audio em `src/domain/` e zero arquivos externos mantendo `64/64` assets visuais no `manifest.json`), contrato completo de `IControladorAudio`, plano de testes Vitest sem DOM, `bgmId` oficializados na Seção 4.3 e handoffs fechados para `08`, `09`, `13` e `15`. |
+| 2026-12-05 | `00`, `08`, `09`, `13`, `15` | **Auditoria QG do Módulo `12` (Onda 2 100% Fechada!):** validada contagem exata (`7` BGMs, `58` SFX, `19/19` NPCs mapeados incluindo `npc_gatinho` + narrador, zero dependências externas, `DynamicsCompressorNode`, *lookahead* sem jitter e retrocompatibilidade `volumeMusica`/`volumeSfx`); propagados handoffs de áudio para `08`, `09`, `13` e `15`. |

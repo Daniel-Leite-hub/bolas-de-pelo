@@ -3,7 +3,7 @@
 - **Núcleo:** C · Arte, Interface, Espetáculo & Áudio
 - **Status:** `EM_PROGRESSO` *(`mapa-bairro.png` 1280×720 final e `hubNodesNormalized` prontos; ciclo Dia/Noite removido do Mapa-Múndi pelo Módulo `06`; falta design de interação e sub-pins dos 19 NPCs / 5 Side Quests / 6 Minigames)*
 - **Versão Alvo:** `v1.0.0`
-- **Depende de:** `02-arquitetura-outros-modos.md`, `03-design-minigames.md`, `04-historia-missao-principal.md`, `05-missoes-secundarias.md`, `06-npcs-retratos-dialogos.md`
+- **Depende de:** `02-arquitetura-outros-modos.md`, `03-design-minigames.md`, `04-historia-missao-principal.md`, `05-missoes-secundarias.md`, `06-npcs-retratos-dialogos.md`, `12-direcao-audio.md`
 - **Alimenta:** `13-ui-ux-menus-design-system.md`, `15-governanca-poo-escopo-qa.md`
 - **Arte Vinculada:** `public/assets/cenarios/mapa-bairro.png`, `public/assets/manifest.json` (`cenarios.mapa-bairro.hubNodesNormalized`)
 
@@ -58,7 +58,7 @@ O Mapa-Múndi é o **coração vivo do jogo** — inspira-se em *Super Mario Wor
 
 ## 3. Contratos Que Este Módulo Consome e Produz
 
-- **Consome:** `hubNodesNormalized` do `manifest.json`, estados da Campanha (`04`), lista de Side Quests (`05`), lista de Minigames (`03`), lista de NPCs posicionados (`06`), fluxo dos outros modos (`02`).
+- **Consome:** `hubNodesNormalized` do `manifest.json`, estados da Campanha (`04`), lista de Side Quests (`05`), lista de Minigames (`03`), lista de NPCs posicionados (`06`), fluxo dos outros modos (`02`) e trilha/SFX do Módulo `12` (`bgm_mapa_bairro` sem modulação Dia/Noite, `sfx_ui_clique`/`sfx_ui_confirmar`, `sfx_missao_aceita`/`sfx_missao_concluida` e `sfx_derrota_fuga` na *Fuga pra Varanda*).
 - **Produz:**
   - Mapa de camadas (Fundo → Trilhas SVG entre nós → Efeito Dia/Noite → Pins interativos → Tooltip/Card de Território → Barra superior de navegação).
   - Especificação de arte complementar (ícones de pins, avatar/peão do esquadrão no mapa, versão ou shader CSS de Noite).

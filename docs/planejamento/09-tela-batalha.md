@@ -3,7 +3,7 @@
 - **Núcleo:** C · Arte, Interface, Espetáculo & Áudio
 - **Status:** `EM_PROGRESSO` *(**64/64 assets visuais `"final"`** prontos em `public/assets/manifest.json` — 5 cenários `1280×720`, 13 spritesheets heróis `640×640`, 2 boss sheets `1536×1536` e 42 retratos `160×160`; falta fechar layout UX/HUD e coordenadas da Arena 2×2)*
 - **Versão Alvo:** `v1.0.0`
-- **Depende de:** `01-sistema-batalha.md`, `06-npcs-retratos-dialogos.md`, `07-arte-retratos-sprites-herois.md`, `10-animacoes-combos-vfx.md`, `11-chefe-final-don-bigode.md`, `13-ui-ux-menus-design-system.md`
+- **Depende de:** `01-sistema-batalha.md`, `06-npcs-retratos-dialogos.md`, `07-arte-retratos-sprites-herois.md`, `10-animacoes-combos-vfx.md`, `11-chefe-final-don-bigode.md`, `12-direcao-audio.md`, `13-ui-ux-menus-design-system.md`
 - **Alimenta:** `15-governanca-poo-escopo-qa.md`
 - **Arte/Código Vinculados:** `public/assets/cenarios/{rua-das-casas,area-gramada,terreno-baldio,pequeno-corrego,quintal-do-cachorro}.png`, `public/assets/manifest.json`, `src/domain/modes/ModoBatalha.ts`
 
@@ -23,7 +23,7 @@
 1. **Topo — Barra de Ritmo & Perspectiva:**
    - **Timeline *Sora no Kiseki*:** retratos ordenados do gato atual + próximos 5 turnos (reagindo ao vivo a debuffs/terrenos!).
    - **Indicador de Rodada + Ciclo Dia/Noite** (quantas rodadas faltam para virar o horário + alerta de *Hora da Ração* quando ativa).
-   - **Toggle Global `Lente Felina 🐾 ↔ Lente Humana 🪟`** (`260ms`, não-bloqueante) + botão **`Velocidade (1x / 2x / Instantâneo)`** (`10` — padrão `1x`, com skip de cut-ins por clique/Espaço) + `Som/Mudo`.
+   - **Toggle Global `Lente Felina 🐾 ↔ Lente Humana 🪟`** (`260ms`, não-bloqueante) + botão **`Velocidade (1x / 2x / Instantâneo)`** (`10` — padrão `1x`, com skip de cut-ins por clique/Espaço) + **Controle Compacto `Som/Mudo` (`M`) + Mini-Popover `Música`/`Efeitos`** (`12`).
 2. **Centro — Palco 2×2 (`16:9` sobre o Cenário):**
    - **Lado Esquerdo (Aliados):** 2 slots de `Retaguarda` (mais à esquerda) + 2 slots de `Infantaria` (centro-esquerda).
    - **Lado Direito (Inimigos):** 2 slots de `Infantaria` (centro-direita) + 2 slots de `Retaguarda` (mais à direita) — ou **Slot VIP do Chefão Don Bigode (`11`)** com suporte a `sheetOverride` do `manifest.json` (`1536×1536`, `6×6` células `256×256`, `baselineY: 232`, `1.6×` maior que heróis, `6` linhas: `idle`, `charge`, `attack`, `special`, `hurt`, `transform`/`defeat`), alternando automaticamente para `charge` (row 1) quando `especialPronto === true` (`>= 3` Garra) e trocando para `don-bigode-fase2.png` via `spriteVarianteId` polimórfico!
@@ -43,7 +43,7 @@
 
 ## 3. Contratos Que Este Módulo Consome e Produz
 
-- **Consome:** `ModoBatalha`, `PainelLenteHumana`, `EventoCombate`, spritesheets (`07`), efeitos/combos (`10`), HUD especial do Chefe (`11`), Design System (`13`).
+- **Consome:** `ModoBatalha`, `PainelLenteHumana`, `EventoCombate`, spritesheets (`07`), efeitos/combos (`10`), HUD especial do Chefe (`11`), `IControladorAudio`/`AudioService` (`12` — conectado a `SequenciadorCombate.onSfx` com `tocarLoteInstantaneo` em `Instantâneo`, `definirPeriodo` e `definirHoraDaRacao` em `bgm_batalha_comum`, `sfx_latido_chrono`, supressão de `sfx_vitoria_fanfarra` no Ato V e Cue Sheet VIP `11`), e Design System (`13`).
 - **Produz:**
   - Wireframe definitivo da tela de batalha (desktop `1280×720+` e breakpoint responsivo).
   - Coordenadas normalizadas dos 4+4 slots da arena 2×2 sobre os fundos `1280×720` (evitando cobrir elementos-chave da arte dos cenários!).

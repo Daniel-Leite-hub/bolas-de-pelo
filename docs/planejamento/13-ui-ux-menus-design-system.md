@@ -3,7 +3,7 @@
 - **Núcleo:** C · Arte, Interface, Espetáculo & Áudio
 - **Status:** `PLANEJAMENTO` *(**64/64 assets visuais `"final"`** já disponíveis em `public/assets/manifest.json`, incluindo os 42 retratos `160×160`; substituirá o placeholder atual de `src/main.ts` e `src/styles/main.css` na Fase 4)*
 - **Versão Alvo:** `v1.0.0`
-- **Depende de:** `01-sistema-batalha.md`, `02-arquitetura-outros-modos.md`, `03-design-minigames.md`, `05-missoes-secundarias.md`, `06-npcs-retratos-dialogos.md`, `07-arte-retratos-sprites-herois.md`, `08-mapa-mundi.md`
+- **Depende de:** `01-sistema-batalha.md`, `02-arquitetura-outros-modos.md`, `03-design-minigames.md`, `05-missoes-secundarias.md`, `06-npcs-retratos-dialogos.md`, `07-arte-retratos-sprites-herois.md`, `08-mapa-mundi.md`, `12-direcao-audio.md`
 - **Alimenta:** `09-tela-batalha.md`, `15-governanca-poo-escopo-qa.md`
 - **Código Alvo:** `src/main.ts`, `src/styles/*`, `src/ui/components/*`, `src/ui/views/*`
 
@@ -16,7 +16,7 @@
 2. **Barra Superior Persistente:**
    - Navegação limpa (`Mapa do Bairro`, `Meus Gatos`, `Missões & Minigames`, `Desafios`, `Ranking`).
    - **Toggle Global `Lente Felina ↔ Lente Humana`** (sincronizado com `GerenciadorJogo`).
-   - **Toggle `Som / Mudo`** (`AudioService`).
+   - **Controle Compacto de Áudio (`12`):** botão **`Som ↔ Mudo`** (atalho `M` fora de inputs) + botão lateral abrindo **mini-popover** com 2 sliders independentes (**Música** default `65%`, **Efeitos** default `85%`), sincronizado com `AudioService` e `PersistenciaService`.
 3. **Tela de Cadastro & Inspeção de Gatos (Vitrine da ADR-015 — 13 Combinações Blindadas):**
    - Seleciona 1 das **6 Raças** → exibe os **7 atributos base**, Bônus Sakurai e Fraqueza Cômica.
    - **Filtra/destaca automaticamente apenas as 2–3 Classes permitidas** via `listarJobsPermitidosParaRaca(codigoRaca)`, mostrando o **preview do sprite exato (`spriteVarianteId`)** e explicando com humor por que as demais estão bloqueadas!
@@ -26,9 +26,9 @@
    - *Relíquias Conquistadas*, *Recordes de Minigames (`03`)*, *Ranks S/A/B dos 5 Desafios* e *Placar de Vitórias dos Gatos*.
 5. **Caixa de Diálogo JRPG Reutilizável (`06` / `11` — alimentada por `SessaoDialogo`):**
    - Retrato `160×160` expressivo com **Moldura Reativa à Lente** (5 temas Felinos: `aliado_bairro`, `imperio`, `boss_vip`, `morador_homenagem`, `easter_egg_dq` ↔ cartão polaroid/crachá Humano), micro-animações CSS por expressão (`feliz`, `dramatico`/`furia`, `sardinha`), brasão SVG para o Narrador Épico e trava anti-spoiler de **Oncinha** via `NpcBairro.obterTitulo()`.
-   - Suporte a escolhas fechadas DQ3 (`opcoesResposta`), efeito máquina de escrever suave (clique acelera / pula) e botão inline para alternar **Lente Felina ↔ Humana** no meio da fala!
+   - Suporte a escolhas fechadas DQ3 (`opcoesResposta`), efeito máquina de escrever suave (clique acelera / pula) com **`tocarBlipNpc(npcId?, expressao?)`** (`7` perfis vocais + narrador) e **`aplicarDucking("dialogo")`** (`70%` BGM — contrato `12`), e botão inline para alternar **Lente Felina ↔ Humana** no meio da fala!
 6. **Sistema Global de Toasts de Exceções POO:**
-   - Captura todas as **7 subclasses de `DominioError`** com ícone distinto, título claro e texto amigável (sem `alert()` nativo nem crashes no console).
+   - Captura todas as **7 subclasses de `DominioError`** com ícone distinto, título claro, som **`sfx_ui_erro_dominio`** (`12`) e texto amigável (sem `alert()` nativo nem crashes no console).
 
 ---
 
