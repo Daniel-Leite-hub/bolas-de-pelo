@@ -40,7 +40,7 @@ O Mapa-Múndi é o **coração vivo do jogo** — inspira-se em *Super Mario Wor
   - Pin de moradores conversáveis (`06` — **8 NPCs opcionais de `exploracao_bairro`**, apenas falas curtas bilíngues sem interferir na campanha/side quests):
     - `rua_das_casas`: `npc_homura` (*Homura*) + falas de `npc_rei_ronrom`, `npc_dona_mimi`, `npc_dona_lurdes`;
     - `area_gramada`: `npc_thorfinn` (*Thorfinn*) e `npc_tifa` (*Tifa*);
-    - `terreno_baldio`: `npc_diego` (*Diego*) e `npc_slime_felino` (*Slime Peludo* — easter egg DQ5);
+    - `terreno_baldio`: `npc_gatinho` (*Gatinho*) e `npc_slime_felino` (*Slime Peludo* — easter egg DQ5);
     - `pequeno_corrego`: `npc_bill` (*Bill*);
     - `quintal_do_cachorro`: `npc_bell` (*Bell*) e `npc_querem` (*Querem*);
   - Pin de diversão (ícone de estrela/peixe) = **Minigames do Bairro (`03` — distribuídos nos 4 territórios pré-chefe em `exploracao_bairro`):**
