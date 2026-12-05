@@ -1,7 +1,7 @@
 # Módulo 08 — Design & Arte do Mapa-Múndi (O Bairro)
 
 - **Núcleo:** C · Arte, Interface, Espetáculo & Áudio
-- **Status:** `EM_PROGRESSO` *(`mapa-bairro.png` 1280×720 final e `hubNodesNormalized` já prontos; falta design de interação, pins de missões/minigames e estados Dia/Noite)*
+- **Status:** `EM_PROGRESSO` *(`mapa-bairro.png` 1280×720 final e `hubNodesNormalized` prontos; ciclo Dia/Noite removido do Mapa-Múndi pelo Módulo `06`; falta design de interação e sub-pins dos 19 NPCs / 5 Side Quests / 6 Minigames)*
 - **Versão Alvo:** `v1.0.0`
 - **Depende de:** `02-arquitetura-outros-modos.md`, `03-design-minigames.md`, `04-historia-missao-principal.md`, `05-missoes-secundarias.md`, `06-npcs-retratos-dialogos.md`
 - **Alimenta:** `13-ui-ux-menus-design-system.md`, `15-governanca-poo-escopo-qa.md`
@@ -26,7 +26,7 @@
 O Mapa-Múndi é o **coração vivo do jogo** — inspira-se em *Super Mario World*, *Final Fantasy Tactics Advance* e *Yo-kai Watch*:
 - **Navegação visual da Campanha (`exploracao_bairro` — contrato do Módulo `04`):**
   - Mostra o caminho ligando os 5 territórios, o marcador do grupo do jogador se deslocando no mapa, território atual destacado e territórios conquistados com bandeira/patinha.
-  - Em `rua_das_casas`, oferece acesso permanente entre Atos à **Varanda do Rei Ronrom I (`npc_rei_ronrom`)** e à **Taverna do Leite Morno (`npc_dona_lurdes`)** para trocar integrantes do quarteto (com aplicação automática de Relíquias).
+  - Em `rua_das_casas`, oferece acesso permanente entre Atos à **Varanda do Rei Ronrom I (`npc_rei_ronrom`)** e à **Taverna do Leite Morno (`npc_dona_mimi`)** para trocar integrantes do quarteto (com aplicação automática de Relíquias).
   - Ao clicar no `quintal_do_cachorro` antes do Ato V, exibe aviso amigável de preparação pré-chefe (revisar grupo na Taverna, relíquias e side quests pendentes).
   - Em caso de derrota em qualquer Ato, o peão recua visualmente para a varanda da `rua_das_casas` (*Fuga pra Varanda*).
 - **Camada de Mundo Vivo:** sobre cada nó (ou em sub-pins ao lado), exibe:
@@ -36,16 +36,22 @@ O Mapa-Múndi é o **coração vivo do jogo** — inspira-se em *Super Mario Wor
     - `area_gramada` (pós-Ato II): `side_grama_desforra_varal` (`npc_capitao_lata`);
     - `terreno_baldio` (pós-Ato III): `side_baldio_opera_rival` (`npc_sombra_veludo`);
     - `pequeno_corrego` (pós-Ato IV): `side_corrego_leviata_sardinha` (`npc_general_pacoca`);
-    - `quintal_do_cachorro` (pré-Ato V): `side_quintal_tregua_cerbero` (`npc_rex`);
+    - `quintal_do_cachorro` (pré-Ato V): `side_quintal_tregua_cerbero` (`npc_chrono`);
+  - Pin de moradores conversáveis (`06` — **8 NPCs opcionais de `exploracao_bairro`**, apenas falas curtas bilíngues sem interferir na campanha/side quests):
+    - `rua_das_casas`: `npc_homura` (*Homura*) + falas de `npc_rei_ronrom`, `npc_dona_mimi`, `npc_dona_lurdes`;
+    - `area_gramada`: `npc_thorfinn` (*Thorfinn*) e `npc_tifa` (*Tifa*);
+    - `terreno_baldio`: `npc_diego` (*Diego*) e `npc_slime_felino` (*Slime Peludo* — easter egg DQ5);
+    - `pequeno_corrego`: `npc_bill` (*Bill*);
+    - `quintal_do_cachorro`: `npc_bell` (*Bell*) e `npc_querem` (*Querem*);
   - Pin de diversão (ícone de estrela/peixe) = **Minigames do Bairro (`03` — distribuídos nos 4 territórios pré-chefe em `exploracao_bairro`):**
-    - `rua_das_casas` (pós-Ato I · Dia): `mini_corrida_latas`, `mini_treino_malhado` (`npc_mestre_malhado`);
-    - `area_gramada` (pós-Ato II · Dia): `mini_vigilia_soneca`, `mini_rebatida_beco`;
-    - `terreno_baldio` (pós-Ato III · Noite): `mini_serenata_telhado`;
-    - `pequeno_corrego` (pós-Ato IV · Noite): `mini_pesca_corrego`;
-    - `quintal_do_cachorro`: reservado ao clímax do Ato V (Don Bigode + Rex).
+    - `rua_das_casas` (pós-Ato I): `mini_corrida_latas`, `mini_treino_malhado` (`npc_mestre_malhado`);
+    - `area_gramada` (pós-Ato II): `mini_vigilia_soneca`, `mini_rebatida_beco`;
+    - `terreno_baldio` (pós-Ato III): `mini_serenata_telhado`;
+    - `pequeno_corrego` (pós-Ato IV): `mini_pesca_corrego`;
+    - `quintal_do_cachorro`: reservado ao clímax do Ato V (Don Bigode + Chrono).
   - Atalho de painel lateral para **Duelo**, **5 Desafios Táticos**, **Minigames do Bairro**, **Multiplayer**, **Meus Gatos** e **Ranking** (`02` / `03` / `13`).
-- **Reatividade à Perspectiva:**
-  - **Dia ↔ Noite:** filtro atmosférico + janelas acesas/postes brilhando à noite (indicando quando Dona Lurdes está na janela ou quando Rex está dormindo!).
+- **Reatividade à Perspectiva (`06`):**
+  - **Sem ciclo Dia/Noite no Mapa-Múndi (decisão fechada no Módulo `06`):** o mapa mantém iluminação diurna acolhedora fixa para que **todos os 19 NPCs e pins** dos territórios liberados fiquem sempre visíveis e acessíveis durante `exploracao_bairro` *(o ciclo Dia ↔ Noite segue 100% ativo nas batalhas!)*.
   - **Lente Felina ↔ Lente Humana:** alterna os nomes e descrições dos locais no mapa (ex.: *"Estrada dos Monstros de Ferro"* ↔ *"Rua das Casas — cuidado com a moto do entregador"*).
 
 ---
@@ -65,7 +71,7 @@ O Mapa-Múndi é o **coração vivo do jogo** — inspira-se em *Super Mario Wor
 - [ ] **Trilha visual entre os 5 nós:** desenhar linha tracejada animada em SVG ligando `rua_das_casas → area_gramada → terreno_baldio → pequeno_corrego → quintal_do_cachorro` que vai "acendendo" conforme os atos são vencidos?
 - [ ] **Ao clicar num território:** abre um **Card/Drawer Lateral do Território** listando tudo disponível ali (Ato Principal, Missão Secundária ativa, Minigame local, NPC para conversar, ou botão "Jogar Duelo aqui")?
 - [ ] **Peão do Jogador no Mapa:** usar o retrato/mini-sprite do líder do esquadrão saltitando no nó atual?
-- [ ] **Arte Noturna do Mapa:** usar sobreposição CSS/SVG com luzes de postes e lua, ou gerar uma variante `mapa-bairro-noite.png`?
+- [x] **Arte Noturna do Mapa:** **resolvido no Módulo `06`!** O Mapa-Múndi não terá ciclo Dia/Noite (`mapa-bairro.png` único em iluminação acolhedora; Dia ↔ Noite permanece exclusivo das telas de batalha).
 
 ---
 

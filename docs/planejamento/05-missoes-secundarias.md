@@ -206,8 +206,12 @@ Respeitando integralmente `strict: true`, `noImplicitOverride: true`, `noUncheck
 
 ### 2.6 Contratos de Handoff para Módulos Downstream
 
+- **Sincronização Pós-Módulo `06` (Refinamentos Canônicos Aprovados):**
+  - **`npc_rex` → `npc_chrono` (**Chrono**):** o solicitante da Missão 5 (`side_quintal_tregua_cerbero`) e a flag cirúrgica da Rodada 2 passam a usar **`npc_chrono`** e **`treguaChronoAtiva`** (mantendo o `missaoSecundariaId` `side_quintal_tregua_cerbero` e todas as 3 batidas do graveto intactas, com **Chrono** na *Festa do Portão*!).
+  - **`npc_mestre_malhado`:** raça/classe definitiva fechada como **`vira_lata` · `fortaleza_lata`** (`vira-lata-fortaleza-lata`).
+  - **Narrativa (`src/domain/narrative/`):** as falas e escolhas DQ3 das 5 Side Quests serão executadas via `SessaoDialogo` + `BancoDialogos` definidos no Módulo `06`.
 - **Para `00` (`00-INDICE-MESTRE.md`):** oficializar os 5 IDs `side_*` na Seção 4.3 e atualizar status do Módulo `05` para `APROVADO`.
-- **Para `01` & `11` (`QuintalDoCachorro.ts` / Don Bigode):** aceitar flag opcional `treguaRexAtiva?: boolean` (default `false`); quando `true`, **somente na Rodada 2 (1º latido de Dia)**, proteger a Infantaria aliada contra `reagirAoSusto` e emitir evento com fala cômica de `npc_don_bigode` (*"TRAIDOR CANINO!!"*), mantendo a Rodada 6+ e o Desafio 5 100% inalterados.
+- **Para `01` & `11` (`QuintalDoCachorro.ts` / Don Bigode):** aceitar flag opcional `treguaChronoAtiva?: boolean` (default `false`) + `idsAliadosProtegidos?: ReadonlySet<number>`; quando `true`, **somente na Rodada 2 (1º latido de Dia)**, proteger a Infantaria aliada contra `reagirAoSusto` e emitir evento com fala cômica de `npc_don_bigode` (*"TRAIDOR CANINO!!"*), mantendo a Rodada 6+ e o Desafio 5 100% inalterados.
 - **Para `04` (`ModoCampanhaCidade.ts`):** acoplar `GerenciadorMissoes` ao estado `exploracao_bairro`, aplicar Cura Total + slot único `bonusPreLutaAtivo` (*Guarda de Lata*), restaurar HP sem *Fuga pra Varanda* em retry do treino `side_grama_desforra_varal`, repassar `treguaRexAtiva` ao Ato V e anexar `obterFalasBonusEpilogo()` ao `EPILOGO_DONO_CAMPANHA`.
 - **Para `06` (NPCs, Retratos & Diálogos):** **zero NPC novo extra** — fornecer falas curtas nas duas lentes para os 5 NPCs já canônicos (`npc_mestre_malhado`, `npc_capitao_lata`, `npc_sombra_veludo`, `npc_general_pacoca`, `npc_rex`) cobrindo intro/aceite, retry, desfecho (normal + bônus Rank `S`), as 3 batidas *Like a Dragon* do Rex e a *Festa do Portão* no Epílogo.
 - **Para `08` (Mapa-Múndi):** exibir 1 pin de Side Quest por território usando `MissaoSecundaria.obterPinMapa()` (`!` dourado / `!` azul / `?` dourado / `✓` verde), clique direto abrindo diálogo com botão **"Iniciar agora!"** e Entrega Imediata ao cumprir o objetivo.

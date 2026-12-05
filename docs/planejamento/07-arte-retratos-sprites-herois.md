@@ -37,10 +37,11 @@
 
 ## 2. Contratos Que Este Módulo Consome e Produz
 
-- **Consome:** tabela exata das **13 combinações blindadas** (`00-INDICE-MESTRE.md`), requisitos de retratos (`06`), necessidade de poses/frames para cut-ins de combos (`10`).
+- **Consome:** tabela exata das **13 combinações blindadas** (`00-INDICE-MESTRE.md`), requisitos de retratos (`06` — **padrão oficial `160×160` px** em `/assets/retratos/<slug>-<expressao>.png`; heróis são **silenciosos estilo DQ3**, então retratos dos heróis servem ao HUD/Timeline, Taverna da Dona Mimi, cadastro e cut-ins de `10`, sem balões de fala), e necessidade de poses/frames para cut-ins de combos (`10`).
 - **Produz:**
   - Evolução dos 13 spritesheets de `prototype` → `final` mantendo 100% do `spriteSheetSpec` (`640×640`, `baselineY: 146`, transparência limpa, silhueta legível sobre os 5 cenários).
-  - **Retratos (Portraits) dos Heróis** para diálogos, barra de Timeline (*Sora no Kiseki*), tela de cadastro das 13 combinações e cut-ins de *Pulo em Bando* (`10`).
+  - **Retratos (Portraits `160×160`) dos Heróis** para a barra de Timeline (*Sora no Kiseki*), Taverna da Dona Mimi, tela de cadastro das 13 combinações e cut-ins de *Pulo em Bando* (`10`).
+  - **Sincronia com o Pacote de `29` Retratos de NPCs (`06`):** alinhar a seção `retratos` do `public/assets/manifest.json` (`13` na trilha `awaiting_real_pet_photos` + `16` originais `planned`, usando fallback `idle[0]` nos 6 NPCs combatentes).
   - Atualização contínua do `public/assets/manifest.json` (status, caminhos relativos compatíveis com `BASE_URL` e metadados de retratos).
 
 ---
@@ -48,7 +49,7 @@
 ## 3. Decisões Pendentes para Chat Focado (Chat de Arte)
 
 - [ ] **Revisão visual dos 13 protótipos atuais:** consistência de escala entre raças (ex.: `maine_coon` visivelmente maior que `siames`/`sphynx`), transparência/recorte de pixels, contraste contra cenários claros (Dia) e escuros (Noite).
-- [ ] **Estratégia de Retratos dos Heróis:** criar 13 retratos dedicados (`128×128` ou `160×160`, 1 por combinação blindada) ou 6 retratos de Raça com acessórios de Classe?
+- [ ] **Estratégia de Retratos dos Heróis (`160×160` px — alinhado a `06`):** criar 13 retratos dedicados (1 por combinação blindada) ou recortes estilizados de busto derivados dos spritesheets finais? *(Lembrete `06`: heróis são silenciosos — 1 expressão base por combinação já atende Timeline, Taverna, Cadastro e Cut-ins!)*
 - [ ] **Frames extras opcionais:** precisamos de um estado visual de `defeated` (caído/cochilando) e `victory` (pose de vitória), ou fazemos `defeated` via pose/overlay de CSS + partículas de `Zzz`?
 - [ ] **Higiene do repositório:** definir o destino da pasta local `gato_persa/` (manter fora do Git via `.gitignore` como referência local ou mover referências selecionadas).
 

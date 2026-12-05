@@ -3,7 +3,7 @@
 - **Núcleo:** C · Arte, Interface, Espetáculo & Áudio
 - **Status:** `EM_PROGRESSO` *(5 cenários finais 1280×720 prontos em `public/assets/cenarios/`; falta layout UX/HUD da Arena 2×2)*
 - **Versão Alvo:** `v1.0.0`
-- **Depende de:** `01-sistema-batalha.md`, `07-arte-retratos-sprites-herois.md`, `10-animacoes-combos-vfx.md`, `11-chefe-final-don-bigode.md`, `13-ui-ux-menus-design-system.md`
+- **Depende de:** `01-sistema-batalha.md`, `06-npcs-retratos-dialogos.md`, `07-arte-retratos-sprites-herois.md`, `10-animacoes-combos-vfx.md`, `11-chefe-final-don-bigode.md`, `13-ui-ux-menus-design-system.md`
 - **Alimenta:** `15-governanca-poo-escopo-qa.md`
 - **Arte/Código Vinculados:** `public/assets/cenarios/{rua-das-casas,area-gramada,terreno-baldio,pequeno-corrego,quintal-do-cachorro}.png`, `public/assets/manifest.json`, `src/domain/modes/ModoBatalha.ts`
 
@@ -28,11 +28,11 @@
    - **Lado Esquerdo (Aliados):** 2 slots de `Retaguarda` (mais à esquerda) + 2 slots de `Infantaria` (centro-esquerda).
    - **Lado Direito (Inimigos):** 2 slots de `Infantaria` (centro-direita) + 2 slots de `Retaguarda` (mais à direita) — ou **Slot Gigante do Chefão Don Bigode** na batalha final (`11`).
    - **Micro-HUD em cada gato:** barra de Vida limpa, bolinhas/garrinhas discretas de `Pontos de Garra` (`0–5`/`6`), ícones de Status (`Arranhado`, `Adoentado`, `Arrepiado`, `Pelo Blindado`), indicador de cargas (`Tampa de Lata` / `Sachês`) e destaque claro de **quem está agindo** e **alvos válidos**.
-   - **Camada de VFX & Feedback (`10`):** números flutuantes de dano/cura, cut-in de *Pulo em Bando*, filtro Dia/Noite e marca visual de *Cobertura de Infantaria*.
+   - **Camada de VFX, *Bark Lines* & Feedback (`06` / `10`):** números flutuantes de dano/cura, cut-in de *Pulo em Bando*, filtro Dia/Noite, marca visual de *Cobertura de Infantaria* e ***bark lines* flutuantes de 1 linha (`~2,2s`, não-bloqueantes)** para chefes/Chrono (`entrada_campo`, `especial`, `tregua_chrono`, `derrota`), reservando pausa modal exclusivamente à **Fase 2 de Don Bigode** (`11`).
 3. **Painel Retrátil/Flutuante — *Lente Humana* (`obterPainelLenteHumana()`):**
    - No **PvE:** mostra setas/cartões com a **intenção exata do próximo turno de cada inimigo** (qual alvo e qual ação — sabotável!).
    - No **PvP:** mostra **Alerta de Ameaças Públicas** (quem tem pontos para Especial).
-   - **Radar do Bairro:** estado do terreno, contador de latidos do Rex (se no Quintal) e cargas dos Elementos de Cenário.
+   - **Radar do Bairro:** estado do terreno, contador de latidos do **Chrono** (se no Quintal) e cargas dos Elementos de Cenário. *(Respeitar trava anti-spoiler de `NpcBairro.obterTitulo()` mantendo `"Gato Fofão da Casa do Fundo"` na Lente Humana até o Epílogo!)*
 4. **Rodapé — Dock de Comandos & Log Dual:**
    - **6 Ações claras:** `Atacar (+1)`, `Especial (-2/-3)`, `Afiar Garras (+2 + Escudo)`, `Cochilo da Tarde (+3)`, `Explorar Cenário`, e botão lateral `Reposicionar (1 pt / Grátis · não gasta turno)`.
    - **Log de Combate compacto:** alterna automaticamente entre `mensagem` (Felino) e `mensagemHumana` (Humano) sem recarregar a página.

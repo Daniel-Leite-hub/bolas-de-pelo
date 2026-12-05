@@ -3,7 +3,7 @@
 - **Núcleo:** C · Arte, Interface, Espetáculo & Áudio
 - **Status:** `PLANEJAMENTO` *(substituirá o placeholder atual de `src/main.ts` e `src/styles/main.css` na Fase 4)*
 - **Versão Alvo:** `v1.0.0`
-- **Depende de:** `01-sistema-batalha.md`, `02-arquitetura-outros-modos.md`, `03-design-minigames.md`, `05-missoes-secundarias.md`, `07-arte-retratos-sprites-herois.md`, `08-mapa-mundi.md`
+- **Depende de:** `01-sistema-batalha.md`, `02-arquitetura-outros-modos.md`, `03-design-minigames.md`, `05-missoes-secundarias.md`, `06-npcs-retratos-dialogos.md`, `07-arte-retratos-sprites-herois.md`, `08-mapa-mundi.md`
 - **Alimenta:** `09-tela-batalha.md`, `15-governanca-poo-escopo-qa.md`
 - **Código Alvo:** `src/main.ts`, `src/styles/*`, `src/ui/components/*`, `src/ui/views/*`
 
@@ -24,8 +24,9 @@
 4. **Diário de Missões Secundárias (`05`), Relíquias & Ranking:**
    - Seção **Causos do Quarteirão (`0/5 → 5/5`)** listando as 5 Missões Secundárias, os **5 Títulos permanentes** (*Discípulo do Sachê Maromba*, *Cavaleiro do Varal*, *Alma da Lua Cheia*, *Vencedor da Poça*, *Amigo do Cérbero*) e o Meta-Título ***Lenda do Quarteirão*** (em par com ***Lenda de Kamurobeco*** do Módulo `03`), sincronizados com `PersistenciaService.missoesSecundariasConcluidas`.
    - *Relíquias Conquistadas*, *Recordes de Minigames (`03`)*, *Ranks S/A/B dos 5 Desafios* e *Placar de Vitórias dos Gatos*.
-5. **Caixa de Diálogo JRPG Reutilizável (`06` / `11`):**
-   - Retrato expressivo à esquerda/direita, nome + título do falante, efeito máquina de escrever suave (clique acelera / pula), e botão inline para alternar **Lente Felina ↔ Humana** no meio da fala!
+5. **Caixa de Diálogo JRPG Reutilizável (`06` / `11` — alimentada por `SessaoDialogo`):**
+   - Retrato `160×160` expressivo com **Moldura Reativa à Lente** (5 temas Felinos: `aliado_bairro`, `imperio`, `boss_vip`, `morador_homenagem`, `easter_egg_dq` ↔ cartão polaroid/crachá Humano), micro-animações CSS por expressão (`feliz`, `dramatico`/`furia`, `sardinha`), brasão SVG para o Narrador Épico e trava anti-spoiler de **Oncinha** via `NpcBairro.obterTitulo()`.
+   - Suporte a escolhas fechadas DQ3 (`opcoesResposta`), efeito máquina de escrever suave (clique acelera / pula) e botão inline para alternar **Lente Felina ↔ Humana** no meio da fala!
 6. **Sistema Global de Toasts de Exceções POO:**
    - Captura todas as **7 subclasses de `DominioError`** com ícone distinto, título claro e texto amigável (sem `alert()` nativo nem crashes no console).
 

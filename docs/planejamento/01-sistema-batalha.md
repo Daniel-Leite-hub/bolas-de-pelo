@@ -35,7 +35,7 @@
 - **Fornece:** todos os tipos de `src/domain/types/CombateTypes.ts`, classes de `Gato`, `Esquadrao`, `TerrenoCidade`, `PetiscoReliquia` e `ModoBatalha`.
 - **Pode receber (extensões cirúrgicas aprovadas pelos módulos `03`, `05`, `10` e `11`):**
   - Novos metadados em `EventoCombate` para **Combos Duplos Especiais** (Módulo `10`) sem alterar a economia base de turnos.
-  - Recompensas leves vindas de **Minigames (`03`)** e **Missões Secundárias (`05`)** usando **slot único `bonusPreLutaAtivo`** (sem criar novas `PetiscoReliquia`!) + flag opcional cirúrgica `treguaRexAtiva` em `QuintalDoCachorro` (protegendo apenas a Infantaria aliada via `idsAliadosProtegidos` no 1º latido de Dia da Rodada 2; default `false`, zero impacto no Desafio 5).
+  - Recompensas leves vindas de **Minigames (`03`)** e **Missões Secundárias (`05`)** usando **slot único `bonusPreLutaAtivo`** (sem criar novas `PetiscoReliquia`!) + flag opcional cirúrgica `treguaChronoAtiva` *(ex-`treguaRexAtiva`, sincronizada com `npc_chrono` do Módulo `06`)* em `QuintalDoCachorro` (protegendo apenas a Infantaria aliada via `idsAliadosProtegidos` no 1º latido de Dia da Rodada 2; default `false`, zero impacto no Desafio 5).
   - Ajustes finos numéricos (playtest de curva de dano nos 5 Atos e 5 Desafios).
 
 ---
