@@ -12,7 +12,11 @@
 ## 1. O Que Já Existe Hoje (Baseline no Domínio)
 
 - **Pulo em Bando (já implementado em `ModoBatalha.ts`):** quando um gato acerta um **Crítico** ou **Habilidade Especial ofensiva**, o aliado vivo na **mesma fileira** (`Infantaria` ou `Retaguarda`) dispara automaticamente um ataque combinado de apoio (`35%` do ataque, subindo para `50%` com `Manual de Parkour do Telhado`, `1x` por aliado/rodada), emitindo um `EventoCombate` do tipo `"PULO_EM_BANDO"`.
-- **Animações base de spritesheet (`manifest.json`):** heróis `640×640` (`4×4` células `160×160`: `idle`, `attack`, `special`, `hurt`) + **Chefe Final VIP (`11` — `sheetOverride`)** em `1536×1536` (`6×6` células `256×256`: `idle`, `charge`, `attack`, `special`, `hurt`, `transform` na Fase 1 / `defeat` na Fase 2).
+- **Animações base de spritesheet (`manifest.json` — 100% `"final"` via Módulos `07` e `11`):**
+  - Heróis (`13/13` finais): `640×640` (`4×4` células `160×160`, `baselineY: 146`: `idle`, `attack`, `special`, `hurt`), com `special` sempre de corpo inteiro (efeitos de tela cheia/projéteis ficam neste módulo `10`) e `hurt` sem banho chapado (hit-flash vermelho/branco fica via CSS/VFX aqui!). Nota temática: `fortaleza_lata` é um **Mecha de Lata** com escapamentos de vapor/faísca.
+  - **Retratos de Cut-in (`13/13` finais):** `/assets/retratos/heroi-<spriteVarianteId>.png` (`160×160`) já prontos para faixas diagonais de *Pulo em Bando*!
+  - **Estados `defeated` & `victory` (delegados do Módulo `07` para CSS + Partículas aqui):** `defeated` = pose tombada sobre `hurt[3]` + dessaturação leve + `Zzz` flutuando; `victory` = pulinho `bounce` em `idle`/`special[0]` + estrelinhas douradas.
+  - **Chefe Final VIP (`11` — `sheetOverride`):** `1536×1536` (`6×6` células `256×256`: `idle`, `charge`, `attack`, `special`, `hurt`, `transform` na Fase 1 / `defeat` na Fase 2).
 
 ---
 

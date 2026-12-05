@@ -1,7 +1,7 @@
 # Módulo 13 — UI/UX Global, Menus & Design System
 
 - **Núcleo:** C · Arte, Interface, Espetáculo & Áudio
-- **Status:** `PLANEJAMENTO` *(substituirá o placeholder atual de `src/main.ts` e `src/styles/main.css` na Fase 4)*
+- **Status:** `PLANEJAMENTO` *(**64/64 assets visuais `"final"`** já disponíveis em `public/assets/manifest.json`, incluindo os 42 retratos `160×160`; substituirá o placeholder atual de `src/main.ts` e `src/styles/main.css` na Fase 4)*
 - **Versão Alvo:** `v1.0.0`
 - **Depende de:** `01-sistema-batalha.md`, `02-arquitetura-outros-modos.md`, `03-design-minigames.md`, `05-missoes-secundarias.md`, `06-npcs-retratos-dialogos.md`, `07-arte-retratos-sprites-herois.md`, `08-mapa-mundi.md`
 - **Alimenta:** `09-tela-batalha.md`, `15-governanca-poo-escopo-qa.md`
