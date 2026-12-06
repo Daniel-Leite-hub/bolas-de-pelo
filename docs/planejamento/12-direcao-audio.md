@@ -1,7 +1,7 @@
 # Módulo 12 — Direção de Áudio (BGM, SFX & Transições Sonoras)
 
 - **Núcleo:** C · Arte, Interface, Espetáculo & Áudio
-- **Status:** `APROVADO` *(design 100% fechado e sincronizado com `00`, `03`, `04`, `05`, `06`, `10` e `11`: motor 100% Web Audio API Procedural Chiptune 16-bit, `7` `CodigoBgm`, `58` `CodigoSfx`, `7` perfis vocais dos `19` NPCs + narrador, mixer `Som/Mudo` + `Música`/`Efeitos` retrocompatível em `versao: 1`, desbloqueio lazy + auto-pausa, coreografia de transições/cortes secos VIP, arquitetura POO/UI `src/ui/audio/*` e handoffs fechados para `08`, `09`, `13` e `15`)*
+- **Status:** `EM_PROGRESSO` *(Arquitetura Web Audio API Procedural, `58` SFX e perfis vocais aprovados; reaberto na **Frente L3** para dar **trilhas musicais próprias aos diferentes climas dos 6 minigames** e detalhar as partituras reais antes da codificação)*
 - **Versão Alvo:** `v1.0.0`
 - **Depende de:** `03-design-minigames.md`, `04-historia-missao-principal.md`, `10-animacoes-combos-vfx.md`, `11-chefe-final-don-bigode.md`
 - **Alimenta:** `08-mapa-mundi.md`, `09-tela-batalha.md`, `13-ui-ux-menus-design-system.md`
@@ -134,6 +134,13 @@
 - [x] **Catálogo completo de SFX (`CodigoSfx`), perfis de "blip" vocal dos 19 NPCs & proteção anti-clipping em `2x` / `Instantâneo`:** fechada em `2.2` (`58` SFX oficiais, `7` perfis vocais + narrador, `DynamicsCompressorNode`, debounce `45/65ms`, teto de `6` vozes simultâneas e colapso em `Instantâneo`).
 - [x] **Controle de Volume (`Som/Mudo` + mixer `Música`/`Efeitos`), persistência, desbloqueio seguro de `AudioContext` e coreografia de transições:** fechada em `2.3` (Opção A + `volumeMusica`/`volumeSfx` opcionais em `versao: 1`, desbloqueio lazy, `visibilitychange`, *ducking* `45%/70%` e cortes secos de Don Bigode/Epílogo).
 - [x] **Arquitetura POO/UI (`src/ui/audio/*`), contrato de `AudioService`, testes sem DOM e handoffs finais (`08`, `09`, `13`, `15`):** fechada em `2.4` (`5` módulos em `src/ui/audio/`, `IControladorAudio` + `AudioServiceNulo`, *lookahead* sem jitter, zero DOM em `src/domain/` e plano de testes Vitest).
+
+### 3.1 Frente L3 (Onda 3.5 — Pós-Revisão Geral): Trilhas Dedicadas dos Minigames & Curadoria das Partituras
+
+> Aberta porque agrupar 5 minigames de climas opostos (*Corrida*, *Academia*, *Soneca no Sol*, *Rebatida* e *Pesca*) numa única `bgm_minigame_geral` enfraquece a identidade de cada minigame — e porque nenhuma trilha foi ainda especificada ao nível de progressão harmônica/melódica real.
+
+- [ ] **Passo L3.1 — Mapa Expandido de `CodigoBgm` para os 6 Minigames:** desmembrar `bgm_minigame_geral` por clima musical (ex.: arcade frenético para *Corrida/Rebatida*, rock/funk maromba para *Treino do Malhado*, acalanto ensolarado/cômico para *Vigília da Soneca*, espreita aquática/cabo-de-guerra para *Pesca no Córrego*, mantendo `bgm_serenata_telhado` exclusiva do Karaoke) e sincronizar os novos IDs com `03` e `00-INDICE-MESTRE.md`.
+- [ ] **Passo L3.2 — Direção Melódica & Estrutura de Compassos de Todas as BGMs:** documentar tom, escala, BPM exato, duração do loop em compassos, instrumentação dos 4 canais chiptune 16-bit e variações dinâmicas (*Dia↔Noite*, *Hora da Ração*, *Fever/Modo Paixão*) para orientar a implementação fiel em `CatalogoAudio.ts` (+ opcionalmente gerar um mini-player HTML de audição prévia no navegador se desejar validar no ouvido antes de fechar!).
 
 ---
 

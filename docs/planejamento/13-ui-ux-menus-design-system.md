@@ -1,7 +1,7 @@
 # Módulo 13 — UI/UX Global, Menus & Design System
 
 - **Núcleo:** C · Arte, Interface, Espetáculo & Áudio
-- **Status:** `APROVADO` *(Design System completo em 2 eixos Dia/Noite × Lente, tipografia offline-first, Tela Título, Barra Global `M`/`Tab`/`L`/`Esc`, `CardGato`, `Meus Gatos` vitrine ADR-015, 4 modos paralelos, `Ranking & Medalhas` 3 abas, `CaixaDialogoView`, Toasts `7/7` `DominioError`, `7` Modais sobre `ModalBase`, arquitetura `src/styles/*` + `src/ui/*`, responsividade e handoffs fechados para `09` e `15`)*
+- **Status:** `EM_PROGRESSO` *(Design System, fluxos, `CardGato`, `CaixaDialogoView`, Toasts `7/7` e `7` Modais aprovados; reaberto na **Frente L5** para produzir o **Atlas de Ícones em Pixel Art 32-bit** das 6 Relíquias, 4 Status, 4 Elementos de Cenário e insígnias/medalhas)*
 - **Versão Alvo:** `v1.0.0`
 - **Depende de:** `01-sistema-batalha.md`, `02-arquitetura-outros-modos.md`, `03-design-minigames.md`, `05-missoes-secundarias.md`, `06-npcs-retratos-dialogos.md`, `07-arte-retratos-sprites-herois.md`, `08-mapa-mundi.md`, `12-direcao-audio.md`
 - **Alimenta:** `09-tela-batalha.md`, `15-governanca-poo-escopo-qa.md`
@@ -184,6 +184,14 @@
 - [x] **Passo 2 — Cards de Gato, `Meus Gatos` (13 Combinações), Modos Paralelos & `Ranking & Medalhas`:** fechada em `3.2` (`CardGato` compacto/expandido com 7 atributos + Peculiaridade + Especial, cadeado clicável disparando `CombinacaoRacaClasseError` real no domínio, layouts enxutos dos 4 modos `02`/`03` e `Ranking & Medalhas` em 3 abas cobrindo os `16` Títulos derivados).
 - [x] **Passo 3 — Caixa de Diálogo JRPG, Toasts das 7 `DominioError` & 7 Modais Padronizados:** fechada em `3.3` (`CaixaDialogoView` com moldura reativa, blips/ducking `12`, anti-spoiler `Oncinha` e toggle inline; `ToastService` cobrindo 7/7 `DominioError` com tag monospace discreta da classe POO; e 7 modais unificados sobre `ModalBase`).
 - [x] **Passo 4 — Arquitetura `src/styles/*` + `src/ui/*`, Responsividade (`1280×720+` e telas menores) & Handoffs Finais (`09`, `15`):** fechada em `3.4` e `3.5` (`5` folhas CSS, `AssetResolver` com `BASE_URL`, `AppShell` com isolamento da Campanha, `components/*` + `views/*`, 3 breakpoints responsivos + WCAG AA/`prefers-reduced-motion` e handoffs sincronizados para `09` e `15`).
+
+### 4.1 Frente L5 (Onda 3.5 — Pós-Revisão Geral): Atlas de Ícones Pixel Art 32-bit (`Relíquias`, `Status`, `Elementos` & `Medalhas`)
+
+> Aberta para substituir emojis/SVGs improvisados nos momentos nobres da interface (`ModalDraftReliquia`, Micro-HUD e pins da Arena `09`, `Ranking & Medalhas`) por ícones em **Pixel Art 32-bit Hi-Bit** coerentes com os retratos `160×160`. Pasta dedicada: `public/assets/icones/` (nova chave `"icones"` em `public/assets/manifest.json`).
+
+- [ ] **Passo L5.1 — Spec & Produção das `6` Relíquias (`PetiscoReliquia`, `64×64` px):** *Sardinha Excalibur*, *Caixa de Papelão +1*, *Erva-de-Gato Proibida*, *Coleira de Guizo Silencioso*, *Tigela de Ouro da Dona Lurdes* e *Manual de Parkour do Telhado*.
+- [ ] **Passo L5.2 — Produção dos Ícones de Combate & Cenário (`32×32` / `48×48` px, Handoff `09`):** os **4 Efeitos de Status** (`Arranhado`, `Adoentado`, `Arrepiado`, `Pelo Blindado`), indicadores de recursos (`Ponto de Garra`, `Tampa de Lata`, `Sachê de Atum`) e os **4 Elementos de Cenário** (`Carne no Varal`, `Lixeira`, `Árvore`, `Janela/Tigela da Dona Lurdes`).
+- [ ] **Passo L5.3 — Insígnias de `Ranks S/A/B` & Medalhas (`16` Títulos) + Registro em `manifest.json`:** definir e gerar os selos pixel art de Rank/Medalhas (destaque especial aos 3 Meta-Títulos Supremos), estender `AssetResolver.ts` (`obterUrlIcone`) e registrar como `"final"` em `public/assets/manifest.json`.
 
 ---
 

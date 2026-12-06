@@ -1,7 +1,7 @@
 # Módulo 10 — Animações de Combos, VFX & *Game Feel* ("Juice")
 
 - **Núcleo:** C · Arte, Interface, Espetáculo & Áudio
-- **Status:** `APROVADO` *(design 100% fechado e sincronizado com `00`, `01`, `09` e `12`: 6 Combos Duplos Nomeados + `combo_final_quarteirao`, stack híbrida CSS+SVG+Canvas 2D, coreografias e timings Sakurai, `CatalogoCombos` POO, `SequenciadorCombate` e catálogo fechado de 20 SFX)*
+- **Status:** `EM_PROGRESSO` *(Coreografias, timings, `CatalogoCombos`, `SequenciadorCombate` e 20 SFX aprovados; reaberto na **Frente L4** para produzir **Spritesheets em Pixel Art 32-bit Hi-Bit** dos Golpes Especiais no alvo/trajeto e impactos de Combos em vez de polígonos `<svg>` puros)*
 - **Versão Alvo:** `v1.0.0`
 - **Depende de:** `01-sistema-batalha.md`, `07-arte-retratos-sprites-herois.md`, `09-tela-batalha.md`, `11-chefe-final-don-bigode.md`
 - **Alimenta:** `09-tela-batalha.md`, `12-direcao-audio.md`
@@ -205,6 +205,14 @@ Para criar espetáculo inesquecível **sem destruir o ritmo rápido** (duração
 - [x] **Coreografia de Cut-ins, Inversão de Flanco 180° (`Ninja` e `Don Bigode`) e estados `defeated`/`victory`:** fechada em `3.2` (Combo Nomeado `1150ms`, Padrão `900ms`, Combo Final `1750ms`, Inversão `520ms` / *Peso Pesado* `280ms` / Reposicionar `320ms`, `defeated` `hurt[3]+Zzz` e `victory` `bounce+estrelinhas`).
 - [x] **Tabela completa de *Game Feel* ("Juice" Sakurai), VFX por evento, transições Dia↔Noite/Lente e Cue Sheet VIP (`11`):** fechada em `3.3` (Hit-flash `60+80ms`, 3 níveis de shake, tabela de timings por `TipoEventoCombate`, status clean Opção A, Dia↔Noite `650/550ms`, Lente `260ms` e Cue Sheet VIP `11` preservado).
 - [x] **Arquitetura do `SequenciadorCombate` (`src/ui/vfx/*`) e tabela de gatilhos SFX para o Módulo `12`:** fechada em `3.4` (`CatalogoCombos` + 5 metadados opcionais em `EventoCombate`, 4 módulos enxutos em `src/ui/vfx/`, ciclo `1x → 2x → Instantâneo`, interface `ContextoPalco`, `20` SFX sincronizados + regra do Epílogo no Ato V).
+
+### 5.1 Frente L4 (Onda 3.5 — Pós-Revisão Geral): Artes Pixel Art 32-bit dos Golpes Especiais, Projéteis & Impactos de Combos
+
+> Aberta porque os spritesheets `640×640` animam a pose `special` no atacante, mas delegar 100% dos projéteis e explosões sobre o alvo a polígonos `<svg>` inline pareceria "vetor de navegador" sobre os cenários e personagens 32-bit Hi-Bit. Pasta dedicada: `public/assets/vfx/` (nova chave `"vfx"` em `public/assets/manifest.json`).
+
+- [ ] **Passo L4.1 — Spec Técnico dos Spritesheets de VFX Pixel Art 32-bit:** definir grade e resolução padrão dos efeitos animados (ex.: tiras horizontais `4–6` frames em `128×128` / `192×192` / `256×256` RGBA transparente, `image-rendering: pixelated`) integrados ao `SequenciadorCombate`.
+- [ ] **Passo L4.2 — Produção dos VFX dos `6` Especiais dos Jobs + `2` Especiais VIP de Don Bigode:** gerar as artes pixel art de impacto/projétil (*Facho + Corte da Espinha Sagrada*, *Lata Sônica giratória + Explosão Clang*, *Bomba de Fumaça + Corte X Ninja*, *Mandíbula/Rasgo Carmesim*, *Feixe Celestial Bênção do Sachê / Miar Sagrado*, *Explosão Arcana Sexta-Feira 13*, *Onda Imperial Miado do Chefão* F1 e *Rasgo Colossal Miado do Rei Furioso* F2).
+- [ ] **Passo L4.3 — Produção dos Impactos Básicos, `6` Combos Duplos & *Patada Suprema do Quarteirão* (`combo_final_quarteirao`):** gerar risco de garra básico/crítico, explosões combinadas/assinaturas de combo e a nuvem de poeira pixelada cartoon estilo *All-Out* do golpe letal em Don Bigode, registrando tudo como `"final"` em `public/assets/manifest.json`.
 
 ---
 

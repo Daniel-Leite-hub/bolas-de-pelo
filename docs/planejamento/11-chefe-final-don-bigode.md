@@ -1,7 +1,7 @@
 # Módulo 11 — Chefe Final: Don Bigode (Módulo VIP — Arte, Retratos, Batalha Final & Epílogo)
 
 - **Núcleo:** C · Arte, Interface, Espetáculo & Áudio *(Módulo VIP transversal)*
-- **Status:** `APROVADO` *(design fechado e todos os 7 assets VIP do Oncinha finalizados, aprovados e registrados como `"final"` em `public/assets/manifest.json`)*
+- **Status:** `EM_PROGRESSO` *(Design e 7 assets VIP aprovados; reaberto pontualmente na **Frente L6** para alinhar `epilogo-oncinha-sardinha.png` pós-ADR-016 `bombaim` + higienizar textos legados de `04`/`05`/`06` e dualidade do `Mecha de Lata`)*
 - **Versão Alvo:** `v1.0.0`
 - **Depende de:** `01-sistema-batalha.md`, `04-historia-missao-principal.md`, `05-missoes-secundarias.md`, `06-npcs-retratos-dialogos.md`, `10-animacoes-combos-vfx.md`, `12-direcao-audio.md`
 - **Alimenta:** `09-tela-batalha.md`, `15-governanca-poo-escopo-qa.md`
@@ -148,6 +148,14 @@ Este é o **clímax emocional e cômico** que faz o jogador (e o professor/avali
 - [x] **Storyboard da Cena do Epílogo:** fechada em `3.3` — 5 batidas cômicas + vinheta `16:9` dedicada (`epilogo-oncinha-sardinha.png`, Opção B) + *Festa do Portão* + créditos *"Elenco Real de Quatro Patas"*.
 - [x] **Cue Sheet de Áudio/VFX & Contrato POO:** fechada em `3.4` — 3 BGMs + 9 SFX, `spriteVarianteId` polimórfico, `especialPronto` e estrutura `manifest.json`.
 - [x] **Produção & Aprovação da Arte VIP do Oncinha (Passo 5):** **Wave 5A (`4` retratos `160×160`), Wave 5B (`2` spritesheets `1536×1536` `6×6` células `256×256`) e Wave 5C (`vinheta 1280×720` com dono baseado em `garoto1–3.jpg` e 4 raças distintas)** concluídas, aprovadas e registradas como `"final"` em `public/assets/manifest.json`.
+
+### 4.1 Frente L6 (Onda 3.5 — Pós-Revisão Geral): Coesão Pós-ADR-016 na Vinheta do Epílogo & Higiene Canônica (`04`, `05`, `06`)
+
+> Aberta para alinhar os últimos vestígios pré-ADR-016 / pré-Módulo `06`/`07` antes da codificação de `BancoDialogos` e `ModoCampanhaCidade`.
+
+- [ ] **Passo L6.1 — Revisão da Vinheta `epilogo-oncinha-sardinha.png` Pós-ADR-016 (`laranja` → `bombaim`):** decidir se o 2º gatinho do quarteto na vinheta `1280×720` (gerada antes da ADR-016 como gato laranja) será ajustado cirurgicamente para **`bombaim` (Gato Preto de olhos dourados)** ou mantido como `vira_lata` caramelo, sincronizando a Seção `3.3` acima.
+- [ ] **Passo L6.2 — Higiene Integral do Corpo de `04-historia-missao-principal.md` e `05-missoes-secundarias.md`:** substituir todas as menções antigas no corpo do texto (`npc_dona_lurdes` na Taverna → `npc_dona_mimi`; `npc_rex` / `Rex` / `treguaRexAtiva` → `npc_chrono` / `Chrono` / `treguaChronoAtiva`) para zero ambiguidade na implementação.
+- [ ] **Passo L6.3 — Dualidade Cômica do `Mecha de Lata` (`fortaleza_lata` em `06` e textos de combate):** calibrar a piada visual pós-Módulo `07` (Lente Felina = *Mecha Colosso Hidráulico de Sucata* × Lente Humana = *gato entalado numa lata de lixo fazendo barulhão*).
 
 ---
 

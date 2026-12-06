@@ -1,7 +1,7 @@
 # Módulo 03 — Design de Minigames (`v1.0.0`)
 
 - **Núcleo:** A · Sistemas & Gameplay
-- **Status:** `APROVADO` *(Especificação completa dos 6 minigames Yakuza/LaD fechada: regras, controles teclado+mouse/toque, POO `MinigameBairro`, acesso duplo Campanha + Menu Principal livre, Ranks `B/A/S`, Títulos + Lenda de Kamurobeco, 1 Bônus de Pré-Luta, Rank `A+` em Side Quests, persistência retrocompatível, reuso de assets e lista de SFX/BGM; pronto para alimentar `02`, `05`, `06`, `08`, `12`, `13`, `15` e implementação)*
+- **Status:** `EM_PROGRESSO` *(Regras, POO, Ranks `B/A/S` e recompensas aprovados; reaberto na **Frente L2** para criar **Arte Dedicada, Enquadramentos & Props Pixel Art 32-bit** dos 6 minigames em vez de improvisar tudo com SVG sobre arenas de batalha)*
 - **Versão Alvo:** `v1.0.0`
 - **Depende de:** `01-sistema-batalha.md`, `08-mapa-mundi.md`
 - **Alimenta:** `02-arquitetura-outros-modos.md`, `04-historia-missao-principal.md`, `05-missoes-secundarias.md`, `06-npcs-retratos-dialogos.md`, `08-mapa-mundi.md`, `12-direcao-audio.md`, `13-ui-ux-menus-design-system.md`, `15-governanca-poo-escopo-qa.md`
@@ -125,7 +125,13 @@ Para enriquecer o jogo no estilo clássico de JRPG com a alma cômico-épica de 
 
 ## 4. Decisões Pendentes para Chat Focado
 
-*(Todas as decisões de design do Módulo `03` foram concluídas e aprovadas.)*
+### 4.1 Frente L2 (Onda 3.5 — Pós-Revisão Geral): Direção Visual, Telas/Fundos & Props Pixel Art dos 6 Minigames
+
+> Aberta porque o atalho antigo da Seção `2.4` (*"zero PNG novo: 100% reuso das arenas + props SVG"*) ficou abaixo do padrão 32-bit Hi-Bit alcançado em `07`/`08`/`11` (ex.: `rua-das-casas.png` tem perspectiva diagonal incompatível com 3 faixas horizontais de corrida, faltam peixes na pesca, aparelhos/poses na academia e vinheta P&B no Karaoke). Pasta dedicada: `public/assets/minigames/` (nova chave `"minigames"` em `public/assets/manifest.json`).
+
+- [ ] **Passo L2.1 — Direção Visual & Enquadramento dos 6 Minigames:** definir quais minigames ganham **fundo/sub-cenário `1280×720` dedicado** vs. recorte/camada dedicada (`mini_corrida_latas` 3 faixas horizontais *Muro/Calçada/Meio-Fio*, `mini_pesca_corrego` visão próxima da água rasa, `mini_serenata_telhado` muro noturno + janela do vizinho + **vinheta P&B da tigela vazia** no *Modo Paixão*, `mini_treino_malhado` cantinho do *Templo do Ferro*, `mini_vigilia_soneca` banco ensolarado e `mini_rebatida_beco` corredor de rebatida).
+- [ ] **Passo L2.2 — Catálogo & Produção de Props/Sprites Pixel Art 32-bit dos Minigames:** especificar e gerar os assets pixel art necessários (latinhas, tampinha dourada, alerta de farol/moto sem atropelamento; halteres de lata/barra/caixa + *Pose Maromba*; ovelhinhas de novelo + borboleta + expressões de sono; lançador/bolinhas/pregadores/alvos; notas/microfone/janela acesa *"XÔ, GATO!"*; sombras na água, *Lambari*, *Sardinha*, ***Leviatã Dourado*** e fintas folha/chinelo).
+- [ ] **Passo L2.3 — Sincronização de Gameplay Visual (`src/ui/minigames/*`) & `manifest.json`:** atualizar a Seção `2.4`, alinhar ganchos musicais com a **Frente L3 (`12`)** e registrar todos os PNGs de minigames como `"final"` em `public/assets/manifest.json`.
 
 ---
 

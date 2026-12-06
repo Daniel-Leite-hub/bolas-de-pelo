@@ -30,11 +30,11 @@
 
 ---
 
-## 3. Decisões Pendentes para Chat Focado
+## 3. Decisões Pendentes para Chat Focado — Frente L7 (Escopo `14` + Otimização Lossless `15`)
 
-- [ ] Decidir se o adaptador Online remoto será construído ainda para a apresentação da `v1.0.0` (com Supabase Realtime ou Firebase RTDB free tier) ou mantido como arquitetura pronta (`CanalPartida`) + `CanalLocal` na `v1.0.0`.
-- [ ] Definir o cooldown/cadência da **Vizinhança Interativa** (ex.: 1 evento da plateia a cada 2 rodadas para não quebrar a estratégia dos jogadores).
-- [ ] Garantir regras anti-trapaça simples no Co-op/PvP online (host valida `ComandoTurno` via `ModoMultiplayer` e transmite o `EventoCombate[]` resultante).
+- [ ] **Passo L7.1 — Fronteira Oficial `v1.0.0` vs `v1.1+`:** cravar se a `v1.0.0` fecha 100% offline-first sobre `CanalLocal` + Modo Festa (com ADR documentando a porta hexagonal `CanalPartida` pronta para `v1.1+`) ou se incluirá adaptador remoto Supabase/Firebase já na `v1.0.0`.
+- [ ] **Passo L7.2 — Cooldown & Regras da Vizinhança Interativa:** definir o cooldown/cadência da **Vizinhança Interativa** (ex.: 1 evento da plateia a cada 2 rodadas ou limite por partida para não quebrar a estratégia dos jogadores) e validação pelo host.
+- [ ] **Passo L7.3 — Pipeline de Compressão Lossless de PNGs (em conjunto com `15-governanca-poo-escopo-qa.md`):** definir script reprodutível de otimização lossless sem perda de nitidez/paleta pixel art para todos os PNGs de `public/assets/` (`65` atuais = `28,86 MB` + novos pacotes das Frentes `L1`, `L2`, `L4` e `L5`) garantindo carregamento rápido no GitHub Pages.
 
 ---
 

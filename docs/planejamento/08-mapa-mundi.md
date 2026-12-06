@@ -1,7 +1,7 @@
 # Módulo 08 — Design & Arte do Mapa-Múndi (O Bairro)
 
 - **Núcleo:** C · Arte, Interface, Espetáculo & Áudio
-- **Status:** `APROVADO` *(Design completo + Arte Definitiva 2K→`2560×1440` aprovada no padrão **Legend of Mana, Eastward, Sea of Stars, Valkyrie Profile e Breath of Fire IV** via Google Flow / Nano Banana Pro + reparos cirúrgicos + camada transparente `mapa-bairro-foreground.png` `0,0 px` de deriva; `65/65` assets `"final"` em `public/assets/manifest.json`)*
+- **Status:** `EM_PROGRESSO` *(Base e mapa `2560×1440` aprovados; reaberto na **Frente L1** para substituir sprites laterais/medalhões por **Sprites Overworld Top-Down `3/4`** da filinha, dos `18` NPCs no mapa e dos `3` props de barreiras)*
 - **Versão Alvo:** `v1.0.0`
 - **Depende de:** `02-arquitetura-outros-modos.md`, `03-design-minigames.md`, `04-historia-missao-principal.md`, `05-missoes-secundarias.md`, `06-npcs-retratos-dialogos.md`, `12-direcao-audio.md`
 - **Alimenta:** `13-ui-ux-menus-design-system.md`, `15-governanca-poo-escopo-qa.md`
@@ -261,6 +261,14 @@
 - [x] **Passo 3 — UX da Exploração Top-Down, Minimapa, Lente Felina × Humana & Integrações (`02`/`12`/`13`):** fechada em `2.3` (filinha de 4 gatos, 6 NPCs combatentes com mini-sprite + 12 moradores com medalhão `160×160` + Cozinha `Q5`, `WASD`/Setas/`Shift` + clique-para-andar, Minimapa + `Tab` Viagem Rápida, nomes bilíngues dos 5 setores, Aviso Pré-Chefe `Q4` e ganchos de áudio `12`).
 - [x] **Passo 4 — Dimensões da Planta, Arquitetura POO (`src/domain/map/*`) + UI (`src/ui/map/*`), Contrato do Novo Mapa no `manifest.json` & Handoffs (`13`, `15`):** fechada em `2.4` (planta `2560×1440` / `80×45` tiles, 5 classes POO puras sem DOM em `src/domain/map/*`, 2 views em `src/ui/map/*` com Y-sorting e fallback Canvas, contrato de substituição no `manifest.json` e handoffs para `13` e `15`).
 - [x] **Etapa Arte B — Refação do Zero (`Legend of Mana / Eastward / Sea of Stars / Valkyrie Profile / Breath of Fire IV`):** concluída em `2.5` via Google Flow (`Nano Banana Pro · 2K · 2752×1536 → 2560×1440`, Candidata 2 aprovada) + 3 reparos cirúrgicos invisíveis + camada transparente `mapa-bairro-foreground.png` (`0,0 px` de deriva) + auditoria `65/65` `"final"` em `manifest.json`.
+
+### 5.1 Frente L1 (Onda 3.5 — Pós-Revisão Geral): Sprites Overworld Top-Down (`3/4`) & Props de Barreiras
+
+> Aberta para eliminar o choque visual entre a pintura `2K` do Mapa-Múndi e os atalhos antigos (sprites de batalha deslizando de lado na filinha + 12 medalhões circulares flutuantes + barreiras em Canvas). Pasta dedicada: `public/assets/overworld/` (nova chave `"overworld"` em `public/assets/manifest.json`).
+
+- [ ] **Passo L1.1 — Spec Técnico dos Sprites Overworld da Filinha (*Caterpillar*):** decidir granularidade (**6 Raças** vs **13 Combinações Blindadas**), dimensão da célula (ex.: `48×48` ou `64×64` px proporcional às portas/calçadas de `mapa-bairro-topdown.png`) e grade de direções/frames (`down`, `up`, `side` espelhado · `walk` + `idle`).
+- [ ] **Passo L1.2 — Spec & Produção dos `18` NPCs Ambientais no Mapa (Fim dos Medalhões Flutuantes):** definir e gerar mini-sprites `3/4` pixel art (`2–4` frames `idle` vivos integrados ao cenário) para os 18 NPCs posicionados (`R1` Rei Ronrom na caixa, `R2` Dona Mimi na janela, `R3` Dona Lurdes na janela, `R4` Homura atrás do vaso, `R5` Bolinha, `R6` Mestre Malhado, `G1` Thorfinn dormindo no sol + Tifa, `G3` Capitão Lata-Velha, `B1` Sombra de Veludo no tijolo, `B3` Gatinho no muro, `B4` Slime Peludo, `C1` General Paçoca, `C3` Bill na lama, `Q1` Chrono na cerca, `Q2` Bell, `Q3` Querem na mureta, `Q4` Don Bigode no trono — mantendo `Q5` arquitetônico).
+- [ ] **Passo L1.3 — Produção dos Sprites Overworld dos Heróis + `3` Props Pixel Art das Barreiras Dinâmicas:** gerar as folhas de caminhada da filinha e os 3 props integrados à pintura (`BAR_03` cadeado/corrente do portão sul, `BAR_04` caixotes/pegadas da passagem do muro, `BAR_06` poça gigante de mangueira na calçada), atualizar `2.3`/`2.5` e registrar tudo como `"final"` em `public/assets/manifest.json`.
 
 ---
 
