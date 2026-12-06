@@ -1,7 +1,7 @@
 # Módulo 09 — Design & Arte da Tela de Batalha
 
 - **Núcleo:** C · Arte, Interface, Espetáculo & Áudio
-- **Status:** `EM_PROGRESSO` *(**64/64 assets visuais `"final"`** prontos em `public/assets/manifest.json` — 5 cenários `1280×720`, 13 spritesheets heróis `640×640`, 2 boss sheets `1536×1536` e 42 retratos `160×160`; falta fechar layout UX/HUD e coordenadas da Arena 2×2)*
+- **Status:** `EM_PROGRESSO` *(**65/65 assets visuais `"final"`** prontos em `public/assets/manifest.json` — 5 cenários de batalha `1280×720`, 2 camadas do mapa top-down `2560×1440`, 13 spritesheets heróis `640×640`, 2 boss sheets `1536×1536`, 42 retratos `160×160` e 1 vinheta; falta fechar layout UX/HUD e coordenadas da Arena 2×2)*
 - **Versão Alvo:** `v1.0.0`
 - **Depende de:** `01-sistema-batalha.md`, `06-npcs-retratos-dialogos.md`, `07-arte-retratos-sprites-herois.md`, `10-animacoes-combos-vfx.md`, `11-chefe-final-don-bigode.md`, `12-direcao-audio.md`, `13-ui-ux-menus-design-system.md`
 - **Alimenta:** `15-governanca-poo-escopo-qa.md`

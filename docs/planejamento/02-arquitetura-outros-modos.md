@@ -31,7 +31,7 @@
 
 - **Consome:** `GerenciadorJogo`, `FabricaGatos` (13 combinações blindadas + `ELENCO_DEMO_PADRAO`), `ModoDuelo`, `ModoDesafiosTaticos`, `ModoMultiplayer`, `CanalPartida`.
 - **Produz:**
-  - Diagrama de fluxo de telas (Setup → Batalha → Tela de Resultado → Rematch/Voltar ao Mapa) para cada modo.
+  - Diagrama de fluxo de telas (Setup → Batalha → Tela de Resultado → Rematch/Voltar ao Mapa) para cada modo, alinhado aos atalhos da barra superior global fechada no Módulo `08` (`Duelo`, `Desafios`, `Minigames`, `Multiplayer`, `Meus Gatos`, `Ranking`).
   - Regras de desbloqueio/recompensa (ex.: completar Desafios desbloqueia retratos/títulos ou acesso rápido no Mapa-Múndi).
   - Contrato de acesso rápido aos **Minigames (`03`)** já definido: entrada dedicada **Minigames do Bairro** no Menu Principal com todos os 6 minigames liberados desde o início, seletor de gato protagonista (`ELENCO_DEMO_PADRAO` ou cadastro próprio), `recordesMinigames` (`B/A/S`) e os **6 Títulos + *Lenda de Kamurobeco***.
 

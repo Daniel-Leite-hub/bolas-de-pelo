@@ -227,33 +227,74 @@
       "height": 720,
       "status": "final"
     },
-    "mapa-bairro": {
-      "file": "/assets/cenarios/mapa-bairro.png",
-      "width": 1280,
-      "height": 720,
+    "mapa-bairro-topdown": {
+      "file": "/assets/cenarios/mapa-bairro-topdown.png",
+      "foregroundFile": "/assets/cenarios/mapa-bairro-foreground.png",
+      "width": 2560,
+      "height": 1440,
+      "tileSize": 32,
+      "cols": 80,
+      "rows": 45,
+      "artDirectionRefs": [
+        "Legend of Mana",
+        "Eastward",
+        "Sea of Stars",
+        "Valkyrie Profile",
+        "Breath of Fire IV"
+      ],
       "status": "final",
-      "hubNodesNormalized": {
+      "fastTravelPoints": {
         "rua_das_casas": {
-          "x": 0.21,
-          "y": 0.8
+          "x": 304,
+          "y": 1126
         },
         "area_gramada": {
-          "x": 0.27,
-          "y": 0.44
+          "x": 656,
+          "y": 656
         },
         "terreno_baldio": {
-          "x": 0.53,
-          "y": 0.57
+          "x": 1440,
+          "y": 880
         },
         "pequeno_corrego": {
-          "x": 0.74,
-          "y": 0.59
+          "x": 2032,
+          "y": 960
         },
         "quintal_do_cachorro": {
-          "x": 0.82,
-          "y": 0.24
+          "x": 2208,
+          "y": 496
+        }
+      },
+      "hubNodesNormalized": {
+        "rua_das_casas": {
+          "x": 0.12,
+          "y": 0.78
+        },
+        "area_gramada": {
+          "x": 0.26,
+          "y": 0.46
+        },
+        "terreno_baldio": {
+          "x": 0.56,
+          "y": 0.61
+        },
+        "pequeno_corrego": {
+          "x": 0.79,
+          "y": 0.67
+        },
+        "quintal_do_cachorro": {
+          "x": 0.86,
+          "y": 0.34
         }
       }
+    },
+    "mapa-bairro-foreground": {
+      "file": "/assets/cenarios/mapa-bairro-foreground.png",
+      "width": 2560,
+      "height": 1440,
+      "layer": "foreground",
+      "parentCenario": "mapa-bairro-topdown",
+      "status": "final"
     }
   },
   "retratos": {
