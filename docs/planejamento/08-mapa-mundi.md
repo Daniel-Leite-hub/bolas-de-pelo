@@ -149,7 +149,7 @@
   - **Minimapa / Radar do Bairro** no canto superior direito mostrando ruas/becos, posição do jogador e ícones de Próximo Ato, Side Quests, Minigames e Taverna (`R2`).
   - **Mapa Expandido & Viagem Rápida (`Tab` ou clique no Minimapa — mantendo `M` exclusivo do Mudo `12`):** permite clicar em qualquer setor já liberado para teletransportar diretamente até lá (facilitando visitas rápidas à Taverna/Side Quests e demonstrações ágeis).
 - **HUD Compacto sobre o Mapa:**
-  - **Topo:** Barra Global persistente (`13`) com atalhos para `Duelo`, `Desafios`, `Minigames`, `Multiplayer`, `Meus Gatos`, `Ranking`, toggle `Lente Felina ↔ Humana` e controle `Som/Mudo` (`12`).
+  - **Topo:** Barra Global persistente (`13`) com atalhos para `Duelo`, `Desafios`, `Minigames`, `Multiplayer`, `Meus Gatos`, `Ranking`, toggle `Lente Felina ↔ Humana` e controle `Som/Mudo` (`12`). *(Contrato de isolamento fechado em `02`: sair pela Barra Global para qualquer modo paralelo apenas **pausa** `exploracao_bairro`, preservando posição da filinha, HP, `bonusPreLutaAtivo` e `GerenciadorMissoes`.)*
   - **Canto inferior esquerdo:** mini-faixa do quarteto (4 retratos + HP), **1 Bônus Pré-Luta ativo** (`03`/`05`), contador `Causos X/5` e **dica de objetivo atual** estilo *Yo-kai Watch*.
 - **Dualidade Lente Felina × Lente Humana (Banner Discreto de Setor `~2s`, não-bloqueante):**
 

@@ -21,9 +21,9 @@
 
 ## 2. Fronteira Limpa: `v1.0.0` vs Adaptador Online Plugável
 
-- **Garantido na `v1.0.0` (100% offline, zero dependência externa):**
-  - PvP Solo, PvP Equipe, Co-op (2–4 jogadores locais) e Simulação IA vs IA rodando sobre `CanalLocal`.
-  - Painel de **Vizinhança Interativa Local** na Arena (botões para disparar/votar em eventos da plateia durante a apresentação ao vivo!).
+- **Garantido na `v1.0.0` (100% offline, zero dependência externa — alinhado ao Módulo `02` APROVADO):**
+  - PvP Solo, PvP Equipe, Co-op (2–4 jogadores locais) e Simulação IA vs IA rodando sobre `CanalLocal`, acoplados ao Lobby em 4 abas + grade `2×2` por slots (`J1–J4/IA`), `Preencher Rápido` (presets *Gangue do Beco* e *Corte de Don Bigode*) e faixa de turno colorida não-bloqueante (`J1`–`J4`) fechados em `02`.
+  - Toggle **Vizinhança Interativa Local (Modo Festa)** no rodapé do Lobby habilitando o painel discreto da plateia na Arena (botões para disparar/votar nos 4 eventos durante a apresentação ao vivo!).
 - **Módulo Online Plugável (caso Daniel opte por ativar na reta final ou `v1.1+`):**
   - Novo arquivo isolado `src/infrastructure/CanalSupabase.ts` ou `CanalFirebase.ts` implementando `CanalPartida` — **sem alterar 1 linha de `src/domain/`**.
   - Sala por código curto de 4–6 letras (ex.: `BECO-42`), link de espectador somente leitura + voto na Vizinhança Interativa, e fallback automático para `CanalLocal` se não houver internet ou chave configurada.
