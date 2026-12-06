@@ -742,5 +742,391 @@
       "cena": "epilogo_campanha",
       "status": "final"
     }
+  },
+  "overworld": {
+    "artStyle": "Hi-Bit Pixel Art 32-bit Top-Down 3/4 (Eastward / Sea of Stars / Chrono Trigger)",
+    "renderingHint": "image-rendering: pixelated; mirror walk_side/idle_side row with transform: scaleX(-1) when facing left",
+    "mapReferenceWidth": 2560,
+    "mapReferenceHeight": 1440,
+    "heroSheetSpec": {
+      "width": 256,
+      "height": 192,
+      "cellWidth": 64,
+      "cellHeight": 64,
+      "columns": 4,
+      "rows": 3,
+      "baselineY": 58,
+      "sideFacing": "right",
+      "mirrorLeft": true,
+      "animations": {
+        "walk_down": { "row": 0, "frames": 4, "fps": 8, "loop": true },
+        "walk_up": { "row": 1, "frames": 4, "fps": 8, "loop": true },
+        "walk_side": { "row": 2, "frames": 4, "fps": 8, "loop": true },
+        "idle_down": { "row": 0, "frameIndices": [0, 2], "fps": 2, "loop": true },
+        "idle_up": { "row": 1, "frameIndices": [0, 2], "fps": 2, "loop": true },
+        "idle_side": { "row": 2, "frameIndices": [0, 2], "fps": 2, "loop": true }
+      }
+    },
+    "npcSheetSpec": {
+      "width": 256,
+      "height": 64,
+      "cellWidth": 64,
+      "cellHeight": 64,
+      "columns": 4,
+      "rows": 1,
+      "baselineY": 58,
+      "animations": {
+        "idle": { "row": 0, "frames": 4, "fps": 4, "loop": true }
+      }
+    },
+    "heroes": {
+      "vira-lata-guerreiro-poste": {
+        "file": "/assets/overworld/heroi-vira-lata-guerreiro-poste.png",
+        "raca": "vira-lata",
+        "job": "guerreiro-poste",
+        "width": 256,
+        "height": 192,
+        "status": "final"
+      },
+      "vira-lata-fortaleza-lata": {
+        "file": "/assets/overworld/heroi-vira-lata-fortaleza-lata.png",
+        "raca": "vira-lata",
+        "job": "fortaleza-lata",
+        "width": 256,
+        "height": 192,
+        "status": "final"
+      },
+      "vira-lata-ninja-telhado": {
+        "file": "/assets/overworld/heroi-vira-lata-ninja-telhado.png",
+        "raca": "vira-lata",
+        "job": "ninja-telhado",
+        "width": 256,
+        "height": 192,
+        "status": "final"
+      },
+      "bombaim-cavaleiro-sombrio": {
+        "file": "/assets/overworld/heroi-bombaim-cavaleiro-sombrio.png",
+        "raca": "bombaim",
+        "job": "cavaleiro-sombrio",
+        "width": 256,
+        "height": 192,
+        "status": "final"
+      },
+      "bombaim-guerreiro-poste": {
+        "file": "/assets/overworld/heroi-bombaim-guerreiro-poste.png",
+        "raca": "bombaim",
+        "job": "guerreiro-poste",
+        "width": 256,
+        "height": 192,
+        "status": "final"
+      },
+      "maine-coon-fortaleza-lata": {
+        "file": "/assets/overworld/heroi-maine-coon-fortaleza-lata.png",
+        "raca": "maine-coon",
+        "job": "fortaleza-lata",
+        "width": 256,
+        "height": 192,
+        "status": "final"
+      },
+      "maine-coon-cavaleiro-sombrio": {
+        "file": "/assets/overworld/heroi-maine-coon-cavaleiro-sombrio.png",
+        "raca": "maine-coon",
+        "job": "cavaleiro-sombrio",
+        "width": 256,
+        "height": 192,
+        "status": "final"
+      },
+      "persa-sacerdote-sache": {
+        "file": "/assets/overworld/heroi-persa-sacerdote-sache.png",
+        "raca": "persa",
+        "job": "sacerdote-sache",
+        "width": 256,
+        "height": 192,
+        "status": "final"
+      },
+      "persa-mago-caldeirao": {
+        "file": "/assets/overworld/heroi-persa-mago-caldeirao.png",
+        "raca": "persa",
+        "job": "mago-caldeirao",
+        "width": 256,
+        "height": 192,
+        "status": "final"
+      },
+      "siames-ninja-telhado": {
+        "file": "/assets/overworld/heroi-siames-ninja-telhado.png",
+        "raca": "siames",
+        "job": "ninja-telhado",
+        "width": 256,
+        "height": 192,
+        "status": "final"
+      },
+      "siames-mago-caldeirao": {
+        "file": "/assets/overworld/heroi-siames-mago-caldeirao.png",
+        "raca": "siames",
+        "job": "mago-caldeirao",
+        "width": 256,
+        "height": 192,
+        "status": "final"
+      },
+      "sphynx-mago-caldeirao": {
+        "file": "/assets/overworld/heroi-sphynx-mago-caldeirao.png",
+        "raca": "sphynx",
+        "job": "mago-caldeirao",
+        "width": 256,
+        "height": 192,
+        "status": "final"
+      },
+      "sphynx-sacerdote-sache": {
+        "file": "/assets/overworld/heroi-sphynx-sacerdote-sache.png",
+        "raca": "sphynx",
+        "job": "sacerdote-sache",
+        "width": 256,
+        "height": 192,
+        "status": "final"
+      }
+    },
+    "npcs": {
+      "npc_rei_ronrom": {
+        "file": "/assets/overworld/npc-rei-ronrom.png",
+        "poi": "R1",
+        "setor": "rua_das_casas",
+        "anchor": { "x": 184, "y": 1036 },
+        "shadow": true,
+        "width": 256,
+        "height": 64,
+        "status": "final"
+      },
+      "npc_dona_mimi": {
+        "file": "/assets/overworld/npc-dona-mimi.png",
+        "poi": "R2",
+        "setor": "rua_das_casas",
+        "anchor": { "x": 418, "y": 1032 },
+        "shadow": true,
+        "width": 256,
+        "height": 64,
+        "status": "final"
+      },
+      "npc_dona_lurdes": {
+        "file": "/assets/overworld/npc-dona-lurdes.png",
+        "poi": "R3",
+        "setor": "rua_das_casas",
+        "anchor": { "x": 880, "y": 1036 },
+        "shadow": true,
+        "width": 256,
+        "height": 64,
+        "status": "final"
+      },
+      "npc_homura": {
+        "file": "/assets/overworld/npc-homura.png",
+        "poi": "R4",
+        "setor": "rua_das_casas",
+        "anchor": { "x": 974, "y": 1042 },
+        "shadow": true,
+        "width": 256,
+        "height": 64,
+        "status": "final"
+      },
+      "npc_bolinha": {
+        "file": "/assets/overworld/npc-bolinha.png",
+        "poi": "R5",
+        "setor": "rua_das_casas",
+        "anchor": { "x": 656, "y": 904 },
+        "shadow": true,
+        "width": 256,
+        "height": 64,
+        "status": "final"
+      },
+      "npc_mestre_malhado": {
+        "file": "/assets/overworld/npc-mestre-malhado.png",
+        "poi": "R6",
+        "setor": "rua_das_casas",
+        "anchor": { "x": 672, "y": 1322 },
+        "shadow": true,
+        "width": 256,
+        "height": 64,
+        "status": "final"
+      },
+      "npc_thorfinn": {
+        "file": "/assets/overworld/npc-thorfinn.png",
+        "poi": "G1",
+        "setor": "area_gramada",
+        "anchor": { "x": 284, "y": 418 },
+        "shadow": true,
+        "width": 256,
+        "height": 64,
+        "status": "final"
+      },
+      "npc_tifa": {
+        "file": "/assets/overworld/npc-tifa.png",
+        "poi": "G1",
+        "setor": "area_gramada",
+        "anchor": { "x": 348, "y": 426 },
+        "shadow": true,
+        "width": 256,
+        "height": 64,
+        "status": "final"
+      },
+      "npc_capitao_lata": {
+        "file": "/assets/overworld/npc-capitao-lata.png",
+        "poi": "G3",
+        "setor": "area_gramada",
+        "anchor": { "x": 928, "y": 640 },
+        "shadow": true,
+        "width": 256,
+        "height": 64,
+        "status": "final"
+      },
+      "npc_sombra_veludo": {
+        "file": "/assets/overworld/npc-sombra-veludo.png",
+        "poi": "B1",
+        "setor": "terreno_baldio",
+        "anchor": { "x": 1600, "y": 912 },
+        "shadow": true,
+        "width": 256,
+        "height": 64,
+        "status": "final"
+      },
+      "npc_gatinho": {
+        "file": "/assets/overworld/npc-gatinho.png",
+        "poi": "B3",
+        "setor": "terreno_baldio",
+        "anchor": { "x": 1536, "y": 656 },
+        "shadow": true,
+        "width": 256,
+        "height": 64,
+        "status": "final"
+      },
+      "npc_slime_felino": {
+        "file": "/assets/overworld/npc-slime-felino.png",
+        "poi": "B4",
+        "setor": "terreno_baldio",
+        "anchor": { "x": 1224, "y": 920 },
+        "shadow": true,
+        "width": 256,
+        "height": 64,
+        "status": "final"
+      },
+      "npc_general_pacoca": {
+        "file": "/assets/overworld/npc-general-pacoca.png",
+        "poi": "C1",
+        "setor": "pequeno_corrego",
+        "anchor": { "x": 2208, "y": 884 },
+        "shadow": true,
+        "width": 256,
+        "height": 64,
+        "status": "final"
+      },
+      "npc_bill": {
+        "file": "/assets/overworld/npc-bill.png",
+        "poi": "C3",
+        "setor": "pequeno_corrego",
+        "anchor": { "x": 2072, "y": 1288 },
+        "shadow": false,
+        "width": 256,
+        "height": 64,
+        "status": "final"
+      },
+      "npc_chrono": {
+        "file": "/assets/overworld/npc-chrono.png",
+        "poi": "Q1",
+        "setor": "quintal_do_cachorro",
+        "anchor": { "x": 2004, "y": 488 },
+        "shadow": true,
+        "width": 256,
+        "height": 64,
+        "status": "final"
+      },
+      "npc_bell": {
+        "file": "/assets/overworld/npc-bell.png",
+        "poi": "Q2",
+        "setor": "quintal_do_cachorro",
+        "anchor": { "x": 1760, "y": 488 },
+        "shadow": true,
+        "width": 256,
+        "height": 64,
+        "status": "final"
+      },
+      "npc_querem": {
+        "file": "/assets/overworld/npc-querem.png",
+        "poi": "Q3",
+        "setor": "quintal_do_cachorro",
+        "anchor": { "x": 1248, "y": 488 },
+        "shadow": true,
+        "width": 256,
+        "height": 64,
+        "status": "final"
+      },
+      "npc_don_bigode": {
+        "file": "/assets/overworld/npc-don-bigode.png",
+        "poi": "Q4",
+        "setor": "quintal_do_cachorro",
+        "anchor": { "x": 1610, "y": 348 },
+        "triggerZone": { "x0": 1536, "y0": 368, "x1": 1664, "y1": 512 },
+        "shadow": true,
+        "width": 384,
+        "height": 96,
+        "sheetOverride": {
+          "width": 384,
+          "height": 96,
+          "cellWidth": 96,
+          "cellHeight": 96,
+          "columns": 4,
+          "rows": 1,
+          "baselineY": 88,
+          "animations": {
+            "idle": { "row": 0, "frames": 4, "fps": 5, "loop": true }
+          }
+        },
+        "status": "final"
+      }
+    },
+    "props": {
+      "bar-03-cadeado": {
+        "file": "/assets/overworld/prop-bar-03-cadeado.png",
+        "barreiraId": "BAR_03",
+        "visivelQuando": "bloqueada",
+        "camada": "entity",
+        "rect": { "x0": 1472, "y0": 1088, "x1": 1632, "y1": 1184 },
+        "anchor": { "x": 1552, "y": 1136 },
+        "sortY": 1156,
+        "width": 96,
+        "height": 64,
+        "cellWidth": 96,
+        "cellHeight": 64,
+        "frames": 1,
+        "status": "final"
+      },
+      "bar-04-passagem-muro": {
+        "file": "/assets/overworld/prop-bar-04-passagem-muro.png",
+        "barreiraId": "BAR_04",
+        "visivelQuando": "desbloqueada",
+        "camada": "entity",
+        "rect": { "x0": 1064, "y0": 608, "x1": 1112, "y1": 736 },
+        "anchor": { "x": 1088, "y": 672 },
+        "sortY": 728,
+        "width": 96,
+        "height": 128,
+        "cellWidth": 96,
+        "cellHeight": 128,
+        "frames": 1,
+        "status": "final"
+      },
+      "bar-06-poca-avenida": {
+        "file": "/assets/overworld/prop-bar-06-poca-avenida.png",
+        "barreiraId": "BAR_06",
+        "visivelQuando": "bloqueada",
+        "camada": "ground",
+        "rect": { "x0": 1752, "y0": 1216, "x1": 1848, "y1": 1368 },
+        "anchor": { "x": 1800, "y": 1292 },
+        "width": 256,
+        "height": 160,
+        "cellWidth": 128,
+        "cellHeight": 160,
+        "frames": 2,
+        "fps": 2,
+        "loop": true,
+        "status": "final"
+      }
+    }
   }
 }
