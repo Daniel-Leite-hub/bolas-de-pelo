@@ -44,7 +44,7 @@
 
 ## 3. Contratos Que Este Módulo Consome e Produz
 
-- **Consome:** `ModoBatalha`, `PainelLenteHumana`, `EventoCombate`, fluxos/faixa Hotseat e Vizinhança Local (`02`), spritesheets (`07`), efeitos/combos (`10`), HUD especial do Chefe (`11`), `IControladorAudio`/`AudioService` (`12` — conectado a `SequenciadorCombate.onSfx` com `tocarLoteInstantaneo` em `Instantâneo`, `definirPeriodo` e `definirHoraDaRacao` em `bgm_batalha_comum`, `sfx_latido_chrono`, supressão de `sfx_vitoria_fanfarra` no Ato V e Cue Sheet VIP `11`), e Design System (`13`).
+- **Consome:** `ModoBatalha`, `PainelLenteHumana`, `EventoCombate`, fluxos/faixa Hotseat e Vizinhança Local (`02`), spritesheets (`07`), efeitos/combos (`10`), HUD especial do Chefe (`11`), `IControladorAudio`/`AudioService` (`12` — conectado a `SequenciadorCombate.onSfx` com `tocarLoteInstantaneo` em `Instantâneo`, `definirPeriodo` e `definirHoraDaRacao` em `bgm_batalha_comum`, `sfx_latido_chrono`, supressão de `sfx_vitoria_fanfarra` no Ato V e Cue Sheet VIP `11`), e **Design System & Componentes Globais (`13` APROVADO)** (`src/styles/tokens.css` com 2 eixos `data-periodo="dia|noite"` × `data-lente="felina|humana"`, tokens de status/Garra, `--player-j1..j4` e `--faccao-boss-vip`, `CaixaDialogoView` variante modal `boss_vip` apenas na Fase 2, `ToastService` cobrindo `7/7` `DominioError`, `ModalResultado`, `ModalEpilogoDono`, `AssetResolver` com `BASE_URL` e `BarraGlobal` recolhida mantendo `L` Lente, Velocidade, `M` Áudio + popover e `Sair`).
 - **Produz:**
   - Wireframe definitivo da tela de batalha (desktop `1280×720+` e breakpoint responsivo).
   - Coordenadas normalizadas dos 4+4 slots da arena 2×2 sobre os fundos `1280×720` (evitando cobrir elementos-chave da arte dos cenários!).
