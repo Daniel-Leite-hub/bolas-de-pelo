@@ -2,6 +2,34 @@
   "schemaVersion": 1,
   "artStyle": "Hi-Bit Pixel Art 32-bit (PS1/GBA)",
   "renderingHint": "image-rendering: pixelated; mirror enemies with transform: scaleX(-1)",
+  "arenaBaseSlots": {
+    "stageReferenceWidth": 1280,
+    "stageReferenceHeight": 720,
+    "esquadraoA": {
+      "retaguarda": [
+        { "x": 0.14, "y": 0.79 },
+        { "x": 0.18, "y": 0.91 }
+      ],
+      "retaguardaSolo": { "x": 0.16, "y": 0.85 },
+      "infantaria": [
+        { "x": 0.32, "y": 0.79 },
+        { "x": 0.36, "y": 0.91 }
+      ],
+      "infantariaSolo": { "x": 0.34, "y": 0.85 }
+    },
+    "esquadraoB": {
+      "infantaria": [
+        { "x": 0.68, "y": 0.79 },
+        { "x": 0.64, "y": 0.91 }
+      ],
+      "infantariaSolo": { "x": 0.66, "y": 0.85 },
+      "retaguarda": [
+        { "x": 0.86, "y": 0.79 },
+        { "x": 0.82, "y": 0.91 }
+      ],
+      "retaguardaSolo": { "x": 0.84, "y": 0.85 }
+    }
+  },
   "spriteSheetSpec": {
     "width": 640,
     "height": 640,
@@ -201,31 +229,70 @@
       "file": "/assets/cenarios/rua-das-casas.png",
       "width": 1280,
       "height": 720,
-      "status": "final"
+      "status": "final",
+      "arenaSlotsOverride": {
+        "esquadraoB": {
+          "infantaria": [
+            { "x": 0.65, "y": 0.79 },
+            { "x": 0.61, "y": 0.91 }
+          ],
+          "infantariaSolo": { "x": 0.63, "y": 0.85 },
+          "retaguarda": [
+            { "x": 0.81, "y": 0.79 },
+            { "x": 0.78, "y": 0.91 }
+          ],
+          "retaguardaSolo": { "x": 0.80, "y": 0.85 }
+        }
+      },
+      "arenaElementos": {
+        "mulher_alimenta_gatos": { "x": 0.145, "y": 0.455 },
+        "lixeira_do_beco": { "x": 0.915, "y": 0.72 }
+      }
     },
     "area-gramada": {
       "file": "/assets/cenarios/area-gramada.png",
       "width": 1280,
       "height": 720,
-      "status": "final"
+      "status": "final",
+      "arenaElementos": {
+        "arvore_da_praca": { "x": 0.29, "y": 0.46 },
+        "carne_no_varal": { "x": 0.648, "y": 0.495 }
+      }
     },
     "terreno-baldio": {
       "file": "/assets/cenarios/terreno-baldio.png",
       "width": 1280,
       "height": 720,
-      "status": "final"
+      "status": "final",
+      "arenaElementos": {
+        "lixeira_do_beco": { "x": 0.095, "y": 0.59 }
+      }
     },
     "pequeno-corrego": {
       "file": "/assets/cenarios/pequeno-corrego.png",
       "width": 1280,
       "height": 720,
-      "status": "final"
+      "status": "final",
+      "arenaElementos": {
+        "arvore_da_praca": { "x": 0.1, "y": 0.38 }
+      }
     },
     "quintal-do-cachorro": {
       "file": "/assets/cenarios/quintal-do-cachorro.png",
       "width": 1280,
       "height": 720,
-      "status": "final"
+      "status": "final",
+      "arenaSlotsOverride": {
+        "bossVipEsquadraoB": {
+          "chefeInfantaria": { "x": 0.73, "y": 0.81 },
+          "guardaInfantaria": { "x": 0.61, "y": 0.92 },
+          "suporteRetaguardaSolo": { "x": 0.88, "y": 0.86 }
+        }
+      },
+      "arenaElementos": {
+        "carne_no_varal": { "x": 0.6, "y": 0.48 },
+        "lixeira_do_beco": { "x": 0.93, "y": 0.58 }
+      }
     },
     "mapa-bairro-topdown": {
       "file": "/assets/cenarios/mapa-bairro-topdown.png",
