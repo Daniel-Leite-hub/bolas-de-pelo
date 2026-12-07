@@ -1,4 +1,9 @@
-export { Gato, type PropsGato, type BonusReliquia } from "./Gato";
+export {
+  Gato,
+  type PropsGato,
+  type BonusReliquia,
+  type SnapshotEstadoTreinoGato,
+} from "./Gato";
 export {
   RacaGato,
   RACAS_GATO,

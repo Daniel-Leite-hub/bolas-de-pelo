@@ -49,6 +49,16 @@ export interface BonusReliquia {
 }
 
 /**
+ * Memento imutável usado para restaurar o estado pré-treino do esquadrão em combates
+ * opcionais amigáveis (ex.: `side_grama_desforra_varal`) sem expor `set vida`.
+ */
+export interface SnapshotEstadoTreinoGato {
+  readonly vida: number;
+  readonly pontosHabilidade: number;
+  readonly posicao: PosicaoFormacao;
+}
+
+/**
  * Superclasse abstrata que evolui o `Jogador` do baseline para uma paródia/homenagem
  * aos JRPGs estrelada por gatos de bairro.
  *
@@ -287,6 +297,31 @@ export abstract class Gato {
     this._pontosHabilidade = this._pontosHabilidadeIniciais;
     this._efeitos = [];
     this._jaAtacouNaBatalha = false;
+  }
+
+  /**
+   * Captura um checkpoint pré-treino (Padrão Memento) para lutas amigáveis sem punição.
+   */
+  public criarSnapshotTreino(): SnapshotEstadoTreinoGato {
+    return {
+      vida: this._vida,
+      pontosHabilidade: this._pontosHabilidade,
+      posicao: this._posicao,
+    };
+  }
+
+  /**
+   * Restaura o gato exatamente ao checkpoint pré-treino, limpando status e recarregando cargas
+   * de subclasse via `restaurarParaNovaBatalha()`, mantendo `_vida` estritamente encapsulado.
+   */
+  public restaurarSnapshotTreino(snapshot: SnapshotEstadoTreinoGato): void {
+    this.restaurarParaNovaBatalha();
+    this._vida = Math.max(0, Math.min(this._vidaMaxima, Math.floor(snapshot.vida)));
+    this._pontosHabilidade = Math.max(
+      0,
+      Math.min(this._pontosHabilidadeMaximos, Math.floor(snapshot.pontosHabilidade))
+    );
+    this._posicao = snapshot.posicao;
   }
 
   /**

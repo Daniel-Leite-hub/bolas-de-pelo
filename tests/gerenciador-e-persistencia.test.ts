@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
+import manifestJson from "../public/assets/manifest.json";
 import {
   ArmazenamentoMemoria,
+  CATALOGO_TITULOS_OFICIAIS,
   CanalLocal,
   ContadorVotosVizinhanca,
   criarGato,
@@ -9,6 +11,8 @@ import {
   listarCombinacoesRacaClasseValidas,
   listarJobsPermitidosParaRaca,
   PersistenciaService,
+  VOLUME_MUSICA_PADRAO,
+  VOLUME_SFX_PADRAO,
   type MensagemCanalPartida,
 } from "../src/application";
 import {
@@ -26,6 +30,9 @@ import {
   JogadorDuplicadoError,
   JogadorNaoEncontradoError,
 } from "../src/domain/exceptions";
+import { CODIGOS_MINIGAMES, FabricaMinigames } from "../src/domain/minigames";
+import { CATALOGO_DESAFIOS } from "../src/domain/modes";
+import { CODIGOS_MISSOES_SECUNDARIAS } from "../src/domain/quests";
 
 describe("Camada de Aplicação — GerenciadorJogo, FabricaGatos, PersistenciaService e CanalPartida", () => {
   it("fabrica os 6 Jobs JRPG e carrega o Elenco Demo (6 Raças × 6 Jobs) sem duplicar IDs", () => {
@@ -89,17 +96,30 @@ describe("Camada de Aplicação — GerenciadorJogo, FabricaGatos, PersistenciaS
     expect(() => gerenciador.consultarGato(999)).toThrow(JogadorNaoEncontradoError);
     expect(() => gerenciador.excluirGato(999)).toThrow(JogadorNaoEncontradoError);
 
-    // Duelo via GerenciadorJogo registra vitória e ordena o Ranking
-    const duelo = gerenciador.iniciarDuelo(g1.id, g2.id, {
+    // Simulação IA vs IA NUNCA infla vitórias no Ranking oficial (clonagem + regra Módulo 02)
+    const dueloSimulado = gerenciador.iniciarDuelo(g1.id, g2.id, {
       tipoControle: "simulacao_ia",
       codigoTerreno: "terreno_baldio",
     });
-    duelo.simularBatalhaCompleta(20);
-    gerenciador.salvarEstado();
+    dueloSimulado.simularBatalhaCompleta(20);
+    expect(gerenciador.registrarResultadoDuelo(dueloSimulado)).toBe(false);
+    expect(gerenciador.consultarGato(g1.id).vitorias).toBe(0);
+    expect(gerenciador.consultarGato(g2.id).vitorias).toBe(0);
+    expect(gerenciador.estatisticas.duelosVencidos).toBe(0);
+
+    // Duelo local_2p credita +1 vitória no vencedor via registrarResultadoDuelo (sem duplicar!)
+    const dueloLocal = gerenciador.iniciarDuelo(g1.id, g2.id, {
+      tipoControle: "local_2p",
+      codigoTerreno: "terreno_baldio",
+    });
+    dueloLocal.simularBatalhaCompleta(20);
+    expect(gerenciador.registrarResultadoDuelo(dueloLocal)).toBe(true);
+    expect(gerenciador.registrarResultadoDuelo(dueloLocal)).toBe(false); // idempotente!
 
     const ranking = gerenciador.obterRanking();
     expect(ranking[0]?.vitorias).toBe(1);
     expect(ranking[1]?.vitorias).toBe(0);
+    expect(gerenciador.estatisticas.duelosVencidos).toBe(1);
 
     gerenciador.excluirGato(g2.id);
     expect(gerenciador.listarGatos()).toHaveLength(1);
@@ -173,10 +193,11 @@ describe("Camada de Aplicação — GerenciadorJogo, FabricaGatos, PersistenciaS
     });
     gerenciador.carregarElencoDemo();
 
-    // 1) Campanha (2 iniciais)
-    const campanha = gerenciador.iniciarCampanha([101, 102], "Heróis da Esquina");
+    // 1) Campanha DQ3 (1 líder inicia no Prólogo na Varanda)
+    const campanha = gerenciador.iniciarCampanha([101], "Heróis da Esquina");
+    expect(campanha.estado).toBe("prologo_varanda");
     expect(campanha.atoAtual.numero).toBe(1);
-    expect(campanha.esquadraoJogador.membros).toHaveLength(2);
+    expect(campanha.esquadraoJogador.membros).toHaveLength(1);
 
     // 2) Desafios Táticos (Time Recomendado 1-clique e Time Próprio)
     const desafioRecomendado = gerenciador.iniciarDesafioTatico("despertar_rei_demonio");
@@ -336,5 +357,248 @@ describe("Camada de Aplicação — GerenciadorJogo, FabricaGatos, PersistenciaS
       })
     ).toThrow(CombinacaoRacaClasseError);
     expect(gerenciador.listarGatos()).toHaveLength(0);
+  });
+
+  it("isola Campanha pausada via clonagem, suporta presets 4v4 no Multiplayer e exclui simulações das estatísticas", () => {
+    const memoria = new ArmazenamentoMemoria();
+    const gerenciador = new GerenciadorJogo({
+      persistencia: new PersistenciaService(memoria),
+      geradorAleatorio: () => 0.99,
+    });
+    gerenciador.carregarElencoDemo();
+
+    // Inicia Campanha com quarteto pronto (101–104) e causa dano proposital no Arthur da Campanha
+    const campanha = gerenciador.iniciarCampanha([101, 102, 103, 104], "Bando Isolado");
+    const arthurCampanha = campanha.esquadraoJogador.membros[0]!;
+    arthurCampanha.receberDano(25, { ignorarDefesa: true });
+    const hpCampanhaAntes = arthurCampanha.vida;
+    expect(gerenciador.consultarGato(101).vida).toBe(gerenciador.consultarGato(101).vidaMaxima);
+
+    // Duelo e Revanche com o mesmo ID 101 não tocam no Arthur da Campanha nem no elenco canônico!
+    const duelo1 = gerenciador.iniciarDuelo(101, 106, { tipoControle: "vs_ia" });
+    expect(duelo1.esquadraoA.membros[0]?.vida).toBe(gerenciador.consultarGato(101).vidaMaxima);
+    duelo1.simularBatalhaCompleta(20);
+    expect(arthurCampanha.vida).toBe(hpCampanhaAntes);
+    expect(gerenciador.consultarGato(101).vida).toBe(gerenciador.consultarGato(101).vidaMaxima);
+
+    // Revanche começa com 100% HP
+    const revanche = gerenciador.iniciarDuelo(101, 106, { tipoControle: "vs_ia" });
+    expect(revanche.esquadraoA.membros[0]?.vida).toBe(revanche.esquadraoA.membros[0]?.vidaMaxima);
+
+    // Presets 4v4 no Multiplayer mesmo tendo apenas os 6 gatos do Elenco Demo
+    const coopGangue = gerenciador.iniciarMultiplayer("coop_equipe", [101, 102, 103, 105], [], {
+      presetTimeB: "gangue_beco",
+      codigoTerreno: "area_gramada",
+    });
+    expect(coopGangue.esquadraoB.nome).toBe("Gangue do Beco");
+    expect(coopGangue.esquadraoB.membros).toHaveLength(4);
+
+    const simCorte = gerenciador.iniciarMultiplayer(
+      "simulacao_equipe",
+      [101, 102, 104, 106],
+      [],
+      {
+        presetTimeB: "corte_don_bigode",
+        codigoTerreno: "quintal_do_cachorro",
+      }
+    );
+    expect(simCorte.esquadraoB.nome).toBe("Corte de Don Bigode");
+    expect(simCorte.esquadraoB.membros).toHaveLength(4);
+    expect(simCorte.esquadraoB.membros.some((g) => g instanceof GatoChefe)).toBe(true);
+
+    // simulacao_equipe nunca altera vitórias ou estatísticas
+    simCorte.simularBatalhaCompleta(25);
+    expect(gerenciador.registrarResultadoMultiplayer(simCorte)).toBe(false);
+    expect(gerenciador.estatisticas.partidasMultiplayerJogadas).toBe(0);
+    expect(gerenciador.estatisticas.vitoriasCoop).toBe(0);
+    expect(gerenciador.listarGatos().every((g) => g.vitorias === 0)).toBe(true);
+
+    // Sem preset e com Time B vazio continua lançando BatalhaInvalidaError
+    expect(() =>
+      gerenciador.iniciarMultiplayer("coop_equipe", [101, 102], [])
+    ).toThrow(BatalhaInvalidaError);
+
+    // coop_equipe conta partidasMultiplayerJogadas e vitoriasCoop se Time A vencer
+    coopGangue.simularBatalhaCompleta(25);
+    expect(gerenciador.registrarResultadoMultiplayer(coopGangue)).toBe(true);
+    expect(gerenciador.registrarResultadoMultiplayer(coopGangue)).toBe(false);
+    expect(gerenciador.estatisticas.partidasMultiplayerJogadas).toBe(1);
+    if (coopGangue.ladoVencedor === "A") {
+      expect(gerenciador.estatisticas.vitoriasCoop).toBe(1);
+      expect(gerenciador.consultarGato(101).vitorias).toBe(1);
+    } else {
+      expect(gerenciador.estatisticas.vitoriasCoop).toBe(0);
+    }
+
+    // Luta Rápida Aleatória auto-carrega elenco demo se vazio e sorteia 2 gatos distintos
+    const gVazio = new GerenciadorJogo({
+      persistencia: new PersistenciaService(new ArmazenamentoMemoria()),
+      geradorAleatorio: () => 0.25,
+    });
+    const rapida = gVazio.sortearLutaRapidaDuelo();
+    expect(rapida.idDesafiante).not.toBe(rapida.idOponente);
+    expect(gVazio.listarGatos()).toHaveLength(6);
+  });
+
+  it("atualiza gato via atualizarGato preservando vitórias e valida retrocompatibilidade versao: 1 + clamping de volumes", () => {
+    const memoria = new ArmazenamentoMemoria();
+    // Save legado v1 sem os 5 campos novos
+    memoria.setItem(
+      PersistenciaService.CHAVE_PADRAO,
+      JSON.stringify({
+        versao: 1,
+        gatos: [
+          {
+            id: 101,
+            nome: "Arthur de Poste",
+            codigoRaca: "vira_lata",
+            codigoJob: "guerreiro_luz_poste",
+            apelidoGangue: "Ordem",
+            posicaoInicial: "infantaria",
+            vitorias: 5,
+          },
+        ],
+        melhoresRanksDesafios: { quebra_lata: "A" },
+        campanhasConcluidas: 1,
+        lentePreferida: "felina",
+        audioMudo: false,
+      })
+    );
+
+    const persistencia = new PersistenciaService(memoria);
+    const carregado = persistencia.carregar();
+    expect(carregado).not.toBeNull();
+    expect(carregado?.recordesMinigames).toEqual({});
+    expect(carregado?.missoesSecundariasConcluidas).toEqual([]);
+    expect(carregado?.volumeMusica).toBe(VOLUME_MUSICA_PADRAO);
+    expect(carregado?.volumeSfx).toBe(VOLUME_SFX_PADRAO);
+    expect(carregado?.estatisticas).toEqual({
+      duelosVencidos: 0,
+      partidasMultiplayerJogadas: 0,
+      vitoriasCoop: 0,
+    });
+
+    const g1 = new GerenciadorJogo({ persistencia, geradorAleatorio: () => 0.5 });
+    const editado = g1.atualizarGato(101, {
+      nome: "  Sir Arthur do Poste  ",
+      apelidoGangue: "Guardiões do Muro",
+      posicaoInicial: "retaguarda",
+    });
+    expect(editado.nome).toBe("Sir Arthur do Poste");
+    expect(editado.apelidoGangue).toBe("Guardiões do Muro");
+    expect(editado.posicao).toBe("retaguarda");
+    expect(editado.vitorias).toBe(5);
+
+    expect(() => g1.atualizarGato(999, { nome: "Fantasma" })).toThrow(JogadorNaoEncontradoError);
+    expect(() => g1.atualizarGato(101, { nome: "   " })).toThrow(BatalhaInvalidaError);
+    expect(() => g1.atualizarGato(101, { apelidoGangue: "" })).toThrow(BatalhaInvalidaError);
+
+    // Clamping [0, 1] em volumeMusica e volumeSfx
+    g1.volumeMusica = 2.5;
+    g1.volumeSfx = -0.7;
+    expect(g1.volumeMusica).toBe(1);
+    expect(g1.volumeSfx).toBe(0);
+
+    const g2 = new GerenciadorJogo({ persistencia, geradorAleatorio: () => 0.5 });
+    expect(g2.consultarGato(101).nome).toBe("Sir Arthur do Poste");
+    expect(g2.consultarGato(101).vitorias).toBe(5);
+    expect(g2.volumeMusica).toBe(1);
+    expect(g2.volumeSfx).toBe(0);
+  });
+
+  it("deriva deterministicamente todos os 16/16 Títulos oficiais sincronizados 1:1 com manifest.json", () => {
+    const chavesManifest = Object.keys(manifestJson.icones.titulosMapa);
+    expect(chavesManifest).toHaveLength(16);
+    expect(CATALOGO_TITULOS_OFICIAIS).toHaveLength(16);
+    expect(CATALOGO_TITULOS_OFICIAIS.map((t) => t.titulo)).toEqual(chavesManifest);
+
+    const persistencia = new PersistenciaService(new ArmazenamentoMemoria());
+    const g = new GerenciadorJogo({ persistencia, geradorAleatorio: () => 0.99 });
+    expect(g.obterTitulosDesbloqueados()).toHaveLength(0);
+
+    // 1) Campanha concluída (+1 = 1)
+    const memCamp = new ArmazenamentoMemoria();
+    memCamp.setItem(
+      PersistenciaService.CHAVE_PADRAO,
+      JSON.stringify({
+        versao: 1,
+        gatos: [],
+        melhoresRanksDesafios: {},
+        campanhasConcluidas: 1,
+        lentePreferida: "felina",
+        audioMudo: false,
+      })
+    );
+    const full = new GerenciadorJogo({
+      persistencia: new PersistenciaService(memCamp),
+      geradorAleatorio: () => 0.99,
+    });
+    expect(full.obterTitulosDesbloqueados()).toEqual(["Salvador do Quarteirão"]);
+
+    // 2) 5 Desafios em Rank B -> Estrategista do Beco (sem Grão-Mestre ainda!)
+    for (const def of CATALOGO_DESAFIOS) {
+      full.registrarResultadoDesafio({
+        codigoDesafio: def.codigo,
+        nivel: def.nivel,
+        concluido: true,
+        rank: "B",
+        rodadasUsadas: 5,
+        aliadosCaidos: 0,
+        motivoRank: "B",
+      });
+    }
+    expect(full.obterTitulosDesbloqueados()).toContain("Estrategista do Beco");
+    expect(full.obterTitulosDesbloqueados()).not.toContain("Grão-Mestre dos Telhados");
+
+    // 5 Desafios em Rank S -> Grão-Mestre dos Telhados (+2 = 3)
+    for (const def of CATALOGO_DESAFIOS) {
+      full.registrarResultadoDesafio({
+        codigoDesafio: def.codigo,
+        nivel: def.nivel,
+        concluido: true,
+        rank: "S",
+        rodadasUsadas: 2,
+        aliadosCaidos: 0,
+        motivoRank: "S",
+      });
+    }
+    expect(full.obterTitulosDesbloqueados()).toContain("Grão-Mestre dos Telhados");
+
+    // 3) 6 Minigames em Rank S (+7 = 10)
+    for (const id of CODIGOS_MINIGAMES) {
+      const def = FabricaMinigames.obterDefinicao(id);
+      full.registrarResultadoMinigame({
+        minigameId: id,
+        pontuacao: def.limiarRankS + 50,
+        rank: "S",
+        maiorCombo: 10,
+        novoRecorde: true,
+        tituloDesbloqueado: def.tituloRankS,
+        bonusPreLuta: FabricaMinigames.obterBonusPreLuta(id, "S"),
+        acertosPerfeitos: 10,
+        acertosBons: 0,
+        erros: 0,
+        mensagemFinalFelina: "S!",
+        mensagemFinalHumana: "S!",
+      });
+    }
+    expect(full.obterTitulosDesbloqueados()).toContain("Lenda de Kamurobeco");
+
+    // 4) 5 Missões Secundárias concluídas (+6 = 16)
+    for (const sideId of CODIGOS_MISSOES_SECUNDARIAS) {
+      full.registrarMissaoSecundariaConcluida(sideId);
+    }
+
+    const todosDesbloqueados = full.obterTitulosDesbloqueados();
+    expect(todosDesbloqueados).toHaveLength(16);
+    expect(todosDesbloqueados).toEqual(chavesManifest);
+    expect(full.obterCatalogoTitulos().every((t) => t.desbloqueado)).toBe(true);
+
+    // Recarrega do save e mantém exatamente os 16/16 derivados!
+    const recarregado = new GerenciadorJogo({
+      persistencia: new PersistenciaService(memCamp),
+      geradorAleatorio: () => 0.99,
+    });
+    expect(recarregado.obterTitulosDesbloqueados()).toEqual(chavesManifest);
   });
 });

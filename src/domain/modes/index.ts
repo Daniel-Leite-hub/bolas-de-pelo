@@ -20,13 +20,22 @@ export {
 export {
   ModoCampanhaCidade,
   BatalhaCampanha,
+  BatalhaMissaoSecundaria,
   ATOS_CAMPANHA,
+  CENA_AVISO_PRE_CHEFE,
   EPILOGO_DONO_CAMPANHA,
   type CenaNarrativa,
   type DefinicaoAtoCampanha,
   type EstadoCampanha,
   type FalaDialogo,
+  type NumeroAtoCampanha,
   type OpcoesModoCampanha,
+  type ResultadoCombateDesforraVaral,
+  type ResultadoConclusaoAto,
+  type ResultadoEntregaMissaoCampanha,
+  type ResultadoMinigameCampanha,
+  type ResultadoOfertaBonusPreLuta,
+  type ResultadoRetornoMapaAto,
 } from "./ModoCampanhaCidade";
 export {
   ModoDesafiosTaticos,

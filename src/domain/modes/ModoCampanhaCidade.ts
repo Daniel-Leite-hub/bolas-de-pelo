@@ -1,4 +1,5 @@
 import { Esquadrao } from "../battle/Esquadrao";
+import { EscudoPeloEffect, FuriaEffect } from "../effects";
 import {
   CavaleiroSombrioDoBeco,
   FortalezaDeLata,
@@ -9,6 +10,7 @@ import {
   NinjaDoTelhado,
   RACAS_GATO,
   SacerdoteDoSache,
+  type SnapshotEstadoTreinoGato,
 } from "../entities";
 import { BatalhaInvalidaError } from "../exceptions";
 import {
@@ -17,15 +19,45 @@ import {
   type CodigoPetiscoReliquia,
   type PetiscoReliquia,
 } from "../items";
-import type { CenaNarrativa, FalaDialogo } from "../narrative";
+import { ExploracaoBairro, type ProgressoMapaBairro } from "../map";
+import {
+  FabricaMinigames,
+  type BonusPreLuta,
+  type EscopoAlvoBonusPreLuta,
+  type ResultadoMinigame,
+} from "../minigames";
+import {
+  CENA_FUGA_PRA_VARANDA,
+  CENA_PROLOGO_TAVERNA,
+  CENA_PROLOGO_VARANDA,
+  CENA_RETORNO_TAVERNA,
+  CENAS_ATOS_CAMPANHA,
+  EPILOGO_ONCINHA_CAMPANHA,
+  type CenaNarrativa,
+  type FalaDialogo,
+} from "../narrative";
+import {
+  FabricaMissoesSecundarias,
+  GerenciadorMissoes,
+  type CodigoMissaoSecundaria,
+  type MissaoSecundaria,
+  type ResultadoAceiteMissao,
+  type ResultadoEntregaMissao,
+} from "../quests";
 import { criarTerrenoPorCodigo, type CodigoTerreno } from "../territories";
-import type { GeradorAleatorio, PeriodoDia } from "../types/CombateTypes";
+import type {
+  EventoCombate,
+  GeradorAleatorio,
+  PeriodoDia,
+} from "../types/CombateTypes";
 import { ModoBatalha, type OpcoesModoBatalha } from "./ModoBatalha";
 
 export type { CenaNarrativa, FalaDialogo };
 
+export type NumeroAtoCampanha = 1 | 2 | 3 | 4 | 5;
+
 export interface DefinicaoAtoCampanha {
-  readonly numero: 1 | 2 | 3 | 4 | 5;
+  readonly numero: NumeroAtoCampanha;
   readonly titulo: string;
   readonly subtituloClice: string;
   readonly codigoTerreno: CodigoTerreno;
@@ -37,52 +69,98 @@ export interface DefinicaoAtoCampanha {
 }
 
 export type EstadoCampanha =
+  | "prologo_varanda"
+  | "prologo_taverna"
+  | "exploracao_bairro"
   | "em_batalha"
+  | "em_batalha_missao"
   | "pos_ato_recompensa"
-  | "vitoria_campanha"
-  | "derrota";
+  | "vitoria_campanha";
 
 export interface OpcoesModoCampanha {
   readonly nomeEsquadrao?: string;
   readonly gatosIniciais: readonly Gato[];
   readonly geradorAleatorio?: GeradorAleatorio;
+  readonly pularPrologo?: boolean;
+}
+
+export interface ResultadoOfertaBonusPreLuta {
+  readonly aplicado: boolean;
+  readonly precisaDecisao: boolean;
+  readonly ativo: BonusPreLuta;
+  readonly pendente: BonusPreLuta | null;
+}
+
+export interface ResultadoConclusaoAto {
+  readonly venceu: boolean;
+  readonly fugiuParaVaranda: boolean;
+  readonly ato: DefinicaoAtoCampanha;
+  readonly cena: CenaNarrativa;
+  readonly campanhaConcluida: boolean;
+  readonly opcoesDraft: readonly PetiscoReliquia[];
+}
+
+export interface ResultadoRetornoMapaAto {
+  readonly curaSonecaPorGato: ReadonlyMap<number, number>;
+  readonly proximoAto: DefinicaoAtoCampanha;
+  readonly missoesDesbloqueadas: readonly MissaoSecundaria[];
+}
+
+export interface ResultadoEntregaMissaoCampanha {
+  readonly entrega: ResultadoEntregaMissao;
+  readonly curaTotalAplicada: boolean;
+  readonly bonusStatus: ResultadoOfertaBonusPreLuta | null;
+}
+
+export interface ResultadoMinigameCampanha {
+  readonly resultado: ResultadoMinigame;
+  readonly bonusStatus: ResultadoOfertaBonusPreLuta;
+  readonly missoesProntas: readonly MissaoSecundaria[];
+  readonly entregasAutomaticas: readonly ResultadoEntregaMissaoCampanha[];
+}
+
+export interface ResultadoCombateDesforraVaral {
+  readonly venceuCombate: boolean;
+  readonly conquistouVaral: boolean;
+  readonly objetivoCumprido: boolean;
+  readonly aliadosCaidos: number;
+  readonly hpPreTreinoRestaurado: boolean;
+  readonly cena: CenaNarrativa;
+  readonly entregaAutomatica: ResultadoEntregaMissaoCampanha | null;
 }
 
 /**
- * Epílogo cômico exibido imediatamente após derrotar **Don Bigode** no Ato V,
- * quebrando o clímax apocalíptico da Jornada do Herói com o dono chamando para comer!
+ * Aviso amigável pré-Ato V no portão do Quintal do Cachorro (`04` §3.3).
  */
-export const EPILOGO_DONO_CAMPANHA: CenaNarrativa = {
-  titulo: "Epílogo: O Chamado Supremo da Cozinha",
-  subtitulo: "O fim de toda profecia... até o barulho do pacote de ração.",
+export const CENA_AVISO_PRE_CHEFE: CenaNarrativa = {
+  titulo: "Portão do Trono de Cérbero",
+  subtitulo: "Preparação Pré-Chefe — Ato V",
   falas: [
     {
-      falante: "Don Bigode",
-      papel: "Rei Demônio do Quarteirão (derrotado)",
+      falante: "Narrador",
+      papel: "Crônica do Quarteirão",
       textoFelino:
-        "Impossível...! Minha Era das Trevas... desfeita! Mas escutem bem, mortais: enquanto houver muros sob a lua, o meu império ressurgirá das cinz—",
+        "Além desta cerca aguarda o Rei Demônio Don Bigode (2 Fases!) sob os latidos de Chrono! Deseja avançar agora ou explorar os últimos causos e minigames do bairro?",
       textoHumano:
-        "Don Bigode se jogou de barriga pra cima no gramado fazendo cena dramática depois de perder a brincadeira.",
-    },
-    {
-      falante: "Dono (da Porta da Cozinha)",
-      papel: "Entidade Suprema do Lar",
-      textoFelino:
-        "*CREEEAK!* Uma luz dourada irrompe dos céus! Uma voz colossal ecoa pelo universo: 'Psiu! Vem pra casa, a ração tá na tigela! Traz esse gatão peludo do vizinho aí também, sobrou sachê de salmão!'",
-      textoHumano:
-        "A porta da cozinha abriu e o dono chamou: 'Psiu! Vem comer, a ração tá pronta! Traz seu amigo gordinho aí também!'",
-    },
-    {
-      falante: "Don Bigode",
-      papel: "Ex-Rei Demônio (agora muito interessado)",
-      textoFelino:
-        "C-como assim... sachê de salmão?! Ahem! Guerreiros da Luz... considerem isto uma trégua milenar! Ei, não corram sem mim — eu tenho patas curtas!",
-      textoHumano:
-        "Todos os gatos — inclusive o 'terrível chefão' — levantaram o rabo alegres e saíram correndo juntos pra cozinha. A guerra épica inteira durou 15 minutos antes do jantar!",
+        "Último desafio antes do jantar! Você ainda pode conversar com Chrono na cerca, pescar no córrego ou trocar o time na janela da Dona Mimi antes de entrar.",
+      opcoesResposta: [
+        { id: "pre_chefe_avancar", rotulo: "Encarar Don Bigode!", efeito: "avancar" },
+        { id: "pre_chefe_preparar", rotulo: "Explorar mais um pouco", efeito: "recusar_missao" },
+      ],
     },
   ],
 };
 
+/**
+ * Epílogo canônico pós-Módulos `04`, `06` e `11`: revelação de **Oncinha** + macarrão com sardinha.
+ * Mantém o símbolo `EPILOGO_DONO_CAMPANHA` por retrocompatibilidade com o baseline.
+ */
+export const EPILOGO_DONO_CAMPANHA: CenaNarrativa = EPILOGO_ONCINHA_CAMPANHA;
+
+/**
+ * Os 5 Atos oficiais da Campanha (escalados para o quarteto completo montado no Prólogo DQ3,
+ * 100% dentro das 13 combinações Raça × Classe blindadas).
+ */
 export const ATOS_CAMPANHA: readonly DefinicaoAtoCampanha[] = [
   {
     numero: 1,
@@ -90,43 +168,9 @@ export const ATOS_CAMPANHA: readonly DefinicaoAtoCampanha[] = [
     subtituloClice: "O Início da Jornada — A Vila Natal Sob Ataque",
     codigoTerreno: "rua_das_casas",
     periodoInicial: "dia",
-    permiteRecrutamentoAposVitoria: true,
-    cenaAbertura: {
-      titulo: "A Profecia da Tigela Vazia",
-      subtitulo: "Rua das Casas — Tarde de Sol",
-      falas: [
-        {
-          falante: "Dona Lurdes",
-          papel: "A Oráculo da Calçada",
-          textoFelino:
-            "Escutem, jovens escolhidos! O terrível Rei Demônio Don Bigode selou o Sachê Dourado da Profecia e tomou os cinco reinos do bairro!",
-          textoHumano:
-            "Dona Lurdes abriu a janela sorrindo: 'Oi, nenéns! Hoje o gatinho fofão da esquina tá todo exibido lá no quintal, hein?'",
-        },
-        {
-          falante: "Sentinela da Esquina",
-          papel: "Batedor do Império",
-          textoFelino:
-            "Hmph! Dois gatos novatos ousam cruzar a Estrada dos Monstros de Ferro? Parem aqui e jurem lealdade ao Rei Demônio!",
-          textoHumano:
-            "Dois gatos da rua vizinha pararam no meio da calçada encarando seu duo antes de um carro buzinar ao longe.",
-        },
-      ],
-    },
-    cenaVitoria: {
-      titulo: "Primeiro Selo Quebrado!",
-      subtitulo: "A Rua das Casas está livre",
-      falas: [
-        {
-          falante: "Dona Lurdes",
-          papel: "A Oráculo da Calçada",
-          textoFelino:
-            "Vocês dominaram a calçada! Mas o caminho até o Trono exige uma irmandade maior — escolham uma Relíquia Lendária e recrutem seu 3º companheiro!",
-          textoHumano:
-            "Os outros gatos correram pro muro e mais um gatinho curioso apareceu querendo acompanhar o grupo.",
-        },
-      ],
-    },
+    permiteRecrutamentoAposVitoria: false,
+    cenaAbertura: CENAS_ATOS_CAMPANHA[1].abertura,
+    cenaVitoria: CENAS_ATOS_CAMPANHA[1].vitoria,
     criarInimigos: (rng) =>
       new Esquadrao("Patrulha da Calçada", [
         new GuerreiroDaLuzDePoste({
@@ -136,8 +180,15 @@ export const ATOS_CAMPANHA: readonly DefinicaoAtoCampanha[] = [
           posicaoInicial: "infantaria",
           geradorAleatorio: rng,
         }),
-        new MagoNegroDeCaldeirao({
+        new GuerreiroDaLuzDePoste({
           id: 9102,
+          nome: "Faísca do Muro",
+          raca: RACAS_GATO.bombaim,
+          posicaoInicial: "infantaria",
+          geradorAleatorio: rng,
+        }),
+        new MagoNegroDeCaldeirao({
+          id: 9103,
           nome: "Fumaça Agourenta",
           raca: RACAS_GATO.siames,
           posicaoInicial: "retaguarda",
@@ -148,46 +199,12 @@ export const ATOS_CAMPANHA: readonly DefinicaoAtoCampanha[] = [
   {
     numero: 2,
     titulo: "Ato II: A Floresta da Sombra Eterna",
-    subtituloClice: "O Novo Companheiro e a Relíquia nos Céus",
+    subtituloClice: "O Guardião Orgulhoso e a Relíquia nos Céus",
     codigoTerreno: "area_gramada",
     periodoInicial: "dia",
-    permiteRecrutamentoAposVitoria: true,
-    cenaAbertura: {
-      titulo: "Sob a Copa das Árvores Sagradas",
-      subtitulo: "Área Gramada — Tarde de Sol",
-      falas: [
-        {
-          falante: "Capitão Lata-Velha",
-          papel: "Guardião do Varal",
-          textoFelino:
-            "Ninguém tocará na Relíquia Pendurada nos Céus! Sob esta sombra verdejante, minha armadura de aço é impenetrável!",
-          textoHumano:
-            "Um gato dentro de uma lixeira de lata está vigiando um pedaço de carne estendido no varal do quintal.",
-        },
-        {
-          falante: "Narrador Épico",
-          papel: "Crônicas do Quarteirão",
-          textoFelino:
-            "Com seu 3º aliado ao lado, o grupo sente o poder da amizade — e do Pulo em Bando!",
-          textoHumano:
-            "Agora são três gatos contra três no gramado disputando a melhor sombra da tarde.",
-        },
-      ],
-    },
-    cenaVitoria: {
-      titulo: "A Relíquia do Varal Conquistada!",
-      subtitulo: "A Área Gramada aclama os heróis",
-      falas: [
-        {
-          falante: "Capitão Lata-Velha",
-          papel: "Guardião do Varal",
-          textoFelino:
-            "Gah! Minha tampa... amassada! Mas cuidado — o Rival Sombrio espera por vocês nas Ruínas do Terreno Baldio! Recrutem o último herói!",
-          textoHumano:
-            "O gato saiu rolando dentro da lixeira até o muro enquanto um 4º gato se aproximou para fechar o bando.",
-        },
-      ],
-    },
+    permiteRecrutamentoAposVitoria: false,
+    cenaAbertura: CENAS_ATOS_CAMPANHA[2].abertura,
+    cenaVitoria: CENAS_ATOS_CAMPANHA[2].vitoria,
     criarInimigos: (rng) =>
       new Esquadrao("Guarda do Varal", [
         new FortalezaDeLata({
@@ -211,6 +228,13 @@ export const ATOS_CAMPANHA: readonly DefinicaoAtoCampanha[] = [
           posicaoInicial: "retaguarda",
           geradorAleatorio: rng,
         }),
+        new NinjaDoTelhado({
+          id: 9204,
+          nome: "Cabo Pregador",
+          raca: RACAS_GATO.vira_lata,
+          posicaoInicial: "retaguarda",
+          geradorAleatorio: rng,
+        }),
       ]),
   },
   {
@@ -220,42 +244,8 @@ export const ATOS_CAMPANHA: readonly DefinicaoAtoCampanha[] = [
     codigoTerreno: "terreno_baldio",
     periodoInicial: "noite",
     permiteRecrutamentoAposVitoria: false,
-    cenaAbertura: {
-      titulo: "Aquele Que Conheceu o Fundo da Tigela",
-      subtitulo: "Terreno Baldio — Madrugada dos Telhados",
-      falas: [
-        {
-          falante: "Sombra de Veludo",
-          papel: "Rival Sombrio & Braço Direito",
-          textoFelino:
-            "Heh... Vieram mesmo com o quarteto completo? Vocês são ingênuos! Vocês jamais conheceram a dor de ver o fundo da tigela com ração só nas bordas!",
-          textoHumano:
-            "Um gato preto dramático subiu num tijolo no terreno baldio miando alto pro céu sem motivo aparente.",
-        },
-        {
-          falante: "Sombra de Veludo",
-          papel: "Rival Sombrio",
-          textoFelino:
-            "Mostrem-me se o seu laço de amizade aguenta a fúria das sombras noturnas!",
-          textoHumano:
-            "Quatro gatos do mato alto apareceram em volta dele prontos para correr atrás do seu grupo.",
-        },
-      ],
-    },
-    cenaVitoria: {
-      titulo: "A Redenção do Rival!",
-      subtitulo: "O Terreno Baldio se curva",
-      falas: [
-        {
-          falante: "Sombra de Veludo",
-          papel: "Rival Sombrio (agora respeitoso)",
-          textoFelino:
-            "Tsc... Talvez... exista mesmo luz neste bairro. Atravessem o Rio da Perdição — e acabem com a tirania de Don Bigode por mim!",
-          textoHumano:
-            "O gato dramático lambeu a pata fingindo que não ligou e pulou pro telhado da casa ao lado.",
-        },
-      ],
-    },
+    cenaAbertura: CENAS_ATOS_CAMPANHA[3].abertura,
+    cenaVitoria: CENAS_ATOS_CAMPANHA[3].vitoria,
     criarInimigos: (rng) =>
       new Esquadrao("Legião do Mato Alto", [
         new CavaleiroSombrioDoBeco({
@@ -267,7 +257,7 @@ export const ATOS_CAMPANHA: readonly DefinicaoAtoCampanha[] = [
         }),
         new NinjaDoTelhado({
           id: 9302,
-          nome: "Kuro do Muro",
+          nome: "Garras da Meia-Noite",
           raca: RACAS_GATO.siames,
           posicaoInicial: "infantaria",
           geradorAleatorio: rng,
@@ -295,34 +285,8 @@ export const ATOS_CAMPANHA: readonly DefinicaoAtoCampanha[] = [
     codigoTerreno: "pequeno_corrego",
     periodoInicial: "noite",
     permiteRecrutamentoAposVitoria: false,
-    cenaAbertura: {
-      titulo: "O Abismo Molhado de Vinte Centímetros",
-      subtitulo: "Pequeno Córrego — Madrugada dos Telhados",
-      falas: [
-        {
-          falante: "General Paçoca",
-          papel: "Comandante da Guarda Real",
-          textoFelino:
-            "Contemplem o horror absoluto: ÁGUA CORRENTE! Nenhum felino mantém a velocidade com as patas molhadas — e a Guarda Real não deixará ninguém passar!",
-          textoHumano:
-            "Os gatos estão todos na ponta das patas tentando não molhar o pelo num riachinho raso de um palmo.",
-        },
-      ],
-    },
-    cenaVitoria: {
-      titulo: "Os Portões da Fortaleza à Vista!",
-      subtitulo: "O Pequeno Córrego foi atravessado",
-      falas: [
-        {
-          falante: "Narrador Épico",
-          papel: "Crônicas do Quarteirão",
-          textoFelino:
-            "Com as patas secas na margem oposta, ergue-se a sombra colossal da Casa com Cachorro... Chegou a hora do confronto final contra Don Bigode!",
-          textoHumano:
-            "Todos chacoalharam as patinhas molhadas com cara de nojo e caminharam em fila até o portão da casa do fundo.",
-        },
-      ],
-    },
+    cenaAbertura: CENAS_ATOS_CAMPANHA[4].abertura,
+    cenaVitoria: CENAS_ATOS_CAMPANHA[4].vitoria,
     criarInimigos: (rng) =>
       new Esquadrao("Guarda Real do Córrego", [
         new CavaleiroSombrioDoBeco({
@@ -362,29 +326,8 @@ export const ATOS_CAMPANHA: readonly DefinicaoAtoCampanha[] = [
     codigoTerreno: "quintal_do_cachorro",
     periodoInicial: "dia",
     permiteRecrutamentoAposVitoria: false,
-    cenaAbertura: {
-      titulo: "Esta Nem É Minha Forma Final!",
-      subtitulo: "Quintal da Casa com Cachorro — Tarde de Sol",
-      falas: [
-        {
-          falante: "Don Bigode",
-          papel: "Rei Demônio do Quarteirão",
-          textoFelino:
-            "BWAHAHAHA! Então a profecia era verdadeira! Até o lendário Cérbero da Cerca (Chrono!) late sob o meu comando! Venham — mostrem-me o que vale o poder da amizade!",
-          textoHumano:
-            "Um Maine Coon bem peludo e pomposo está deitado em cima da casinha do cachorro, enquanto o Chrono late animado lá no canto.",
-        },
-        {
-          falante: "Narrador Épico",
-          papel: "Crônicas do Quarteirão",
-          textoFelino:
-            "Atenção, heróis! Aos 50% de vida Don Bigode desperta sua FASE 2, e Chrono late nas rodadas pares de Dia — usem a Lente Humana e todo o poder das Relíquias!",
-          textoHumano:
-            "Última bagunça do dia antes do pôr do sol — o quintal inteiro virou palco!",
-        },
-      ],
-    },
-    cenaVitoria: EPILOGO_DONO_CAMPANHA,
+    cenaAbertura: CENAS_ATOS_CAMPANHA[5].abertura,
+    cenaVitoria: EPILOGO_ONCINHA_CAMPANHA,
     criarInimigos: (rng) =>
       new Esquadrao("Império do Quarteirão", [
         new GatoChefe({
@@ -412,7 +355,7 @@ export const ATOS_CAMPANHA: readonly DefinicaoAtoCampanha[] = [
 ];
 
 /**
- * Batalha concreta de um Ato específico da Campanha (subclasse de `ModoBatalha`).
+ * Batalha concreta de um Ato principal da Campanha (`ModoBatalha`).
  */
 export class BatalhaCampanha extends ModoBatalha {
   private readonly _ato: DefinicaoAtoCampanha;
@@ -436,34 +379,82 @@ export class BatalhaCampanha extends ModoBatalha {
 }
 
 /**
- * Modo 2: **Campanha da Cidade — A Jornada do Herói Felino (5 Atos + Epílogo do Dono)**.
- * Orquestra a progressão narrativa JRPG:
- * - Começa com 2 gatos no Ato I e recruta o 3º e o 4º aliados após os Atos I e II
- *   (escolhendo do cadastro do jogador OU entre 2 errantes do bairro com Jobs diferentes).
- * - Draft de 1 entre 3 Relíquias (`PetiscoReliquia`) após cada vitória.
- * - **Soneca no Muro** (recupera 50% da vida perdida, revive caídos com 50% e recarrega cargas) entre atos.
- * - Culmina no confronto de 2 fases contra **Don Bigode** + **Epílogo do Dono chamando para comer**!
+ * Batalha de treino tático opcional de uma Missão Secundária (ex.: `side_grama_desforra_varal`),
+ * sem punição de *Fuga pra Varanda* em caso de derrota ou falha na condição tática.
+ */
+export class BatalhaMissaoSecundaria extends ModoBatalha {
+  private readonly _missaoId: CodigoMissaoSecundaria;
+  private readonly _tituloMissao: string;
+
+  constructor(
+    missaoId: CodigoMissaoSecundaria,
+    tituloMissao: string,
+    opcoes: OpcoesModoBatalha
+  ) {
+    super(opcoes);
+    this._missaoId = missaoId;
+    this._tituloMissao = tituloMissao;
+  }
+
+  public get missaoId(): CodigoMissaoSecundaria {
+    return this._missaoId;
+  }
+
+  public get nomeModo(): string {
+    return `Causo do Quarteirão — ${this._tituloMissao}`;
+  }
+
+  public get descricaoModo(): string {
+    return "Duelo honroso de treino tático: derrota ou ausência da condição restaura o HP pré-treino sem Fuga pra Varanda.";
+  }
+}
+
+/**
+ * Modo 2: **Campanha da Cidade — A Jornada do Herói Felino (Prólogo DQ3 + 5 Atos + Epílogo Oncinha)**.
+ * Orquestra:
+ * - **Prólogo DQ3 puro:** começa com 1 Líder (`prologo_varanda` → Rei Ronrom I), monta o quarteto
+ *   de 4 gatos na *Taverna do Leite Morno* (`prologo_taverna` → Dona Mimi) e entra em `exploracao_bairro`.
+ * - **Exploração Livre (`ExploracaoBairro`):** integra mapa top-down `2560×1440`, barreiras progressivas,
+ *   trocas na Taverna com aplicação segura de Relíquias (sem duplicar bônus no mesmo gato),
+ *   6 Minigames e 5 Missões Secundárias (`GerenciadorMissoes`).
+ * - **Slot Único `bonusPreLutaAtivo`:** compartilhado entre os 6 Minigames e *Guarda de Lata*
+ *   (substituir ou manter — nunca empilha; buffs pré-Rodada 1 aplicados com `turnosEfetivos + 1`).
+ * - **Derrota sem Game Over (*Fuga pra Varanda*):** recua para `R1`, restaura 100% HP e mantém progresso.
+ * - **Ato V VIP + Epílogo Progressivo:** repassa `treguaChronoAtiva` ao `QuintalDoCachorro` e
+ *   anexa as falas bônus (`0` / `1–4` / `5/5` *Festa do Portão*) ao `EPILOGO_ONCINHA_CAMPANHA`.
  */
 export class ModoCampanhaCidade {
   public static readonly RECUPERACAO_SONECA_NO_MURO = 0.5;
 
   private readonly _esquadraoJogador: Esquadrao;
   private readonly _geradorAleatorio: GeradorAleatorio;
+  private readonly _exploracao: ExploracaoBairro;
+  private readonly _missoes: GerenciadorMissoes;
   private readonly _reliquiasAdquiridas: PetiscoReliquia[] = [];
+  private readonly _reliquiasPorGato: WeakMap<Gato, Set<CodigoPetiscoReliquia>> = new WeakMap();
 
+  private _estado: EstadoCampanha;
   private _indiceAtoAtual: number = 0;
-  private _estado: EstadoCampanha = "em_batalha";
-  private _batalhaAtual: BatalhaCampanha;
+  private _atosConcluidos: number = 0;
+  private _audienciaReiConcluida: boolean;
+  private _temTampinhaBrilhante: boolean;
+  private _fugasParaVaranda: number = 0;
+  private _batalhaAtual: BatalhaCampanha | null = null;
+  private _batalhaMissaoAtual: BatalhaMissaoSecundaria | null = null;
+  private _checkpointTreino: Map<number, SnapshotEstadoTreinoGato> | null = null;
   private _opcoesDraftAtual: PetiscoReliquia[] = [];
-  private _candidatosRecrutamentoAtual: Gato[] = [];
   private _reliquiaEscolhidaNoAto: boolean = false;
-  private _recrutamentoConcluidoNoAto: boolean = true;
-  private _contadorIdRecruta: number = 8000;
+  private _bonusPreLutaAtivo: BonusPreLuta | null = null;
+  private _bonusPreLutaPendente: BonusPreLuta | null = null;
 
   constructor(opcoes: OpcoesModoCampanha) {
-    if (opcoes.gatosIniciais.length !== 2) {
+    const qtd = opcoes.gatosIniciais.length;
+    const iniciarComQuarteto = qtd === Esquadrao.LIMITE_TOTAL && opcoes.pularPrologo !== false;
+    const iniciarPrologoDQ3 = qtd === 1;
+
+    if (!iniciarPrologoDQ3 && !iniciarComQuarteto) {
       throw new BatalhaInvalidaError(
-        "A Campanha com Recrutamento Progressivo começa com exatamente 2 gatos iniciais no Ato I!"
+        "A Campanha DQ3 começa com 1 gato Líder (Prólogo na Varanda) ou com um quarteto completo de 4 gatos!"
       );
     }
 
@@ -475,17 +466,39 @@ export class ModoCampanhaCidade {
 
     for (const gato of this._esquadraoJogador.membros) {
       gato.restaurarParaNovaBatalha();
+      this._reliquiasPorGato.set(gato, new Set());
     }
 
-    this._batalhaAtual = this.criarBatalhaParaAto(0, true);
+    this._exploracao = new ExploracaoBairro({
+      tamanhoEsquadrao: this._esquadraoJogador.membros.length,
+    });
+    this._missoes = new GerenciadorMissoes(0);
+
+    if (iniciarComQuarteto) {
+      this._audienciaReiConcluida = true;
+      this._temTampinhaBrilhante = true;
+      this._estado = "exploracao_bairro";
+    } else {
+      this._audienciaReiConcluida = false;
+      this._temTampinhaBrilhante = false;
+      this._estado = "prologo_varanda";
+    }
   }
 
   public get estado(): EstadoCampanha {
     return this._estado;
   }
 
+  public get lider(): Gato {
+    return this._esquadraoJogador.membros[0]!;
+  }
+
   public get indiceAtoAtual(): number {
     return this._indiceAtoAtual;
+  }
+
+  public get atosConcluidos(): number {
+    return this._atosConcluidos;
   }
 
   public get atoAtual(): DefinicaoAtoCampanha {
@@ -496,12 +509,43 @@ export class ModoCampanhaCidade {
     return ATOS_CAMPANHA.length;
   }
 
+  public get audienciaReiConcluida(): boolean {
+    return this._audienciaReiConcluida;
+  }
+
+  public get temTampinhaBrilhante(): boolean {
+    return this._temTampinhaBrilhante;
+  }
+
+  public get quartetoMontado(): boolean {
+    return (
+      this._audienciaReiConcluida &&
+      this._esquadraoJogador.membros.length === Esquadrao.LIMITE_TOTAL
+    );
+  }
+
+  public get fugasParaVaranda(): number {
+    return this._fugasParaVaranda;
+  }
+
   public get esquadraoJogador(): Esquadrao {
     return this._esquadraoJogador;
   }
 
-  public get batalhaAtual(): BatalhaCampanha {
+  public get exploracao(): ExploracaoBairro {
+    return this._exploracao;
+  }
+
+  public get missoes(): GerenciadorMissoes {
+    return this._missoes;
+  }
+
+  public get batalhaAtual(): BatalhaCampanha | null {
     return this._batalhaAtual;
+  }
+
+  public get batalhaMissaoAtual(): BatalhaMissaoSecundaria | null {
+    return this._batalhaMissaoAtual;
   }
 
   public get reliquiasAdquiridas(): readonly PetiscoReliquia[] {
@@ -512,43 +556,209 @@ export class ModoCampanhaCidade {
     return [...this._opcoesDraftAtual];
   }
 
-  public get candidatosRecrutamentoAtual(): readonly Gato[] {
-    return [...this._candidatosRecrutamentoAtual];
-  }
-
   public get precisaEscolherReliquia(): boolean {
     return this._estado === "pos_ato_recompensa" && !this._reliquiaEscolhidaNoAto;
   }
 
-  public get precisaRecrutarAliado(): boolean {
-    return this._estado === "pos_ato_recompensa" && !this._recrutamentoConcluidoNoAto;
+  public get bonusPreLutaAtivo(): BonusPreLuta | null {
+    return this._bonusPreLutaAtivo ? { ...this._bonusPreLutaAtivo } : null;
+  }
+
+  public get bonusPreLutaPendente(): BonusPreLuta | null {
+    return this._bonusPreLutaPendente ? { ...this._bonusPreLutaPendente } : null;
+  }
+
+  public get cenaPrologoVaranda(): CenaNarrativa {
+    return CENA_PROLOGO_VARANDA;
+  }
+
+  public get cenaPrologoTaverna(): CenaNarrativa {
+    return CENA_PROLOGO_TAVERNA;
+  }
+
+  public get cenaRetornoTaverna(): CenaNarrativa {
+    return CENA_RETORNO_TAVERNA;
   }
 
   public get epilogo(): CenaNarrativa | null {
-    return this._estado === "vitoria_campanha" ? EPILOGO_DONO_CAMPANHA : null;
+    if (this._estado !== "vitoria_campanha") {
+      return null;
+    }
+    return this.montarEpilogoCompleto();
+  }
+
+  public obterProgressoMapa(): ProgressoMapaBairro {
+    return {
+      quartetoMontado: this.quartetoMontado,
+      atosConcluidos: this._atosConcluidos,
+      campanhaConcluida: this._estado === "vitoria_campanha",
+    };
+  }
+
+  public obterAvisoPreChefe(): CenaNarrativa | null {
+    return this._estado === "exploracao_bairro" && this._atosConcluidos === 4
+      ? CENA_AVISO_PRE_CHEFE
+      : null;
   }
 
   /**
-   * Sincroniza o estado da campanha assim que a batalha do ato atual terminar.
-   * Retorna a cena narrativa de vitória (ou `null` em caso de derrota).
+   * Conclui a audiência DQ3 com **Rei Ronrom I** (`R1`), recebe a tampinha brilhante simbólica
+   * e libera a ida à **Taverna do Leite Morno** (`R2` · `npc_dona_mimi`).
    */
-  public concluirAtoAtual(): CenaNarrativa | null {
-    if (this._estado !== "em_batalha") {
+  public concluirAudienciaRei(): CenaNarrativa {
+    if (this._estado !== "prologo_varanda") {
+      throw new BatalhaInvalidaError("A audiência inicial com Rei Ronrom I já foi concluída.");
+    }
+    this._audienciaReiConcluida = true;
+    this._temTampinhaBrilhante = true;
+    this._estado = "prologo_taverna";
+    return CENA_PROLOGO_TAVERNA;
+  }
+
+  /**
+   * Recruta 1 aliado na **Taverna do Leite Morno** (`npc_dona_mimi`) durante o Prólogo DQ3.
+   * Ao completar 4 gatos, abre automaticamente `exploracao_bairro` (desbloqueando `BAR_01` e o Ato I).
+   */
+  public recrutarNaTaverna(novoAliado: Gato): EstadoCampanha {
+    if (this._estado !== "prologo_taverna") {
+      throw new BatalhaInvalidaError(
+        "O recrutamento do quarteto inicial só ocorre na Taverna do Leite Morno durante o Prólogo."
+      );
+    }
+
+    novoAliado.restaurarParaNovaBatalha();
+    this.aplicarReliquiasPendentesNoGato(novoAliado);
+    this._esquadraoJogador.adicionarGato(novoAliado);
+    this._exploracao.definirTamanhoEsquadrao(this._esquadraoJogador.membros.length);
+
+    if (this._esquadraoJogador.membros.length === Esquadrao.LIMITE_TOTAL) {
+      this._estado = "exploracao_bairro";
+    }
+    return this._estado;
+  }
+
+  /**
+   * Atalho conveniente para recrutar todos os companheiros faltantes (normalmente 3) de uma só vez.
+   */
+  public montarQuartetoNaTaverna(aliados: readonly Gato[]): EstadoCampanha {
+    const faltantes = Esquadrao.LIMITE_TOTAL - this._esquadraoJogador.membros.length;
+    if (aliados.length !== faltantes) {
+      throw new BatalhaInvalidaError(
+        `Selecione exatamente ${faltantes} companheiro(s) para fechar o quarteto na Taverna.`
+      );
+    }
+    for (const aliado of aliados) {
+      this.recrutarNaTaverna(aliado);
+    }
+    return this._estado;
+  }
+
+  /**
+   * Troca um integrante do esquadrão na **Taverna do Leite Morno** (`npc_dona_mimi`),
+   * acessível a qualquer momento em `exploracao_bairro` (ou `prologo_taverna`),
+   * aplicando automaticamente as Relíquias já conquistadas sem duplicar bônus.
+   */
+  public trocarMembroNaTaverna(idSaindo: number, gatoEntrando: Gato): Gato {
+    if (this._estado !== "exploracao_bairro" && this._estado !== "prologo_taverna") {
+      throw new BatalhaInvalidaError(
+        "Só é possível reorganizar o esquadrão na Taverna durante a exploração ou o Prólogo."
+      );
+    }
+
+    gatoEntrando.restaurarParaNovaBatalha();
+    this.aplicarReliquiasPendentesNoGato(gatoEntrando);
+    return this._esquadraoJogador.substituirGato(idSaindo, gatoEntrando);
+  }
+
+  /**
+   * Inicia o próximo Ato principal pendente (`_atosConcluidos + 1`) a partir de `exploracao_bairro`.
+   */
+  public iniciarProximoAto(): BatalhaCampanha {
+    const proximoNumero = (this._atosConcluidos + 1) as NumeroAtoCampanha;
+    if (proximoNumero > ATOS_CAMPANHA.length) {
+      throw new BatalhaInvalidaError("Todos os 5 Atos da Campanha já foram concluídos!");
+    }
+    return this.iniciarAto(proximoNumero);
+  }
+
+  /**
+   * Inicia um Ato principal específico validando a ordem sequencial e a montagem do quarteto.
+   */
+  public iniciarAto(numeroAto: NumeroAtoCampanha): BatalhaCampanha {
+    if (this._estado !== "exploracao_bairro") {
+      throw new BatalhaInvalidaError(
+        `Não é possível iniciar o Ato ${numeroAto} no estado atual (${this._estado}).`
+      );
+    }
+    if (!this.quartetoMontado) {
+      throw new BatalhaInvalidaError(
+        "Complete o quarteto de 4 gatos na Taverna do Leite Morno antes de enfrentar o Ato I!"
+      );
+    }
+    const esperado = this._atosConcluidos + 1;
+    if (numeroAto !== esperado) {
+      throw new BatalhaInvalidaError(
+        numeroAto < esperado
+          ? `O Ato ${numeroAto} já foi vencido! O próximo alvo é o Ato ${esperado}.`
+          : `O Ato ${numeroAto} ainda está bloqueado! Vença o Ato ${esperado} primeiro.`
+      );
+    }
+
+    this._indiceAtoAtual = numeroAto - 1;
+    this._bonusPreLutaPendente = null;
+    this._estado = "em_batalha";
+    this._batalhaAtual = this.criarBatalhaParaAto(this._indiceAtoAtual);
+    return this._batalhaAtual;
+  }
+
+  /**
+   * Finaliza a batalha do Ato atual:
+   * - **Derrota:** dispara **Fuga pra Varanda** (`R1`), restaura 100% HP e devolve ao `exploracao_bairro`
+   *   mantendo Relíquias, missões e atos concluídos (zero Game Over punitivo).
+   * - **Vitória (Atos I–IV):** entra em `pos_ato_recompensa` com Draft `1 de 3` Relíquias.
+   * - **Vitória (Ato V):** encerra a Campanha com **Epílogo Oncinha + falas bônus progressivas**.
+   */
+  public concluirAtoAtual(): ResultadoConclusaoAto {
+    if (this._estado !== "em_batalha" || !this._batalhaAtual) {
       throw new BatalhaInvalidaError("Não há ato em andamento para concluir.");
     }
     if (!this._batalhaAtual.encerrada) {
       throw new BatalhaInvalidaError("A batalha do ato atual ainda não foi encerrada.");
     }
 
-    if (this._batalhaAtual.ladoVencedor !== "A") {
-      this._estado = "derrota";
-      return null;
+    const ato = this.atoAtual;
+    const venceu = this._batalhaAtual.ladoVencedor === "A";
+    this._batalhaAtual = null;
+
+    if (!venceu) {
+      this._fugasParaVaranda += 1;
+      for (const gato of this._esquadraoJogador.membros) {
+        gato.restaurarParaNovaBatalha();
+      }
+      this._exploracao.executarFugaParaVaranda();
+      this._estado = "exploracao_bairro";
+      return {
+        venceu: false,
+        fugiuParaVaranda: true,
+        ato,
+        cena: CENA_FUGA_PRA_VARANDA,
+        campanhaConcluida: false,
+        opcoesDraft: [],
+      };
     }
 
-    const ato = this.atoAtual;
+    this._atosConcluidos = Math.max(this._atosConcluidos, ato.numero);
+
     if (this._indiceAtoAtual >= ATOS_CAMPANHA.length - 1) {
       this._estado = "vitoria_campanha";
-      return EPILOGO_DONO_CAMPANHA;
+      return {
+        venceu: true,
+        fugiuParaVaranda: false,
+        ato,
+        cena: this.montarEpilogoCompleto(),
+        campanhaConcluida: true,
+        opcoesDraft: [],
+      };
     }
 
     this._estado = "pos_ato_recompensa";
@@ -559,13 +769,14 @@ export class ModoCampanhaCidade {
       this._geradorAleatorio
     );
 
-    const deveRecrutar =
-      ato.permiteRecrutamentoAposVitoria &&
-      this._esquadraoJogador.membros.length < Esquadrao.LIMITE_TOTAL;
-    this._recrutamentoConcluidoNoAto = !deveRecrutar;
-    this._candidatosRecrutamentoAtual = deveRecrutar ? this.gerarCandidatosErrantes() : [];
-
-    return ato.cenaVitoria;
+    return {
+      venceu: true,
+      fugiuParaVaranda: false,
+      ato,
+      cena: ato.cenaVitoria,
+      campanhaConcluida: false,
+      opcoesDraft: this.opcoesDraftAtual,
+    };
   }
 
   public escolherReliquia(codigo: CodigoPetiscoReliquia): PetiscoReliquia {
@@ -580,51 +791,24 @@ export class ModoCampanhaCidade {
     }
 
     const reliquia = obterPetiscoReliquiaPorCodigo(codigo);
-    for (const gato of this._esquadraoJogador.membros) {
-      reliquia.aplicarEmGato(gato);
-    }
     this._reliquiasAdquiridas.push(reliquia);
+    for (const gato of this._esquadraoJogador.membros) {
+      this.aplicarReliquiasPendentesNoGato(gato);
+    }
     this._reliquiaEscolhidaNoAto = true;
     return reliquia;
   }
 
   /**
-   * Recruta o 3º ou 4º aliado para a party da Campanha — aceita tanto um dos
-   * recrutas errantes gerados (`candidatosRecrutamentoAtual`) quanto qualquer
-   * gato cadastrado pelo próprio jogador! Aplica automaticamente as relíquias já obtidas.
+   * Aplica a **Soneca no Muro (`50%`)**, desbloqueia as Missões Secundárias do território recém-liberado
+   * e devolve o jogador ao **Mapa-Múndi (`exploracao_bairro`)**.
    */
-  public recrutarAliado(novoAliado: Gato): void {
-    if (!this.precisaRecrutarAliado) {
-      throw new BatalhaInvalidaError("Não há recrutamento pendente neste ato.");
-    }
-
-    novoAliado.restaurarParaNovaBatalha();
-    for (const reliquia of this._reliquiasAdquiridas) {
-      reliquia.aplicarEmGato(novoAliado);
-    }
-
-    this._esquadraoJogador.adicionarGato(novoAliado);
-    this._recrutamentoConcluidoNoAto = true;
-    this._candidatosRecrutamentoAtual = [];
-  }
-
-  /**
-   * Aplica a **Soneca no Muro** (`50%` de recuperação / reviver caídos + recarregar cargas),
-   * avança para o próximo ato e inicia a nova `BatalhaCampanha`.
-   */
-  public avancarParaProximoAto(): {
-    readonly ato: DefinicaoAtoCampanha;
-    readonly curaSonecaPorGato: ReadonlyMap<number, number>;
-    readonly batalha: BatalhaCampanha;
-  } {
+  public retornarAoMapaAposAto(): ResultadoRetornoMapaAto {
     if (this._estado !== "pos_ato_recompensa") {
-      throw new BatalhaInvalidaError("Finalize o ato atual antes de avançar na campanha.");
+      throw new BatalhaInvalidaError("Finalize o ato atual antes de voltar ao Mapa-Múndi.");
     }
     if (this.precisaEscolherReliquia) {
-      throw new BatalhaInvalidaError("Escolha 1 Relíquia do Draft antes de avançar para o próximo ato.");
-    }
-    if (this.precisaRecrutarAliado) {
-      throw new BatalhaInvalidaError("Recrute seu novo companheiro antes de avançar para o próximo ato.");
+      throw new BatalhaInvalidaError("Escolha 1 Relíquia do Draft antes de sair da tela de recompensa.");
     }
 
     const curaSonecaPorGato = new Map<number, number>();
@@ -634,18 +818,352 @@ export class ModoCampanhaCidade {
     }
 
     this._indiceAtoAtual += 1;
-    this._estado = "em_batalha";
     this._opcoesDraftAtual = [];
-    this._batalhaAtual = this.criarBatalhaParaAto(this._indiceAtoAtual, false);
+    this._estado = "exploracao_bairro";
+    const missoesDesbloqueadas = this._missoes.atualizarDesbloqueios(this._atosConcluidos);
 
     return {
-      ato: this.atoAtual,
       curaSonecaPorGato,
-      batalha: this._batalhaAtual,
+      proximoAto: this.atoAtual,
+      missoesDesbloqueadas,
     };
   }
 
-  private criarBatalhaParaAto(indice: number, restaurarJogador: boolean): BatalhaCampanha {
+  /**
+   * Atalho direto (`retornarAoMapaAposAto` + `iniciarProximoAto`) para quem preferir
+   * avançar de um Ato ao seguinte sem explorar o bairro no intervalo (`04` §3.3).
+   */
+  public avancarParaProximoAto(): {
+    readonly ato: DefinicaoAtoCampanha;
+    readonly curaSonecaPorGato: ReadonlyMap<number, number>;
+    readonly missoesDesbloqueadas: readonly MissaoSecundaria[];
+    readonly batalha: BatalhaCampanha;
+  } {
+    const retorno = this.retornarAoMapaAposAto();
+    const batalha = this.iniciarProximoAto();
+    return {
+      ato: this.atoAtual,
+      curaSonecaPorGato: retorno.curaSonecaPorGato,
+      missoesDesbloqueadas: retorno.missoesDesbloqueadas,
+      batalha,
+    };
+  }
+
+  // === Slot Único `bonusPreLutaAtivo` (Módulos `03` e `05` — nunca empilha!) ===
+
+  public oferecerBonusPreLuta(
+    novoBonus: BonusPreLuta,
+    substituirSeOcupado?: boolean
+  ): ResultadoOfertaBonusPreLuta {
+    const copia = { ...novoBonus };
+
+    if (!this._bonusPreLutaAtivo || substituirSeOcupado === true) {
+      this._bonusPreLutaAtivo = copia;
+      this._bonusPreLutaPendente = null;
+      return {
+        aplicado: true,
+        precisaDecisao: false,
+        ativo: { ...this._bonusPreLutaAtivo },
+        pendente: null,
+      };
+    }
+
+    if (substituirSeOcupado === false) {
+      this._bonusPreLutaPendente = null;
+      return {
+        aplicado: false,
+        precisaDecisao: false,
+        ativo: { ...this._bonusPreLutaAtivo },
+        pendente: null,
+      };
+    }
+
+    this._bonusPreLutaPendente = copia;
+    return {
+      aplicado: false,
+      precisaDecisao: true,
+      ativo: { ...this._bonusPreLutaAtivo },
+      pendente: { ...this._bonusPreLutaPendente },
+    };
+  }
+
+  public resolverBonusPreLutaPendente(decisao: "substituir" | "manter"): BonusPreLuta | null {
+    if (!this._bonusPreLutaPendente) {
+      throw new BatalhaInvalidaError("Não há bônus de pré-luta pendente para decidir.");
+    }
+    if (decisao === "substituir") {
+      this._bonusPreLutaAtivo = this._bonusPreLutaPendente;
+    }
+    this._bonusPreLutaPendente = null;
+    return this.bonusPreLutaAtivo;
+  }
+
+  // === Minigames & 5 Missões Secundárias (*Causos do Quarteirão*) ===
+
+  public aceitarMissaoSecundaria(id: CodigoMissaoSecundaria): ResultadoAceiteMissao {
+    this.exigirExploracaoBairro("aceitar missões secundárias");
+    return this._missoes.aceitarMissao(id);
+  }
+
+  public entregarMissaoSecundaria(
+    id: CodigoMissaoSecundaria,
+    substituirBonusSeOcupado?: boolean,
+    ignorarOfertaBonus: boolean = false
+  ): ResultadoEntregaMissaoCampanha {
+    this.exigirExploracaoBairro("entregar missões secundárias");
+    const entrega = this._missoes.entregarMissao(id);
+
+    let curaTotalAplicada = false;
+    if (entrega.recompensa.curaTotalEsquadrao) {
+      for (const gato of this._esquadraoJogador.membros) {
+        gato.restaurarParaNovaBatalha();
+      }
+      curaTotalAplicada = true;
+    }
+
+    const bonusStatus =
+      !ignorarOfertaBonus && entrega.bonusPreLuta
+        ? this.oferecerBonusPreLuta(entrega.bonusPreLuta, substituirBonusSeOcupado)
+        : null;
+
+    return {
+      entrega,
+      curaTotalAplicada,
+      bonusStatus,
+    };
+  }
+
+  /**
+   * Registra um minigame jogado **dentro desta Campanha**, oferecendo o `BonusPreLuta`
+   * no slot único, salvando o rank para reconhecimento retroativo na mesma jornada e
+   * entregando imediatamente (ritmo Sakurai) qualquer missão ativa satisfeita (`Rank A+`).
+   */
+  public registrarResultadoMinigameNaCampanha(
+    resultado: ResultadoMinigame,
+    opcoes: {
+      readonly substituirBonusSeOcupado?: boolean;
+      readonly entregarMissaoAutomaticamente?: boolean;
+    } = {}
+  ): ResultadoMinigameCampanha {
+    this.exigirExploracaoBairro("registrar resultado de minigame da Campanha");
+
+    const def = FabricaMinigames.obterDefinicao(resultado.minigameId);
+    if (this._atosConcluidos < def.atoMinimoCampanha) {
+      throw new BatalhaInvalidaError(
+        `O minigame "${def.nomeHumano}" só desbloqueia na Campanha após vencer o Ato ${def.atoMinimoCampanha}.`
+      );
+    }
+
+    const bonusStatus = this.oferecerBonusPreLuta(
+      resultado.bonusPreLuta,
+      opcoes.substituirBonusSeOcupado
+    );
+
+    const missoesProntas = this._missoes.registrarEvento({
+      tipo: "minigame_concluido",
+      minigameId: resultado.minigameId,
+      rank: resultado.rank,
+      naCampanhaAtual: true,
+    });
+
+    const entregasAutomaticas: ResultadoEntregaMissaoCampanha[] = [];
+    if (opcoes.entregarMissaoAutomaticamente ?? true) {
+      for (const missao of missoesProntas) {
+        if (missao.estado === "pronta_para_entrega") {
+          const mesmoBonusDoMinigame = missao.recompensa.bonusPreLutaId === resultado.minigameId;
+          entregasAutomaticas.push(
+            this.entregarMissaoSecundaria(
+              missao.id,
+              opcoes.substituirBonusSeOcupado,
+              mesmoBonusDoMinigame
+            )
+          );
+        }
+      }
+    }
+
+    return {
+      resultado,
+      bonusStatus,
+      missoesProntas,
+      entregasAutomaticas,
+    };
+  }
+
+  /**
+   * Inicia o combate tático opcional da Missão #2 (`side_grama_desforra_varal`, IDs `9601–9603`).
+   * Salva checkpoint pré-treino para restauração sem punição e **não** consome `bonusPreLutaAtivo`.
+   */
+  public iniciarCombateMissaoDesforraVaral(): BatalhaMissaoSecundaria {
+    this.exigirExploracaoBairro("iniciar a Desforra Sagrada do Varal");
+    const missao = this._missoes.obterMissao("side_grama_desforra_varal");
+    if (missao.estado !== "ativa") {
+      throw new BatalhaInvalidaError(
+        `Aceite a missão "${missao.tituloHumano}" antes de iniciar o treino no gramado (estado: ${missao.estado}).`
+      );
+    }
+
+    const checkpoint = new Map<number, SnapshotEstadoTreinoGato>();
+    for (const gato of this._esquadraoJogador.membros) {
+      checkpoint.set(gato.id, gato.criarSnapshotTreino());
+    }
+    this._checkpointTreino = checkpoint;
+
+    const terreno = criarTerrenoPorCodigo("area_gramada", {
+      periodoInicial: "dia",
+      geradorAleatorio: this._geradorAleatorio,
+    });
+    const inimigos = FabricaMissoesSecundarias.criarEsquadraoDesforraVaral(this._geradorAleatorio);
+    for (const inimigo of inimigos.membros) {
+      inimigo.restaurarParaNovaBatalha();
+    }
+
+    const batalha = new BatalhaMissaoSecundaria(missao.id, missao.tituloFelino, {
+      esquadraoA: this._esquadraoJogador,
+      esquadraoB: inimigos,
+      terreno,
+      reliquiasA: this._reliquiasAdquiridas,
+      restaurarGatosAoIniciar: false,
+      rodadaInicioTensao: 8,
+    });
+
+    this._batalhaMissaoAtual = batalha;
+    this._estado = "em_batalha_missao";
+    return batalha;
+  }
+
+  /**
+   * Conclui o treino `side_grama_desforra_varal`:
+   * - Se venceu **E** conquistou `carne_no_varal`: cumpre a missão (entrega imediata = Cura Total + *Guarda de Lata*).
+   * - Caso contrário (derrota **OU** vitória sem `carne_no_varal`): **restaura o HP pré-treino** e
+   *   mantém a missão `"ativa"` — **NUNCA** dispara *Fuga pra Varanda*!
+   */
+  public concluirCombateMissaoDesforraVaral(
+    opcoes: {
+      readonly substituirBonusSeOcupado?: boolean;
+      readonly entregarAutomaticamente?: boolean;
+    } = {}
+  ): ResultadoCombateDesforraVaral {
+    if (this._estado !== "em_batalha_missao" || !this._batalhaMissaoAtual) {
+      throw new BatalhaInvalidaError("Não há combate de missão secundária em andamento.");
+    }
+    if (!this._batalhaMissaoAtual.encerrada) {
+      throw new BatalhaInvalidaError("O treino tático do Varal ainda não foi encerrado.");
+    }
+
+    const batalha = this._batalhaMissaoAtual;
+    const missao = this._missoes.obterMissao("side_grama_desforra_varal");
+    const venceuCombate = batalha.ladoVencedor === "A";
+    const elementosJogador = batalha.obterElementosUsados("A");
+    const conquistouVaral = elementosJogador.includes("carne_no_varal");
+    const aliadosCaidos = this._esquadraoJogador.membros.filter((g) => !g.estaVivo()).length;
+
+    const checkpoint = this._checkpointTreino;
+    this._batalhaMissaoAtual = null;
+    this._checkpointTreino = null;
+    this._estado = "exploracao_bairro";
+
+    const prontas = this._missoes.registrarEvento({
+      tipo: "combate_opcional_concluido",
+      missaoId: "side_grama_desforra_varal",
+      venceu: venceuCombate,
+      elementosUsadosPeloJogador: elementosJogador,
+      aliadosCaidos,
+    });
+    const objetivoCumprido = prontas.some((m) => m.id === "side_grama_desforra_varal");
+
+    if (!objetivoCumprido) {
+      if (checkpoint) {
+        for (const gato of this._esquadraoJogador.membros) {
+          const snap = checkpoint.get(gato.id);
+          if (snap) {
+            gato.restaurarSnapshotTreino(snap);
+          }
+        }
+      }
+      return {
+        venceuCombate,
+        conquistouVaral,
+        objetivoCumprido: false,
+        aliadosCaidos,
+        hpPreTreinoRestaurado: true,
+        cena: missao.cenas.retry ?? missao.cenas.abertura,
+        entregaAutomatica: null,
+      };
+    }
+
+    let entregaAutomatica: ResultadoEntregaMissaoCampanha | null = null;
+    if (opcoes.entregarAutomaticamente ?? true) {
+      entregaAutomatica = this.entregarMissaoSecundaria(
+        "side_grama_desforra_varal",
+        opcoes.substituirBonusSeOcupado
+      );
+    }
+
+    return {
+      venceuCombate,
+      conquistouVaral,
+      objetivoCumprido: true,
+      aliadosCaidos,
+      hpPreTreinoRestaurado: false,
+      cena: entregaAutomatica?.entrega.cenaDesfecho ?? missao.cenas.desfecho,
+      entregaAutomatica,
+    };
+  }
+
+  /**
+   * Conclui a sequência narrativa das 3 batidas *Like a Dragon* com `npc_chrono`
+   * (`side_quintal_tregua_cerbero`), ativando `treguaChronoAtiva` para a Rodada 2 do Ato V.
+   */
+  public concluirInteracaoTreguaChrono(
+    opcoes: { readonly entregarAutomaticamente?: boolean } = {}
+  ): ResultadoEntregaMissaoCampanha | null {
+    this.exigirExploracaoBairro("concluir a Trégua do Cérbero");
+    const missao = this._missoes.obterMissao("side_quintal_tregua_cerbero");
+    if (missao.estado !== "ativa") {
+      throw new BatalhaInvalidaError(
+        `Aceite a missão "${missao.tituloHumano}" antes de selar o pacto com Chrono (estado: ${missao.estado}).`
+      );
+    }
+
+    this._missoes.registrarEvento({
+      tipo: "interacao_narrativa_concluida",
+      missaoId: "side_quintal_tregua_cerbero",
+      etapaFinalAlcancada: true,
+    });
+
+    if (opcoes.entregarAutomaticamente ?? true) {
+      return this.entregarMissaoSecundaria("side_quintal_tregua_cerbero");
+    }
+    return null;
+  }
+
+  // === Internos Encapsulados ===
+
+  private exigirExploracaoBairro(acao: string): void {
+    if (this._estado !== "exploracao_bairro") {
+      throw new BatalhaInvalidaError(
+        `Só é possível ${acao} durante a exploração do bairro (estado atual: ${this._estado}).`
+      );
+    }
+  }
+
+  private aplicarReliquiasPendentesNoGato(gato: Gato): void {
+    let aplicadas = this._reliquiasPorGato.get(gato);
+    if (!aplicadas) {
+      aplicadas = new Set();
+      this._reliquiasPorGato.set(gato, aplicadas);
+    }
+
+    for (const reliquia of this._reliquiasAdquiridas) {
+      if (!aplicadas.has(reliquia.codigo)) {
+        reliquia.aplicarEmGato(gato);
+        aplicadas.add(reliquia.codigo);
+      }
+    }
+  }
+
+  private criarBatalhaParaAto(indice: number): BatalhaCampanha {
     const ato = ATOS_CAMPANHA[indice]!;
     const terreno = criarTerrenoPorCodigo(ato.codigoTerreno, {
       periodoInicial: ato.periodoInicial,
@@ -653,106 +1171,151 @@ export class ModoCampanhaCidade {
     });
     const inimigos = ato.criarInimigos(this._geradorAleatorio);
 
-    // No 1º ato restauramos tudo; nos atos 2-5 preservamos o HP da Soneca no Muro do jogador
-    if (!restaurarJogador) {
-      for (const inimigo of inimigos.membros) {
-        inimigo.restaurarParaNovaBatalha();
-      }
+    for (const inimigo of inimigos.membros) {
+      inimigo.restaurarParaNovaBatalha();
     }
+
+    // Consome o slot único de Bônus de Pré-Luta ANTES de iniciarNovaRodada()
+    // para que `turnosEfetivos + 1` proteja inclusive o gato mais rápido na Rodada 1!
+    const eventosBonus = this.consumirEAplicarBonusPreLuta();
 
     return new BatalhaCampanha(ato, {
       esquadraoA: this._esquadraoJogador,
       esquadraoB: inimigos,
       terreno,
       reliquiasA: this._reliquiasAdquiridas,
-      restaurarGatosAoIniciar: restaurarJogador,
+      restaurarGatosAoIniciar: false,
       rodadaInicioTensao: 8,
+      ...(ato.numero === 5 ? { treguaChronoAtiva: this._missoes.treguaChronoAtiva } : {}),
+      ...(eventosBonus.length > 0 ? { eventosIniciais: eventosBonus } : {}),
     });
   }
 
-  private gerarCandidatosErrantes(): Gato[] {
-    const classesPresentes = new Set(this._esquadraoJogador.membros.map((g) => g.classeNome));
-    const fabricas: Array<{ readonly classeNome: string; readonly criar: (id: number) => Gato }> = [
-      {
-        classeNome: "Sacerdote do Sachê",
-        criar: (id) =>
-          new SacerdoteDoSache({
-            id,
-            nome: "Frei Mingau",
-            raca: RACAS_GATO.persa,
-            posicaoInicial: "retaguarda",
-            geradorAleatorio: this._geradorAleatorio,
-          }),
-      },
-      {
-        classeNome: "Ninja do Telhado",
-        criar: (id) =>
-          new NinjaDoTelhado({
-            id,
-            nome: "Sombra da Telha",
-            raca: RACAS_GATO.siames,
-            posicaoInicial: "infantaria",
-            geradorAleatorio: this._geradorAleatorio,
-          }),
-      },
-      {
-        classeNome: "Fortaleza de Lata",
-        criar: (id) =>
-          new FortalezaDeLata({
-            id,
-            nome: "Sir Baldinho",
-            raca: RACAS_GATO.maine_coon,
-            posicaoInicial: "infantaria",
-            geradorAleatorio: this._geradorAleatorio,
-          }),
-      },
-      {
-        classeNome: "Mago Negro de Caldeirão",
-        criar: (id) =>
-          new MagoNegroDeCaldeirao({
-            id,
-            nome: "Merlin de Beco",
-            raca: RACAS_GATO.sphynx,
-            posicaoInicial: "retaguarda",
-            geradorAleatorio: this._geradorAleatorio,
-          }),
-      },
-      {
-        classeNome: "Cavaleiro Sombrio do Beco",
-        criar: (id) =>
-          new CavaleiroSombrioDoBeco({
-            id,
-            nome: "Presa Rubra",
-            raca: RACAS_GATO.bombaim,
-            posicaoInicial: "infantaria",
-            geradorAleatorio: this._geradorAleatorio,
-          }),
-      },
-      {
-        classeNome: "Guerreiro da Luz de Poste",
-        criar: (id) =>
-          new GuerreiroDaLuzDePoste({
-            id,
-            nome: "Arthur do Poste",
-            raca: RACAS_GATO.vira_lata,
-            posicaoInicial: "infantaria",
-            geradorAleatorio: this._geradorAleatorio,
-          }),
-      },
-    ];
+  private consumirEAplicarBonusPreLuta(): EventoCombate[] {
+    const bonus = this._bonusPreLutaAtivo;
+    if (!bonus) {
+      return [];
+    }
+    this._bonusPreLutaAtivo = null;
 
-    const faltantes = fabricas.filter((f) => !classesPresentes.has(f.classeNome));
-    const pool = faltantes.length >= 2 ? faltantes : fabricas;
-    const candidatos: Gato[] = [];
+    const eventos: EventoCombate[] = [];
 
-    for (let i = 0; i < 2; i++) {
-      const escolhida = pool[i];
-      if (escolhida) {
-        this._contadorIdRecruta += 1;
-        candidatos.push(escolhida.criar(this._contadorIdRecruta));
+    if (bonus.curaPercentualEsquadrao !== undefined && bonus.curaPercentualEsquadrao > 0) {
+      const pct = bonus.curaPercentualEsquadrao;
+      for (const gato of this._esquadraoJogador.membros) {
+        let curaReal = 0;
+        if (pct >= 1 || !gato.estaVivo()) {
+          curaReal = gato.descansarEntreAtos(Math.min(1, pct));
+        } else {
+          curaReal = gato.recuperarVida(Math.max(1, Math.round(gato.vidaMaxima * pct)));
+        }
+        eventos.push({
+          tipo: "RELIQUIA",
+          atorId: gato.id,
+          atorNome: gato.nome,
+          alvoId: gato.id,
+          alvoNome: gato.nome,
+          cura: curaReal,
+          mensagem: `${bonus.nome}: ${gato.nome} entrou revigorado (+${curaReal} HP)!`,
+          mensagemHumana: bonus.descricaoHumana,
+        });
       }
     }
 
-    return candidatos;
+    if (bonus.pontosGarraExtras && bonus.pontosGarraExtras.quantidade > 0) {
+      const alvos = this.selecionarAlvosBonus(bonus.pontosGarraExtras.escopo);
+      for (const gato of alvos) {
+        const ganho = gato.ganharPontosHabilidade(bonus.pontosGarraExtras.quantidade);
+        eventos.push({
+          tipo: "RELIQUIA",
+          atorId: gato.id,
+          atorNome: gato.nome,
+          alvoId: gato.id,
+          alvoNome: gato.nome,
+          pontosDelta: ganho,
+          mensagem: `${bonus.nome}: ${gato.nome} começou com +${ganho} Ponto(s) de Garra!`,
+          mensagemHumana: bonus.descricaoHumana,
+        });
+      }
+    }
+
+    if (bonus.furiaTurnos && bonus.furiaTurnos.turnosEfetivos > 0) {
+      const alvos = this.selecionarAlvosBonus(bonus.furiaTurnos.escopo);
+      // +1 turno compensa o consumirTurno() disparado no início da Rodada 1!
+      const duracaoInterna = bonus.furiaTurnos.turnosEfetivos + 1;
+      for (const gato of alvos) {
+        const efeito = new FuriaEffect(duracaoInterna, 0.3);
+        gato.aplicarEfeito(efeito);
+        eventos.push({
+          tipo: "RELIQUIA",
+          atorId: gato.id,
+          atorNome: gato.nome,
+          alvoId: gato.id,
+          alvoNome: gato.nome,
+          statusAplicado: efeito.nome,
+          mensagem: `${bonus.nome}: ${gato.nome} começou ${efeito.nome} (${bonus.furiaTurnos.turnosEfetivos} turno(s) efetivo(s))!`,
+          mensagemHumana: bonus.descricaoHumana,
+        });
+      }
+    }
+
+    if (bonus.escudoPeloTurnos && bonus.escudoPeloTurnos.turnosEfetivos > 0) {
+      const alvos = this.selecionarAlvosBonus(bonus.escudoPeloTurnos.escopo);
+      // +1 turno compensa o consumirTurno() disparado no início da Rodada 1!
+      const duracaoInterna = bonus.escudoPeloTurnos.turnosEfetivos + 1;
+      for (const gato of alvos) {
+        const efeito = new EscudoPeloEffect(duracaoInterna, 0.35);
+        gato.aplicarEfeito(efeito);
+        eventos.push({
+          tipo: "RELIQUIA",
+          atorId: gato.id,
+          atorNome: gato.nome,
+          alvoId: gato.id,
+          alvoNome: gato.nome,
+          statusAplicado: efeito.nome,
+          mensagem: `${bonus.nome}: ${gato.nome} começou com ${efeito.nome} (${bonus.escudoPeloTurnos.turnosEfetivos} turno(s) efetivo(s))!`,
+          mensagemHumana: bonus.descricaoHumana,
+        });
+      }
+    }
+
+    return eventos;
+  }
+
+  private selecionarAlvosBonus(escopo: EscopoAlvoBonusPreLuta): Gato[] {
+    const vivos = this._esquadraoJogador.listarVivos();
+    if (vivos.length === 0) {
+      return [];
+    }
+
+    switch (escopo) {
+      case "lider": {
+        const lider = this._esquadraoJogador.membros[0];
+        return lider && lider.estaVivo() ? [lider] : [vivos[0]!];
+      }
+      case "infantaria": {
+        const frente = this._esquadraoJogador.listarLinha("infantaria", true);
+        return frente.length > 0 ? frente : vivos.slice(0, 2);
+      }
+      case "dois_aliados":
+        return vivos.slice(0, 2);
+      case "esquadrao":
+        return vivos;
+    }
+  }
+
+  private montarEpilogoCompleto(): CenaNarrativa {
+    const bonus = this._missoes.obterFalasBonusEpilogo();
+    if (bonus.length === 0) {
+      return EPILOGO_ONCINHA_CAMPANHA;
+    }
+    return {
+      titulo: EPILOGO_ONCINHA_CAMPANHA.titulo,
+      subtitulo:
+        bonus.length >= 2
+          ? `${EPILOGO_ONCINHA_CAMPANHA.subtitulo} · Festa do Portão (5/5 Causos!)`
+          : EPILOGO_ONCINHA_CAMPANHA.subtitulo,
+      falas: [...EPILOGO_ONCINHA_CAMPANHA.falas, ...bonus],
+    };
   }
 }

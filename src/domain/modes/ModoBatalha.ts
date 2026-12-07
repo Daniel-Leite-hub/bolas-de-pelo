@@ -42,6 +42,7 @@ export interface OpcoesModoBatalha {
   readonly restaurarGatosAoIniciar?: boolean;
   readonly rodadaInicioTensao?: number;
   readonly treguaChronoAtiva?: boolean;
+  readonly eventosIniciais?: readonly EventoCombate[];
 }
 
 export interface ResultadoAcaoTurno {
@@ -121,6 +122,8 @@ export abstract class ModoBatalha {
   private _jaAjudouNaRodada: Set<number> = new Set();
   private _usouReposicionarGratisA: boolean = false;
   private _usouReposicionarGratisB: boolean = false;
+  private readonly _elementosUsadosA: Set<string> = new Set();
+  private readonly _elementosUsadosB: Set<string> = new Set();
 
   protected constructor(opcoes: OpcoesModoBatalha) {
     this._esquadraoA = opcoes.esquadraoA;
@@ -149,6 +152,9 @@ export abstract class ModoBatalha {
     }
     for (const reliquia of this._reliquiasB) {
       this._historico.push(...reliquia.aplicarNoInicioDaBatalha(this._esquadraoB.membros));
+    }
+    if (opcoes.eventosIniciais && opcoes.eventosIniciais.length > 0) {
+      this._historico.push(...opcoes.eventosIniciais);
     }
 
     this.iniciarNovaRodada();
@@ -220,6 +226,14 @@ export abstract class ModoBatalha {
 
   public get treguaChronoAtiva(): boolean {
     return this._treguaChronoAtiva;
+  }
+
+  /**
+   * Lista os IDs únicos de `ElementoCenario` explorados com sucesso por cada lado nesta batalha.
+   */
+  public obterElementosUsados(lado: LadoEsquadrao): readonly string[] {
+    const conjunto = lado === "A" ? this._elementosUsadosA : this._elementosUsadosB;
+    return Array.from(conjunto);
   }
 
   /**
@@ -431,6 +445,11 @@ export abstract class ModoBatalha {
           throw new BatalhaInvalidaError("É necessário informar o elemento do cenário a explorar.");
         }
         eventos.push(this._terreno.explorarElemento(ator, comando.elementoId));
+        if (ladoAtor === "A") {
+          this._elementosUsadosA.add(comando.elementoId);
+        } else {
+          this._elementosUsadosB.add(comando.elementoId);
+        }
         break;
       }
     }

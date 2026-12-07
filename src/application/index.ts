@@ -17,8 +17,14 @@ export {
 export {
   PersistenciaService,
   ArmazenamentoMemoria,
+  clampVolumeAudio,
+  ESTATISTICAS_JOGO_PADRAO,
+  VOLUME_MUSICA_PADRAO,
+  VOLUME_SFX_PADRAO,
   type ArmazenamentoChaveValor,
   type EstadoSalvoJogo,
+  type EstadoSalvoJogoEntrada,
+  type EstatisticasJogo,
 } from "./PersistenciaService";
 export {
   CanalLocal,
@@ -31,7 +37,19 @@ export {
 } from "./CanalPartida";
 export {
   GerenciadorJogo,
-  type OpcoesGerenciadorJogo,
+  CATALOGO_TITULOS_OFICIAIS,
+  META_TITULO_DESAFIOS,
+  TITULO_CAMPANHA_CONCLUIDA,
+  TITULO_DESAFIOS_CONCLUIDOS,
+  type CategoriaTituloOficial,
+  type DadosAtualizacaoGato,
+  type DefinicaoTituloOficial,
+  type OpcoesCampanhaPorId,
   type OpcoesDueloPorId,
+  type OpcoesGerenciadorJogo,
   type OpcoesMultiplayerPorId,
+  type PresetTimeBMultiplayer,
+  type ResultadoLutaRapidaDuelo,
+  type ResultadoRegistroMinigame,
+  type StatusTituloOficial,
 } from "./GerenciadorJogo";

@@ -1,4 +1,9 @@
+import { CODIGOS_MINIGAMES, type CodigoMinigame, type RecordeMinigame } from "../domain/minigames";
 import type { CodigoDesafioTatico, RankDesafio } from "../domain/modes/ModoDesafiosTaticos";
+import {
+  FabricaMissoesSecundarias,
+  type CodigoMissaoSecundaria,
+} from "../domain/quests";
 import type { LentePercepcao } from "../domain/types/CombateTypes";
 import type { DadosGatoPersistido } from "./FabricaGatos";
 
@@ -8,6 +13,21 @@ export interface ArmazenamentoChaveValor {
   removeItem(chave: string): void;
 }
 
+export interface EstatisticasJogo {
+  readonly duelosVencidos: number;
+  readonly partidasMultiplayerJogadas: number;
+  readonly vitoriasCoop: number;
+}
+
+export const VOLUME_MUSICA_PADRAO = 0.65;
+export const VOLUME_SFX_PADRAO = 0.85;
+
+export const ESTATISTICAS_JOGO_PADRAO: EstatisticasJogo = {
+  duelosVencidos: 0,
+  partidasMultiplayerJogadas: 0,
+  vitoriasCoop: 0,
+};
+
 export interface EstadoSalvoJogo {
   readonly versao: 1;
   readonly gatos: readonly DadosGatoPersistido[];
@@ -15,6 +35,95 @@ export interface EstadoSalvoJogo {
   readonly campanhasConcluidas: number;
   readonly lentePreferida: LentePercepcao;
   readonly audioMudo: boolean;
+  readonly recordesMinigames: Partial<Record<CodigoMinigame, RecordeMinigame>>;
+  readonly missoesSecundariasConcluidas: readonly CodigoMissaoSecundaria[];
+  readonly volumeMusica: number;
+  readonly volumeSfx: number;
+  readonly estatisticas: EstatisticasJogo;
+}
+
+export interface EstadoSalvoJogoEntrada {
+  readonly versao: 1;
+  readonly gatos: readonly DadosGatoPersistido[];
+  readonly melhoresRanksDesafios: Partial<Record<CodigoDesafioTatico, RankDesafio>>;
+  readonly campanhasConcluidas: number;
+  readonly lentePreferida: LentePercepcao;
+  readonly audioMudo: boolean;
+  readonly recordesMinigames?: Partial<Record<CodigoMinigame, RecordeMinigame>>;
+  readonly missoesSecundariasConcluidas?: readonly CodigoMissaoSecundaria[];
+  readonly volumeMusica?: number;
+  readonly volumeSfx?: number;
+  readonly estatisticas?: Partial<EstatisticasJogo>;
+}
+
+export function clampVolumeAudio(valor: unknown, padrao: number): number {
+  if (typeof valor !== "number" || !Number.isFinite(valor)) {
+    return padrao;
+  }
+  return Math.min(1, Math.max(0, valor));
+}
+
+function normalizarInteiroNaoNegativo(valor: unknown): number {
+  if (typeof valor !== "number" || !Number.isFinite(valor) || valor < 0) {
+    return 0;
+  }
+  return Math.floor(valor);
+}
+
+function normalizarRecordesMinigames(
+  bruto: unknown
+): Partial<Record<CodigoMinigame, RecordeMinigame>> {
+  const resultado: Partial<Record<CodigoMinigame, RecordeMinigame>> = {};
+  if (!bruto || typeof bruto !== "object") {
+    return resultado;
+  }
+
+  const mapa = bruto as Record<string, unknown>;
+  for (const codigo of CODIGOS_MINIGAMES) {
+    const item = mapa[codigo];
+    if (!item || typeof item !== "object") {
+      continue;
+    }
+    const candidato = item as Partial<RecordeMinigame>;
+    if (
+      candidato.melhorRank !== "B" &&
+      candidato.melhorRank !== "A" &&
+      candidato.melhorRank !== "S"
+    ) {
+      continue;
+    }
+    resultado[codigo] = {
+      melhorPontuacao: normalizarInteiroNaoNegativo(candidato.melhorPontuacao),
+      melhorRank: candidato.melhorRank,
+      vezesJogadas: Math.max(1, normalizarInteiroNaoNegativo(candidato.vezesJogadas)),
+    };
+  }
+  return resultado;
+}
+
+function normalizarMissoesSecundarias(bruto: unknown): readonly CodigoMissaoSecundaria[] {
+  if (!Array.isArray(bruto)) {
+    return [];
+  }
+  const unicas = new Set<CodigoMissaoSecundaria>();
+  for (const item of bruto) {
+    if (typeof item === "string" && FabricaMissoesSecundarias.ehCodigoValido(item)) {
+      unicas.add(item);
+    }
+  }
+  return Array.from(unicas);
+}
+
+function normalizarEstatisticas(bruto: unknown): EstatisticasJogo {
+  if (!bruto || typeof bruto !== "object") {
+    return { ...ESTATISTICAS_JOGO_PADRAO };
+  }
+  const cand = bruto as Partial<EstatisticasJogo>;
+  return {
+    duelosVencidos: normalizarInteiroNaoNegativo(cand.duelosVencidos),
+    partidasMultiplayerJogadas: normalizarInteiroNaoNegativo(cand.partidasMultiplayerJogadas),
+    vitoriasCoop: normalizarInteiroNaoNegativo(cand.vitoriasCoop),
+  };
 }
 
 /**
@@ -37,9 +146,10 @@ export class ArmazenamentoMemoria implements ArmazenamentoChaveValor {
 }
 
 /**
- * Serviço de persistência local (`localStorage` no navegador, `ArmazenamentoMemoria` nos testes).
- * Salva elenco cadastrado, contagem de vitórias, recordes de Rank S dos Desafios,
- * campanhas concluídas e preferências de Lente / Áudio de forma resiliente.
+ * Serviço de persistência local (`localStorage` no navegador / WebView2, `ArmazenamentoMemoria` nos testes).
+ * Schema `versao: 1` 100% retrocompatível: saves antigos sem `recordesMinigames`,
+ * `missoesSecundariasConcluidas`, `volumeMusica`, `volumeSfx` ou `estatisticas` carregam defaults seguros,
+ * e entradas legadas `codigoRaca: "laranja"` migram silenciosamente para `"bombaim"` (ADR-016).
  */
 export class PersistenciaService {
   public static readonly CHAVE_PADRAO = "bolas_de_pelo:estado:v1";
@@ -55,9 +165,24 @@ export class PersistenciaService {
     this._chave = chave;
   }
 
-  public salvar(estado: EstadoSalvoJogo): boolean {
+  public salvar(estado: EstadoSalvoJogoEntrada): boolean {
     try {
-      this._storage.setItem(this._chave, JSON.stringify(estado));
+      const normalizado: EstadoSalvoJogo = {
+        versao: 1,
+        gatos: estado.gatos,
+        melhoresRanksDesafios: estado.melhoresRanksDesafios,
+        campanhasConcluidas: normalizarInteiroNaoNegativo(estado.campanhasConcluidas),
+        lentePreferida: estado.lentePreferida === "humana" ? "humana" : "felina",
+        audioMudo: Boolean(estado.audioMudo),
+        recordesMinigames: normalizarRecordesMinigames(estado.recordesMinigames),
+        missoesSecundariasConcluidas: normalizarMissoesSecundarias(
+          estado.missoesSecundariasConcluidas
+        ),
+        volumeMusica: clampVolumeAudio(estado.volumeMusica, VOLUME_MUSICA_PADRAO),
+        volumeSfx: clampVolumeAudio(estado.volumeSfx, VOLUME_SFX_PADRAO),
+        estatisticas: normalizarEstatisticas(estado.estatisticas),
+      };
+      this._storage.setItem(this._chave, JSON.stringify(normalizado));
       return true;
     } catch {
       return false;
@@ -71,7 +196,7 @@ export class PersistenciaService {
         return null;
       }
 
-      const dados = JSON.parse(bruto) as Partial<EstadoSalvoJogo> | null;
+      const dados = JSON.parse(bruto) as Partial<EstadoSalvoJogoEntrada> | null;
       if (!dados || typeof dados !== "object" || dados.versao !== 1 || !Array.isArray(dados.gatos)) {
         return null;
       }
@@ -91,12 +216,16 @@ export class PersistenciaService {
           dados.melhoresRanksDesafios && typeof dados.melhoresRanksDesafios === "object"
             ? dados.melhoresRanksDesafios
             : {},
-        campanhasConcluidas:
-          typeof dados.campanhasConcluidas === "number" && dados.campanhasConcluidas >= 0
-            ? Math.floor(dados.campanhasConcluidas)
-            : 0,
+        campanhasConcluidas: normalizarInteiroNaoNegativo(dados.campanhasConcluidas),
         lentePreferida: dados.lentePreferida === "humana" ? "humana" : "felina",
         audioMudo: Boolean(dados.audioMudo),
+        recordesMinigames: normalizarRecordesMinigames(dados.recordesMinigames),
+        missoesSecundariasConcluidas: normalizarMissoesSecundarias(
+          dados.missoesSecundariasConcluidas
+        ),
+        volumeMusica: clampVolumeAudio(dados.volumeMusica, VOLUME_MUSICA_PADRAO),
+        volumeSfx: clampVolumeAudio(dados.volumeSfx, VOLUME_SFX_PADRAO),
+        estatisticas: normalizarEstatisticas(dados.estatisticas),
       };
     } catch {
       return null;

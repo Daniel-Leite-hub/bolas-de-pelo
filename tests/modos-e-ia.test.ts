@@ -278,12 +278,12 @@ describe("Petiscos/Relíquias, IA Tática (Lente Humana) e 4 Modos de Batalha", 
     expect(new IASuporte().escolherAcao(contexto).tipo).toBe("ESPECIAL"); // cura aliado ferido
   });
 
-  it("executa a Campanha Épica de 5 Atos com Recrutamento Progressivo, Draft, Soneca no Muro e Epílogo do Dono", () => {
+  it("executa a Campanha Épica DQ3 (Prólogo + 5 Atos com Draft, Soneca no Muro e Epílogo Oncinha)", () => {
     const heroi1 = new GuerreiroDaLuzDePoste({
       id: 50,
       nome: "Arthur de Poste",
       raca: RACAS_GATO.bombaim,
-      bonusAtaque: 35, // Calibrado para garantir vitória rápida no teste end-to-end da campanha
+      bonusAtaque: 65, // Calibrado para garantir vitória rápida no teste end-to-end da campanha
       posicaoInicial: "infantaria",
       geradorAleatorio: () => 0.99,
     });
@@ -291,37 +291,62 @@ describe("Petiscos/Relíquias, IA Tática (Lente Humana) e 4 Modos de Batalha", 
       id: 51,
       nome: "Yennefer de Telha",
       raca: RACAS_GATO.sphynx,
-      nivelAzar: 25,
+      nivelAzar: 45,
+      posicaoInicial: "retaguarda",
+      geradorAleatorio: () => 0.99,
+    });
+    const heroi3 = new FortalezaDeLata({
+      id: 52,
+      nome: "Sir Latão",
+      raca: RACAS_GATO.maine_coon,
+      posicaoInicial: "infantaria",
+      geradorAleatorio: () => 0.99,
+    });
+    const heroi4 = new SacerdoteDoSache({
+      id: 53,
+      nome: "Frei Mingau",
+      raca: RACAS_GATO.persa,
       posicaoInicial: "retaguarda",
       geradorAleatorio: () => 0.99,
     });
 
-    // Exige exatamente 2 gatos iniciais
+    // Exige 1 líder (Prólogo DQ3) ou 4 gatos (quarteto pronto)
     expect(
-      () => new ModoCampanhaCidade({ gatosIniciais: [heroi1], geradorAleatorio: () => 0.5 })
+      () => new ModoCampanhaCidade({ gatosIniciais: [heroi1, heroi2], geradorAleatorio: () => 0.5 })
     ).toThrow(BatalhaInvalidaError);
 
     const campanha = new ModoCampanhaCidade({
       nomeEsquadrao: "Guardiões da Tigela",
-      gatosIniciais: [heroi1, heroi2],
+      gatosIniciais: [heroi1],
       geradorAleatorio: () => 0.5,
     });
 
     expect(campanha.totalAtos).toBe(5);
+    expect(campanha.estado).toBe("prologo_varanda");
     expect(ATOS_CAMPANHA[0]?.cenaAbertura.falas[0]?.textoFelino.length).toBeGreaterThan(10);
     expect(ATOS_CAMPANHA[0]?.cenaAbertura.falas[0]?.textoHumano.length).toBeGreaterThan(10);
-    expect(campanha.esquadraoJogador.membros).toHaveLength(2);
+    expect(campanha.esquadraoJogador.membros).toHaveLength(1);
 
-    // Percorre os 5 atos até derrotar Don Bigode
+    // Prólogo DQ3: audiência com Rei Ronrom I + recrutamento dos 3 aliados na Taverna da Dona Mimi
+    campanha.concluirAudienciaRei();
+    expect(campanha.estado).toBe("prologo_taverna");
+    campanha.montarQuartetoNaTaverna([heroi2, heroi3, heroi4]);
+    expect(campanha.estado).toBe("exploracao_bairro");
+    expect(campanha.esquadraoJogador.membros).toHaveLength(4);
+
+    // Inicia Ato I a partir do mapa e percorre os 5 atos até derrotar Don Bigode
+    campanha.iniciarAto(1);
     for (let ato = 1; ato <= 5; ato++) {
       expect(campanha.atoAtual.numero).toBe(ato);
+      expect(campanha.batalhaAtual).not.toBeNull();
 
-      // Reforça ataque dos heróis via simulação IA no teste para focar na máquina de estados da campanha
-      campanha.batalhaAtual.simularBatalhaCompleta(25);
-      expect(campanha.batalhaAtual.ladoVencedor).toBe("A");
+      campanha.batalhaAtual!.simularBatalhaCompleta(25);
+      expect(campanha.batalhaAtual!.ladoVencedor).toBe("A");
 
-      const cenaVitoria = campanha.concluirAtoAtual();
-      expect(cenaVitoria).not.toBeNull();
+      const resultadoAto = campanha.concluirAtoAtual();
+      expect(resultadoAto.venceu).toBe(true);
+      expect(resultadoAto.fugiuParaVaranda).toBe(false);
+      expect(resultadoAto.cena.falas.length).toBeGreaterThan(0);
 
       if (ato < 5) {
         expect(campanha.estado).toBe("pos_ato_recompensa");
@@ -333,27 +358,19 @@ describe("Petiscos/Relíquias, IA Tática (Lente Humana) e 4 Modos de Batalha", 
         campanha.escolherReliquia(primeiraReliquia.codigo);
         expect(campanha.precisaEscolherReliquia).toBe(false);
 
-        // Atos 1 e 2 exigem recrutamento (2 → 3 → 4 gatos)
-        if (ato === 1 || ato === 2) {
-          expect(campanha.precisaRecrutarAliado).toBe(true);
-          expect(campanha.candidatosRecrutamentoAtual).toHaveLength(2);
-          const recruta = campanha.candidatosRecrutamentoAtual[0]!;
-          campanha.recrutarAliado(recruta);
-          expect(campanha.esquadraoJogador.membros).toHaveLength(ato + 2);
-        } else {
-          expect(campanha.precisaRecrutarAliado).toBe(false);
-        }
-
         // Avança com Soneca no Muro (50%)
         const avanco = campanha.avancarParaProximoAto();
         expect(avanco.ato.numero).toBe(ato + 1);
       }
     }
 
-    // Vitória final desbloqueia o Epílogo do Dono chamando para comer!
+    // Vitória final desbloqueia o Epílogo do Oncinha (macarrão com sardinha)!
     expect(campanha.estado).toBe("vitoria_campanha");
-    expect(campanha.epilogo).toBe(EPILOGO_DONO_CAMPANHA);
-    expect(campanha.epilogo?.falas.some((f) => f.textoHumano.includes("ração"))).toBe(true);
+    expect(campanha.epilogo).toEqual(EPILOGO_DONO_CAMPANHA);
+    expect(
+      campanha.epilogo?.falas.some((f) => f.textoHumano.includes("macarrão com sardinha"))
+    ).toBe(true);
+    expect(campanha.epilogo?.falas.some((f) => f.oncinhaRevelado === true)).toBe(true);
     expect(campanha.reliquiasAdquiridas).toHaveLength(4);
     expect(campanha.esquadraoJogador.membros).toHaveLength(4);
   });
@@ -457,9 +474,10 @@ describe("Petiscos/Relíquias, IA Tática (Lente Humana) e 4 Modos de Batalha", 
 
     // Batalha com Caixa de Papelão +1 e Manual de Parkour do Telhado
     const batalhaReliquias = new ModoCampanhaCidade({
-      gatosIniciais: [a1, a2],
+      gatosIniciais: [a1],
       geradorAleatorio: () => 0.99,
     });
+    expect(a2.estaVivo()).toBe(true);
     // Confirma comportamento das relíquias via ModoDuelo + Hora da Ração na rodada 6
     const dueloLongo = new ModoDuelo({
       desafiante: new FortalezaDeLata({

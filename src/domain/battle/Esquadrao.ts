@@ -55,6 +55,39 @@ export class Esquadrao {
     this._membros.push(gato);
   }
 
+  /**
+   * Substitui um integrante existente por outro (ex.: troca na *Taverna do Leite Morno*),
+   * preservando o slot/ordem na filinha e respeitando o limite de 2 gatos por fileira.
+   */
+  public substituirGato(idSaindo: number, gatoEntrando: Gato): Gato {
+    const indice = this._membros.findIndex((atual) => atual.id === idSaindo);
+    if (indice < 0) {
+      throw new AlvoInvalidoError(
+        `O gato #${idSaindo} não faz parte do esquadrão ${this._nome} para substituição.`
+      );
+    }
+    if (
+      gatoEntrando.id !== idSaindo &&
+      this._membros.some((atual) => atual.id === gatoEntrando.id)
+    ) {
+      throw new JogadorDuplicadoError(gatoEntrando.id);
+    }
+
+    const saindo = this._membros[indice]!;
+    const linhaPreferida = gatoEntrando.posicao;
+    const ocupadosNaPreferida = this._membros.filter(
+      (membro, idx) => idx !== indice && membro.posicao === linhaPreferida
+    ).length;
+
+    if (ocupadosNaPreferida >= Esquadrao.LIMITE_POR_LINHA) {
+      gatoEntrando.posicao =
+        linhaPreferida === "infantaria" ? "retaguarda" : "infantaria";
+    }
+
+    this._membros[indice] = gatoEntrando;
+    return saindo;
+  }
+
   private contarMembrosNaLinha(posicao: PosicaoFormacao): number {
     return this._membros.filter((membro) => membro.posicao === posicao).length;
   }
