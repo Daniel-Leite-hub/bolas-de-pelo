@@ -1,7 +1,7 @@
 # Módulo 11 — Chefe Final: Don Bigode (Módulo VIP — Arte, Retratos, Batalha Final & Epílogo)
 
 - **Núcleo:** C · Arte, Interface, Espetáculo & Áudio *(Módulo VIP transversal)*
-- **Status:** `EM_PROGRESSO` *(Design e 7 assets VIP aprovados; na **Frente L6**, `Passo L6.1` foi concluído com a vinheta totalmente reimaginada `epilogo-oncinha-sardinha.png` pós-ADR-016 + Bill/Querem/Gatinho; restam apenas `L6.2` higiene textual em `04`/`05` e `L6.3` dualidade do `Mecha de Lata` em `06`)*
+- **Status:** `APROVADO` *(Design, 7 assets VIP e **Frente L6** `100%` concluídos: `Passo L6.1` com a vinheta reimaginada `epilogo-oncinha-sardinha.png` pós-ADR-016 + Bill/Querem/Gatinho, `Passo L6.2` higiene canônica `Dona Mimi`/`Chrono` em `04`/`05` e `Passo L6.3` dualidade cômica do *Mecha de Lata* em `06`)*
 - **Versão Alvo:** `v1.0.0`
 - **Depende de:** `01-sistema-batalha.md`, `04-historia-missao-principal.md`, `05-missoes-secundarias.md`, `06-npcs-retratos-dialogos.md`, `10-animacoes-combos-vfx.md`, `12-direcao-audio.md`
 - **Alimenta:** `09-tela-batalha.md`, `15-governanca-poo-escopo-qa.md`
@@ -149,13 +149,13 @@ Este é o **clímax emocional e cômico** que faz o jogador (e o professor/avali
 - [x] **Cue Sheet de Áudio/VFX & Contrato POO:** fechada em `3.4` — 3 BGMs + 9 SFX, `spriteVarianteId` polimórfico, `especialPronto` e estrutura `manifest.json`.
 - [x] **Produção & Aprovação da Arte VIP do Oncinha (Passo 5):** **Wave 5A (`4` retratos `160×160`), Wave 5B (`2` spritesheets `1536×1536` `6×6` células `256×256`) e Wave 5C (`vinheta 1280×720` com dono baseado em `garoto1–3.jpg` e 4 raças distintas)** concluídas, aprovadas e registradas como `"final"` em `public/assets/manifest.json`.
 
-### 4.1 Frente L6 (Onda 3.5 — Pós-Revisão Geral): Coesão Pós-ADR-016 na Vinheta do Epílogo & Higiene Canônica (`04`, `05`, `06`)
+### 4.1 Frente L6 (Onda 3.5 — Pós-Revisão Geral): Coesão Pós-ADR-016 na Vinheta do Epílogo & Higiene Canônica (`04`, `05`, `06`) — **CONCLUÍDA (`L6.1`–`L6.3` ✅)**
 
 > Aberta para alinhar os últimos vestígios pré-ADR-016 / pré-Módulo `06`/`07` antes da codificação de `BancoDialogos` e `ModoCampanhaCidade`.
 
 - [x] **Passo L6.1 — Revisão & Reimaginação da Vinheta `epilogo-oncinha-sardinha.png` Pós-ADR-016 (`laranja` → `bombaim` + Família da Casa):** vinheta `1280×720` totalmente reimaginada e promovida em `public/assets/vinhetas/epilogo-oncinha-sardinha.png` com nova composição diagonal na varanda ao pôr do sol, preservando o garoto buscando Oncinha para o macarrão com sardinha, atualizando o quarteto de heróis para **`bombaim` (Gato Preto de olhos dourados)** e incluindo ao fundo os outros 3 animais reais da casa (**Bill**, **Querem** e **Gatinho**); Seção `3.3` sincronizada.
-- [ ] **Passo L6.2 — Higiene Integral do Corpo de `04-historia-missao-principal.md` e `05-missoes-secundarias.md`:** substituir todas as menções antigas no corpo do texto (`npc_dona_lurdes` na Taverna → `npc_dona_mimi`; `npc_rex` / `Rex` / `treguaRexAtiva` → `npc_chrono` / `Chrono` / `treguaChronoAtiva`) para zero ambiguidade na implementação.
-- [ ] **Passo L6.3 — Dualidade Cômica do `Mecha de Lata` (`fortaleza_lata` em `06` e textos de combate):** calibrar a piada visual pós-Módulo `07` (Lente Felina = *Mecha Colosso Hidráulico de Sucata* × Lente Humana = *gato entalado numa lata de lixo fazendo barulhão*).
+- [x] **Passo L6.2 — Higiene Integral do Corpo de `04-historia-missao-principal.md` e `05-missoes-secundarias.md`:** todas as menções residuais substituídas integralmente no corpo de `04`, `05` (e rastros pontuais em `01` e `03`) — `npc_dona_lurdes` na Taverna → `npc_dona_mimi` (*Dona Mimi*, mantendo `npc_dona_lurdes` na calçada / `MulherQueAlimentaGatos`); `npc_rex` / `Rex` / `treguaRexAtiva` / `ativaTreguaRex` → `npc_chrono` / `Chrono` / `treguaChronoAtiva` / `ativaTreguaChrono` — deixando zero ambiguidade para a Onda 4.
+- [x] **Passo L6.3 — Dualidade Cômica do `Mecha de Lata` (`fortaleza_lata` em `06` e textos de combate):** calibrada a piada visual pós-Módulo `07` em `06-npcs-retratos-dialogos.md` (ficha de `npc_capitao_lata`, Ato II, *bark lines* e diretriz transversal para `FortalezaDeLata.ts`) e em `05-missoes-secundarias.md` (`side_grama_desforra_varal`): **Lente Felina** = *Mecha Colosso Hidráulico de Sucata* × **Lente Humana** = *gato entalado numa lata de lixo fazendo barulhão*.
 
 ---
 

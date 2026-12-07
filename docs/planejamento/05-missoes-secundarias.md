@@ -1,7 +1,7 @@
 # Módulo 05 — Design das Missões Secundárias (`v1.0.0`)
 
 - **Núcleo:** B · Narrativa & Mundo Vivo
-- **Status:** `APROVADO` *(Catálogo completo das 5 Missões Secundárias da `v1.0.0` fechado: 1 por território, zero NPC extra, fluxo sem burocracia no Mapa-Múndi, escopo exclusivo da Campanha com persistência retrocompatível `versao: 1`, recompensas anti-snowball, 1º Latido Amigável de Rex na Rodada 2 do Ato V, Epílogo progressivo + Festa do Portão, fichas bilíngues Felina × Humana, arquitetura POO pura `src/domain/quests/*` e handoffs sincronizados para `01`, `04`, `06`, `08`, `11`, `13` e `15`)*
+- **Status:** `APROVADO` *(Catálogo completo das 5 Missões Secundárias da `v1.0.0` fechado: 1 por território, zero NPC extra, fluxo sem burocracia no Mapa-Múndi, escopo exclusivo da Campanha com persistência retrocompatível `versao: 1`, recompensas anti-snowball, 1º Latido Amigável de Chrono na Rodada 2 do Ato V, Epílogo progressivo + Festa do Portão, fichas bilíngues Felina × Humana, arquitetura POO pura `src/domain/quests/*` e handoffs sincronizados para `01`, `04`, `06`, `08`, `11`, `13` e `15`)*
 - **Versão Alvo:** `v1.0.0`
 - **Depende de:** `01-sistema-batalha.md`, `03-design-minigames.md`, `04-historia-missao-principal.md`
 - **Alimenta:** `06-npcs-retratos-dialogos.md`, `08-mapa-mundi.md`, `13-ui-ux-menus-design-system.md`, `15-governanca-poo-escopo-qa.md`
@@ -33,7 +33,7 @@ Para dar vida de RPG clássico ao bairro sem diluir o ritmo rápido do jogo:
 ### 2.1 Elenco Oficial das 5 Missões Secundárias (`v1.0.0` — *Causos do Quarteirão*)
 
 - **Quantidade e ritmo:** exatamente **5 Missões Secundárias**, **1 por território** do Mapa-Múndi, desbloqueadas em escada durante `exploracao_bairro` (pós-Ato I até pré-Ato V).
-- **Zero NPC extra para arte/retratos (`06`):** todos os 5 solicitantes reaproveitam NPCs já canônicos (`npc_mestre_malhado`, `npc_capitao_lata`, `npc_sombra_veludo`, `npc_general_pacoca` e `npc_rex`).
+- **Zero NPC extra para arte/retratos (`06`):** todos os 5 solicitantes reaproveitam NPCs já canônicos (`npc_mestre_malhado`, `npc_capitao_lata`, `npc_sombra_veludo`, `npc_general_pacoca` e `npc_chrono`).
 - **Mix polimórfico (3 tipos reais de `ObjetivoMissao` em POO):** **3 Minigames (`Rank A+`, com fala bônus em `Rank S`)** + **1 Combate Tático Opcional** + **1 Missão Narrativa de Escolha estilo *Like a Dragon***.
 
 | # | ID Oficial (`missaoSecundariaId`) | Terreno / Desbloqueio | NPC Solicitante | Gancho (Lente Felina × Lente Humana) | Tipo de Objetivo (POO) |
@@ -42,21 +42,21 @@ Para dar vida de RPG clássico ao bairro sem diluir o ritmo rápido do jogo:
 | **2** | `side_grama_desforra_varal` | `area_gramada` *(Dia · pós-Ato II)* | `npc_capitao_lata` | Pós-derrota no Ato II, Capitão Lata-Velha convoca uma desforra honrosa de treino no gramado × gatos disputando a sombra do varal. | **Combate Tático Opcional (`ObjetivoCombateTatico`):** vencer mini-duelo opcional no gramado cumprindo condição tática (100% nas 13 combinações blindadas). |
 | **3** | `side_baldio_opera_rival` | `terreno_baldio` *(Noite · pós-Ato III)* | `npc_sombra_veludo` | Arco pós-redenção do gato preto Bombaim *edgy*: por trás da pose sombria de mini-pantera, ele só queria companhia para cantar sobre a tigela vazia sob a lua. | **Minigame (`ObjetivoMinigame`):** `mini_serenata_telhado` (**Rank `A+`**, fala bônus em `S`). |
 | **4** | `side_corrego_leviata_sardinha` | `pequeno_corrego` *(Noite · pós-Ato IV)* | `npc_general_pacoca` | Após cair na poça no Ato IV, General Paçoca pede ajuda para enfrentar o pavor dos 20 cm de água corrente e fisgar a sardinha lendária (*foreshadowing* do jantar). | **Minigame (`ObjetivoMinigame`):** `mini_pesca_corrego` (**Rank `A+`**, fala bônus em `S`). |
-| **5** | `side_quintal_tregua_cerbero` | `quintal_do_cachorro` *(Dia · pré-Ato V)* | `npc_rex` | Acalmar o temível *Cérbero da Cerca* antes do Ato V por meio de escolhas cômicas estilo *Like a Dragon* (descobrindo que Rex só quer brincar/carinho). | **Narrativa de Escolha *Like a Dragon* (`ObjetivoInteracaoNpc`):** sequência curta de escolhas cômicas (`opcoesResposta` DQ3) sem combate redundante antes do chefe. |
+| **5** | `side_quintal_tregua_cerbero` | `quintal_do_cachorro` *(Dia · pré-Ato V)* | `npc_chrono` | Acalmar o temível *Cérbero da Cerca* antes do Ato V por meio de escolhas cômicas estilo *Like a Dragon* (descobrindo que Chrono só quer brincar/carinho). | **Narrativa de Escolha *Like a Dragon* (`ObjetivoInteracaoNpc`):** sequência curta de escolhas cômicas (`opcoesResposta` DQ3) sem combate redundante antes do chefe. |
 
 ### 2.2 Fluxo no Mapa-Múndi (`08`), Escopo de Modos & Persistência
 
 - **Estados e Pins no Mapa-Múndi (`exploracao_bairro`):**
   - `bloqueada` *(oculto até cumprir pré-requisito de Ato)* → `disponivel` (**`!` dourado**) → `ativa` (**`!` azul**) → `pronta_para_entrega` (**`?` dourado**, reservado a cumprimento prévio na mesma campanha ou retomada de save) → `concluida` (**`✓` verde**, registrada no Diário de Missões `13`).
 - **Ritmo Sakurai — Aceite e Entrega Imediata (zero burocracia):**
-  - Clicar no pin `!` (ou no Card do Território do Mapa-Múndi `08`) abre diálogo curto (2–3 balões bilíngues + escolha DQ3 `[Aceitar!]` / `[Agora não]`). Ao aceitar, já oferece o botão **"Iniciar agora!"** direto para o minigame, mini-duelo ou cena do Rex.
+  - Clicar no pin `!` (ou no Card do Território do Mapa-Múndi `08`) abre diálogo curto (2–3 balões bilíngues + escolha DQ3 `[Aceitar!]` / `[Agora não]`). Ao aceitar, já oferece o botão **"Iniciar agora!"** direto para o minigame, mini-duelo ou cena do Chrono.
   - Ao cumprir o objetivo, a cena final com o NPC dispara **imediatamente** (com fala bônus de admiração se o jogador obteve **Rank `S`** no minigame), entregando a recompensa e marcando `concluida` sem obrigar viagem extra de volta ao pin `?`.
 - **Reconhecimento Retroativo dentro da Mesma Campanha:**
   - Se o jogador já obteve **Rank `A+`** em `mini_treino_malhado`, `mini_serenata_telhado` ou `mini_pesca_corrego` **naquela mesma Campanha** *antes* de falar com o NPC, o domínio reconhece o feito na conversa de aceite (fala admirada) e permite concluir imediatamente, sem forçar repetição.
 - **Falha Sem Punição (Zero Game Over):**
   - **Minigames (`1`, `3`, `4`):** tirar **Rank `B`** mantém o Bônus de Pré-Luta normal do Módulo `03`, exibe incentivo cômico e oferece `[Tentar de novo]` ou `[Voltar ao Mapa]` (`ativa`).
   - **Combate Tático (`2` — `side_grama_desforra_varal`):** perder ou vencer sem cumprir a condição tática **não** dispara *Fuga pra Varanda*; é um treino honroso do `npc_capitao_lata` que restaura o HP pré-treino do esquadrão e oferece `[Tentar de novo]` ou `[Voltar ao Mapa]`.
-  - **Narrativa de Escolha (`5` — `side_quintal_tregua_cerbero`):** escolhas cômicas/improváveis geram reações hilárias de `npc_rex` na hora, sem bloquear ou falhar a missão.
+  - **Narrativa de Escolha (`5` — `side_quintal_tregua_cerbero`):** escolhas cômicas/improváveis geram reações hilárias de `npc_chrono` na hora, sem bloquear ou falhar a missão.
 - **Escopo de Modos & Persistência (`PersistenciaService` — retrocompatível `versao: 1`):**
   - As 5 Missões Secundárias são jogadas, aceitas e concluídas **exclusivamente na Campanha (`exploracao_bairro`)**, respeitando a escada narrativa pós-Ato I → pré-Ato V e ativando o gancho no Epílogo daquela jornada *(recordes do Menu Principal em `Minigames do Bairro` não fecham automaticamente Side Quests da Campanha)*.
   - Estender `EstadoSalvoJogo` em `src/application/PersistenciaService.ts` com `missoesSecundariasConcluidas: readonly CodigoMissaoSecundaria[]` *(saves antigos sem esse campo carregam `[]`)*, preservando permanentemente a coleção `0/5 → 5/5`, medalhas e Títulos no Diário/Ranking (`13`) entre campanhas.
@@ -78,13 +78,13 @@ Para dar vida de RPG clássico ao bairro sem diluir o ritmo rápido do jogo:
 | `side_quintal_tregua_cerbero` | ***Amigo do Cérbero*** | **1º Latido Amigável no Ato V** *(Opção A1 abaixo)* + **Cura Total** do esquadrão |
 
 - **Meta-Título Supremo (`5/5` concluídas):** ***Lenda do Quarteirão*** *(par oficial de **Lenda de Kamurobeco** do Módulo `03` no Diário/Ranking `13`)*.
-- **Efeito Cirúrgico da Trégua com Rex (`side_quintal_tregua_cerbero` — Opção A1 aprovada):**
-  - No Ato V (`QuintalDoCachorro`), **exclusivamente no 1º latido de Dia (Rodada 2)**, `npc_rex` reconhece o grupo e dá um latido amigável abanando o rabo: apenas a **Infantaria aliada** fica imune a esse 1º susto de `-1` Garra (a Infantaria inimiga ainda reage normalmente) e dispara 1 reação cômica exclusiva de Don Bigode (*"TRAIDOR CANINO!!"* × *"Rex abanou o rabo reconhecendo os gatinhos do muro!"*).
-  - Da Rodada 6 em diante, `QuintalDoCachorro` volta ao comportamento normal — garantindo impacto temático hilário sem nerfar o chefe nem alterar o Desafio 5 (`treguaRexAtiva?: boolean` opcional, padrão `false`).
+- **Efeito Cirúrgico da Trégua com Chrono (`side_quintal_tregua_cerbero` — Opção A1 aprovada):**
+  - No Ato V (`QuintalDoCachorro`), **exclusivamente no 1º latido de Dia (Rodada 2)**, `npc_chrono` reconhece o grupo e dá um latido amigável abanando o rabo: apenas a **Infantaria aliada** fica imune a esse 1º susto de `-1` Garra (a Infantaria inimiga ainda reage normalmente) e dispara 1 reação cômica exclusiva de Don Bigode (*"TRAIDOR CANINO!!"* × *"Chrono abanou o rabo reconhecendo os gatinhos do muro!"*).
+  - Da Rodada 6 em diante, `QuintalDoCachorro` volta ao comportamento normal — garantindo impacto temático hilário sem nerfar o chefe nem alterar o Desafio 5 (`treguaChronoAtiva?: boolean` opcional, padrão `false`).
 - **Fala Bônus Progressiva no Epílogo (*Macarrão com Sardinha* — contrato `04` / `11`):**
   - **`0/5`:** Epílogo padrão (`EPILOGO_DONO_CAMPANHA`).
   - **`1–4/5`:** **1 fala bônus** mostrando os vizinhos já ajudados espiando no portão atraídos pelo cheiro do macarrão com sardinha.
-  - **`5/5`:** **2 falas bônus (*Festa do Portão*)** — `Mestre Malhado`, `Capitão Lata-Velha`, `Sombra de Veludo`, `General Paçoca` e `Rex` aparecem juntos no portão abanando o rabo/farejando o ar, com Mestre Malhado gritando *"CARBOIDRATO COM SARDINHA É PÓS-TREINO!"*.
+  - **`5/5`:** **2 falas bônus (*Festa do Portão*)** — `Mestre Malhado`, `Capitão Lata-Velha`, `Sombra de Veludo`, `General Paçoca` e `Chrono` aparecem juntos no portão abanando o rabo/farejando o ar, com Mestre Malhado gritando *"CARBOIDRATO COM SARDINHA É PÓS-TREINO!"*.
 
 ### 2.4 Fichas Completas das 5 Missões Secundárias (`v1.0.0`)
 
@@ -114,8 +114,8 @@ Todas as falas respeitam **protagonista silencioso estilo DQ3** (`opcoesResposta
 - **Objetivo (`ObjetivoCombateTatico`):** **vencer o treino tático E ser o esquadrão que conquista a `CarneNoVaral` (`id: "carne_no_varal"`)** antes da Guarda do Varal.
 - **Recompensa:** Título ***Cavaleiro do Varal*** + Bônus de Pré-Luta exclusivo **Guarda de Lata** (`Pelo Blindado` por 1 turno efetivo no esquadrão, no slot único `bonusPreLutaAtivo`) + **Cura Total**.
 - **Abertura & Escolha DQ3:**
-  - *Felina:* `"{nomeLider}! A Guarda do Varal perdeu o Ato II, mas nossa honra exige um duelo de estratégia! Vença nosso treino E abocanhe a Carne no Varal antes de nós!"`
-  - *Humana:* `"O gatão cinza da tampa de lata reuniu dois amigos na sombra do varal chamando o grupo para uma brincadeira de pega-pega valendo o petisco pendurado."`
+  - *Felina:* `"{nomeLider}! A Guarda do Varal perdeu o Ato II, mas nossa honra exige um duelo de estratégia! Reaqueci os pistões do meu Colosso Mecha — vença nosso treino E abocanhe a Carne no Varal antes de nós!"`
+  - *Humana:* `"O gatão cinza entalado numa lata de lixo reuniu dois amigos na sombra do varal fazendo barulhão e chamando o grupo para uma brincadeira de pega-pega valendo o petisco pendurado."`
   - *Opções:* **`[Aceito o desafio tático!]`** / **`[Volto já]`**.
 - **Retry (derrota ou vitória sem `carne_no_varal` — zero *Fuga pra Varanda*, HP restaurado):**
   - *Felina:* `"Boa luta, mas quem não garante o Varal não leva a medalha! Recupere o fôlego e vamos de novo!"` × *Humana:* `"Os gatos deram uma pausa pra beber água; ninguém se machucou e já querem brincar outra vez."`
@@ -150,21 +150,21 @@ Todas as falas respeitam **protagonista silencioso estilo DQ3** (`opcoesResposta
   - *Rank A (Felina × Humana):* `"Pelas barbas do Atlântico! Você venceu o rio sem afundar! Receba a condecoração de Vencedor da Poça!"` × `"O peixinho saltou de volta pra água depois da pose; um cheirinho de sardinha vindo da casa ao fundo deixa todo mundo curioso."`
   - *Bônus Rank S:* `"O LEVIATÃ DOURADO SE RENDEU! Meu trauma evaporou — quase posso sentir cheiro de sardinha no ar!"` × `"Paçoca ficou tão orgulhoso que até esqueceu da pata molhada enquanto farejava o cheiro do jantar lá na frente."`
 
-#### 5) `side_quintal_tregua_cerbero` — *A Trégua do Cérbero* × *O Graveto Perdido do Rex*
+#### 5) `side_quintal_tregua_cerbero` — *A Trégua do Cérbero* × *O Graveto Perdido do Chrono*
 - **Terreno / Abertura:** `quintal_do_cachorro` (Dia · pré-Ato V, `atoMinimoDesbloqueio: 4`).
-- **NPC:** `npc_rex` (*Rex*).
-- **Objetivo (`ObjetivoInteracaoNpc`):** concluir a sequência interativa de **3 batidas estilo *Like a Dragon*** com `npc_rex` (zero falha permanente / zero bloqueio).
-- **Recompensa:** Título ***Amigo do Cérbero*** + **1º Latido Amigável no Ato V** (`treguaRexAtiva = true`, imune só na Rodada 2 + reação *"TRAIDOR CANINO!!"* de Don Bigode) + **Cura Total**.
+- **NPC:** `npc_chrono` (*Chrono*).
+- **Objetivo (`ObjetivoInteracaoNpc`):** concluir a sequência interativa de **3 batidas estilo *Like a Dragon*** com `npc_chrono` (zero falha permanente / zero bloqueio).
+- **Recompensa:** Título ***Amigo do Cérbero*** + **1º Latido Amigável no Ato V** (`treguaChronoAtiva = true`, imune só na Rodada 2 + reação *"TRAIDOR CANINO!!"* de Don Bigode) + **Cura Total**.
 - **Sequência das 3 Batidas (`opcoesResposta` DQ3):**
-  1. **Batida 1 — Aproximação:** *Felina:* `"GRRR-AU!! O Cérbero da Cerca bloqueia a fronteira com um trovão canino!"` × *Humana:* `"Rex está latindo animado atrás do portão olhando desesperado pra baixo de um vaso."`
-     - `[Arrepiar o pelo com olhar de anime]` → Rex tomba a cabecinha confuso (avança à Batida 2).
-     - `[Piscar devagar com pose digna]` → Rex para curioso e fareja o vão da cerca (avança à Batida 2).
-     - `[Oferecer a tampinha brilhante do Rei Ronrom]` → Rex lambe, espirra e cospe fora (*"Isso não se come!"* — permite escolher outra opção ou seguir rindo à Batida 2).
-  2. **Batida 2 — O Segredo do Cérbero:** *Felina:* `"Entre as sombras da cerca reluz o lendário Cetro de Madeira da Fera..."` × *Humana:* `"O graveto favorito do Rex ficou entalado do lado de fora do portão!"`
-     - `[Empurrar o "Cetro de Madeira" com a patinha pro lado do Rex]` → **Sucesso!** Rex faz pirueta de alegria quase derrubando a casinha (avança à Batida 3).
-     - `[Miar exigindo passagem em nome da Profecia]` → Rex acha que é pega-pega e pula abanando o rabo (*"AU-AU! BRINCA COMIGO!"* — volta à escolha para empurrar o graveto).
-  3. **Batida 3 — Pacto da Cerca:** *Felina:* `"O Cérbero deposita o Cetro babado diante de {nomeLider}: 'Don Bigode vigia... mas no primeiro trovão, fingirei fúria e pouparei vocês!'"` × *Humana:* `"Rex encostou o graveto todo babado na grade olhando com cara de melhor amigo."`
-     - `[Bater a patinha no graveto (Pacto Selado)]` ou `[Ronronar solenemente e acenar com o rabo]` → **Conclui a missão!** Concede ***Amigo do Cérbero*** + Cura Total + `treguaRexAtiva = true`.
+  1. **Batida 1 — Aproximação:** *Felina:* `"GRRR-AU!! O Cérbero da Cerca bloqueia a fronteira com um trovão canino!"` × *Humana:* `"Chrono está latindo animado atrás do portão olhando desesperado pra baixo de um vaso."`
+     - `[Arrepiar o pelo com olhar de anime]` → Chrono tomba a cabecinha confuso (avança à Batida 2).
+     - `[Piscar devagar com pose digna]` → Chrono para curioso e fareja o vão da cerca (avança à Batida 2).
+     - `[Oferecer a tampinha brilhante do Rei Ronrom]` → Chrono lambe, espirra e cospe fora (*"Isso não se come!"* — permite escolher outra opção ou seguir rindo à Batida 2).
+  2. **Batida 2 — O Segredo do Cérbero:** *Felina:* `"Entre as sombras da cerca reluz o lendário Cetro de Madeira da Fera..."` × *Humana:* `"O graveto favorito do Chrono ficou entalado do lado de fora do portão!"`
+     - `[Empurrar o "Cetro de Madeira" com a patinha pro lado do Chrono]` → **Sucesso!** Chrono faz pirueta de alegria quase derrubando a casinha (avança à Batida 3).
+     - `[Miar exigindo passagem em nome da Profecia]` → Chrono acha que é pega-pega e pula abanando o rabo (*"AU-AU! BRINCA COMIGO!"* — volta à escolha para empurrar o graveto).
+  3. **Batida 3 — Pacto da Cerca:** *Felina:* `"O Cérbero deposita o Cetro babado diante de {nomeLider}: 'Don Bigode vigia... mas no primeiro trovão, fingirei fúria e pouparei vocês!'"` × *Humana:* `"Chrono encostou o graveto todo babado na grade olhando com cara de melhor amigo."`
+     - `[Bater a patinha no graveto (Pacto Selado)]` ou `[Ronronar solenemente e acenar com o rabo]` → **Conclui a missão!** Concede ***Amigo do Cérbero*** + Cura Total + `treguaChronoAtiva = true`.
 
 #### Falas Bônus no Epílogo (*Macarrão com Sardinha* — `obterFalasBonusEpilogo`)
 - **`1–4/5` concluídas (1 fala):**
@@ -172,7 +172,7 @@ Todas as falas respeitam **protagonista silencioso estilo DQ3** (`opcoesResposta
   - *Humana:* `"No portão entreaberto, os outros bichinhos que você ajudou ({listaAliados}) botaram a cabecinha pra fora farejando o cheiro do macarrão com sardinha."`
 - **`5/5` concluídas (*Festa do Portão* — 2 falas):**
   - **Fala 1 (`npc_mestre_malhado` + coro):** *Felina:* `"Mestre Malhado, Capitão Lata-Velha, Sombra de Veludo e General Paçoca escalam o muro em formação lendária: 'CARBOIDRATO COM SARDINHA É PÓS-TREINO!!'"` × *Humana:* `"A turma inteira do bairro apareceu empoleirada no muro olhando a cozinha — e a criança riu gritando: 'Mãe, traz mais pratinhos que veio a vizinhança toda!'"`
-  - **Fala 2 (`npc_rex`):** *Felina:* `"Até o temível Cérbero ergue o focinho sobre a cerca com seu Cetro de Madeira, celebrando a Era da Paz do Quarteirão!"` × *Humana:* `"Rex colocou as patas na grade abanando o rabo tão forte que parecia um ventilador esperando cair um macarrãozinho."`
+  - **Fala 2 (`npc_chrono`):** *Felina:* `"Até o temível Cérbero Chrono ergue o focinho sobre a cerca com seu Cetro de Madeira, celebrando a Era da Paz do Quarteirão!"` × *Humana:* `"Chrono colocou as patas na grade abanando o rabo tão forte que parecia um ventilador esperando cair um macarrãozinho."`
 
 ---
 
@@ -188,7 +188,7 @@ Respeitando integralmente `strict: true`, `noImplicitOverride: true`, `noUncheck
     - `{ readonly tipo: "minigame_concluido"; readonly minigameId: CodigoMinigame; readonly rank: RankMinigame; readonly naCampanhaAtual: boolean }`
     - `{ readonly tipo: "combate_opcional_concluido"; readonly missaoId: CodigoMissaoSecundaria; readonly venceu: boolean; readonly elementosUsadosPeloJogador: readonly string[]; readonly aliadosCaidos: number }`
     - `{ readonly tipo: "interacao_narrativa_concluida"; readonly missaoId: CodigoMissaoSecundaria; readonly etapaFinalAlcancada: boolean }`
-  - `RecompensaMissaoSecundaria`: `{ readonly titulo: string; readonly curaTotalEsquadrao: boolean; readonly bonusPreLutaId?: string; readonly ativaTreguaRex?: boolean }`.
+  - `RecompensaMissaoSecundaria`: `{ readonly titulo: string; readonly curaTotalEsquadrao: boolean; readonly bonusPreLutaId?: string; readonly ativaTreguaChrono?: boolean }`.
 - **Hierarquia Polimórfica (`src/domain/quests/ObjetivoMissao.ts`):**
   - `abstract class ObjetivoMissao`: encapsula `_descricaoFelina`, `_descricaoHumana`, `_concluido`, `_destaqueExtra` *(ex.: `rankSAlcancado`)*; métodos `public abstract avaliarEvento(evento: EventoProgressoMissao): boolean` e `public reiniciar(): void`.
   - **3 Subclasses Concretas:**
@@ -197,7 +197,7 @@ Respeitando integralmente `strict: true`, `noImplicitOverride: true`, `noUncheck
     3. `ObjetivoInteracaoNpc` — valida `missaoId` e `etapaFinalAlcancada === true`.
 - **Entidade & Orquestrador (`MissaoSecundaria.ts`, `GerenciadorMissoes.ts`, `FabricaMissoesSecundarias.ts`):**
   - `MissaoSecundaria`: encapsula `_id`, `_tituloFelino`, `_tituloHumano`, `_terreno`, `_atoMinimoDesbloqueio`, `_npcId`, `_objetivo`, `_estado`, `_recompensa`; métodos `desbloquearSeElegivel(atosConcluidos)`, `aceitar(jaCumpridaNaCampanha?)`, `registrarEvento(evento)`, `entregar()`, `obterPinMapa(): PinMapaMissao`.
-  - `GerenciadorMissoes`: gerencia as 5 instâncias da Campanha atual, controla `_ranksMinigamesCampanha` para reconhecimento retroativo na mesma Campanha, expõe `treguaRexAtiva`, `listarPorTerreno(terreno)`, `contarConcluidas()`, `obterTitulosDesbloqueados()` *(incl. ***Lenda do Quarteirão*** em `5/5`)* e `obterFalasBonusEpilogo()`.
+  - `GerenciadorMissoes`: gerencia as 5 instâncias da Campanha atual, controla `_ranksMinigamesCampanha` para reconhecimento retroativo na mesma Campanha, expõe `treguaChronoAtiva`, `listarPorTerreno(terreno)`, `contarConcluidas()`, `obterTitulosDesbloqueados()` *(incl. ***Lenda do Quarteirão*** em `5/5`)* e `obterFalasBonusEpilogo()`.
   - `FabricaMissoesSecundarias`: instancia as 5 missões oficiais + fábrica do esquadrão `9601–9603` de `side_grama_desforra_varal` (100% nas 13 combinações blindadas).
 - **Persistência (`src/application/PersistenciaService.ts` — retrocompatível `versao: 1`):**
   - Adicionar `missoesSecundariasConcluidas: readonly CodigoMissaoSecundaria[]` a `EstadoSalvoJogo` (saves legados sem o campo carregam `[]`).
@@ -212,11 +212,11 @@ Respeitando integralmente `strict: true`, `noImplicitOverride: true`, `noUncheck
   - **Narrativa (`src/domain/narrative/`):** as falas e escolhas DQ3 das 5 Side Quests serão executadas via `SessaoDialogo` + `BancoDialogos` definidos no Módulo `06`.
 - **Para `00` (`00-INDICE-MESTRE.md`):** oficializar os 5 IDs `side_*` na Seção 4.3 e atualizar status do Módulo `05` para `APROVADO`.
 - **Para `01` & `11` (`QuintalDoCachorro.ts` / Don Bigode):** aceitar flag opcional `treguaChronoAtiva?: boolean` (default `false`) + `idsAliadosProtegidos?: ReadonlySet<number>`; quando `true`, **somente na Rodada 2 (1º latido de Dia)**, proteger a Infantaria aliada contra `reagirAoSusto` e emitir evento com fala cômica de `npc_don_bigode` (*"TRAIDOR CANINO!!"*), mantendo a Rodada 6+ e o Desafio 5 100% inalterados.
-- **Para `04` (`ModoCampanhaCidade.ts`):** acoplar `GerenciadorMissoes` ao estado `exploracao_bairro`, aplicar Cura Total + slot único `bonusPreLutaAtivo` (*Guarda de Lata*), restaurar HP sem *Fuga pra Varanda* em retry do treino `side_grama_desforra_varal`, repassar `treguaRexAtiva` ao Ato V e anexar `obterFalasBonusEpilogo()` ao `EPILOGO_DONO_CAMPANHA`.
-- **Para `06` (NPCs, Retratos & Diálogos):** **zero NPC novo extra** — fornecer falas curtas nas duas lentes para os 5 NPCs já canônicos (`npc_mestre_malhado`, `npc_capitao_lata`, `npc_sombra_veludo`, `npc_general_pacoca`, `npc_rex`) cobrindo intro/aceite, retry, desfecho (normal + bônus Rank `S`), as 3 batidas *Like a Dragon* do Rex e a *Festa do Portão* no Epílogo.
+- **Para `04` (`ModoCampanhaCidade.ts`):** acoplar `GerenciadorMissoes` ao estado `exploracao_bairro`, aplicar Cura Total + slot único `bonusPreLutaAtivo` (*Guarda de Lata*), restaurar HP sem *Fuga pra Varanda* em retry do treino `side_grama_desforra_varal`, repassar `treguaChronoAtiva` ao Ato V e anexar `obterFalasBonusEpilogo()` ao `EPILOGO_DONO_CAMPANHA`.
+- **Para `06` (NPCs, Retratos & Diálogos):** **zero NPC novo extra** — fornecer falas curtas nas duas lentes para os 5 NPCs já canônicos (`npc_mestre_malhado`, `npc_capitao_lata`, `npc_sombra_veludo`, `npc_general_pacoca`, `npc_chrono`) cobrindo intro/aceite, retry, desfecho (normal + bônus Rank `S`), as 3 batidas *Like a Dragon* do Chrono e a *Festa do Portão* no Epílogo.
 - **Para `08` (Mapa-Múndi):** exibir 1 pin de Side Quest por território usando `MissaoSecundaria.obterPinMapa()` (`!` dourado / `!` azul / `?` dourado / `✓` verde), clique direto abrindo diálogo com botão **"Iniciar agora!"** e Entrega Imediata ao cumprir o objetivo.
 - **Para `13` (UI/UX, Diário & Ranking):** exibir seção **Causos do Quarteirão (`0/5 → 5/5`)** com os 5 Títulos permanentes + Meta-Título ***Lenda do Quarteirão*** sincronizados com `PersistenciaService.missoesSecundariasConcluidas`.
-- **Para `15` (Governança POO & QA):** exigir testes Vitest cobrindo as 3 subclasses de `ObjetivoMissao`, transições de estado de `MissaoSecundaria`, reconhecimento retroativo na mesma Campanha (sem aceitar recordes do Menu Principal), validação das 13 combinações no esquadrão `9601–9603`, não-empilhamento de `bonusPreLutaAtivo`, efeito exclusivo na Rodada 2 de `treguaRexAtiva`, `obterFalasBonusEpilogo()` (`0`, `1–4`, `5/5`) e retrocompatibilidade de `PersistenciaService`.
+- **Para `15` (Governança POO & QA):** exigir testes Vitest cobrindo as 3 subclasses de `ObjetivoMissao`, transições de estado de `MissaoSecundaria`, reconhecimento retroativo na mesma Campanha (sem aceitar recordes do Menu Principal), validação das 13 combinações no esquadrão `9601–9603`, não-empilhamento de `bonusPreLutaAtivo`, efeito exclusivo na Rodada 2 de `treguaChronoAtiva`, `obterFalasBonusEpilogo()` (`0`, `1–4`, `5/5`) e retrocompatibilidade de `PersistenciaService`.
 
 ---
 

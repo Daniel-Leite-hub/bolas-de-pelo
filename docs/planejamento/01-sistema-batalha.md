@@ -24,7 +24,7 @@
 - **Sistema de Perspectiva do Bairro:**
   - `CicloDiaNoite`: alterna `dia ↔ noite` a cada **2 rodadas**.
   - `Inversão de Flanco 180°`: `NinjaDoTelhado` e `GatoChefe` (Fase 2) trocam `Infantaria ↔ Retaguarda` (bloqueado pelo *Peso Pesado* do Maine Coon).
-  - `LentePercepcao` (`felina ↔ humana`): `obterPainelLenteHumana()` expõe intenções da IA no PvE, ameaças públicas no PvP, radar de terreno/Rex e cargas dos elementos.
+  - `LentePercepcao` (`felina ↔ humana`): `obterPainelLenteHumana()` expõe intenções da IA no PvE, ameaças públicas no PvP, radar de terreno/Chrono e cargas dos elementos.
 - **Pulo em Bando:** ataque de apoio automático (`35%` do ataque, `50%` com `Manual de Parkour do Telhado`, `1x` por aliado/rodada) do parceiro vivo na mesma fileira após Crítico ou Especial ofensivo.
 - **3 Estratégias de IA:** `IAAgressiva`, `IATatica`, `IASuporte`.
 

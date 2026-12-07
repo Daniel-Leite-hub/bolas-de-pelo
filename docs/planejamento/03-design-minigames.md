@@ -32,7 +32,7 @@ Para enriquecer o jogo no estilo clássico de JRPG com a alma cômico-épica de 
 | `mini_serenata_telhado` | *Ópera Trágica da Lua Cheia* × *Serenata no Muro às 2h da Manhã* | `terreno_baldio` (Noite · pós-Ato III) | **Karaoke (*Baka Mitai*)** | **Ritmo em Trilho + Modo Paixão** | Acertar notas rítmicas do miado dramático (com flashback P&B da tigela vazia e o quarteto fazendo pose de apoio). Errar demais faz o vizinho acender a luz (*"XÔ, GATO!"*). |
 | `mini_pesca_corrego` | *Duelo Contra o Leviatã Abissal* × *Pesca no Córrego de 20 cm* | `pequeno_corrego` (Noite · pós-Ato IV) | **Pesca Dramática** (*Yakuza*) | **Reflexo com Finta + Micro Cabo-de-Guerra** | Ler ondulações reais (ignorando fintas de folha/chinelo), dar a patada exata e segurar o equilíbrio por 3s para puxar a sardinha sem molhar a pata (*foreshadowing* do jantar do Epílogo!). |
 
-- **Distribuição Estratégica:** todos os 6 minigames ficam acessíveis **antes do Ato V (`quintal_do_cachorro`)**, preservando o quintal para o clímax de Don Bigode + Rex e permitindo que todas as recompensas agreguem valor real à jornada.
+- **Distribuição Estratégica:** todos os 6 minigames ficam acessíveis **antes do Ato V (`quintal_do_cachorro`)**, preservando o quintal para o clímax de Don Bigode + Chrono e permitindo que todas as recompensas agreguem valor real à jornada.
 - **Novo NPC sugerido para Handoff ao Módulo `06`:** `npc_mestre_malhado` (*Mestre Malhado*, coach tigrado/malhado de faixa na testa — `vira_lata`/Fortaleza ou `maine_coon`/Fortaleza dentro das 13 combinações blindadas — que comanda `mini_treino_malhado`).
 
 ### 2.2 Regras Detalhadas, Controles Acessíveis, Arquitetura POO & Acesso Duplo
