@@ -1,0 +1,24 @@
+[package]
+name = "bolas-de-pelo"
+version = "1.0.0"
+description = "Bolas de Pelo: Guerra dos Becos — Aplicativo Desktop Windows 11 (Tauri v2)"
+authors = ["Daniel Leite"]
+edition = "2021"
+rust-version = "1.77.2"
+
+[lib]
+name = "bolas_de_pelo_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = [] }
+
+[profile.release]
+codegen-units = 1
+lto = "thin"
+opt-level = "s"
+panic = "abort"
+strip = true

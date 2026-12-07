@@ -8,11 +8,16 @@
     "dev": "vite",
     "typecheck": "tsc --noEmit",
     "build": "tsc --noEmit && vite build",
+    "build:desktop": "tsc --noEmit && vite build --mode desktop",
+    "desktop:dev": "tauri dev",
+    "desktop:build": "tauri build",
+    "assets:check": "python scripts/otimizar_pngs_lossless.py --check",
     "preview": "vite preview",
     "test": "vitest run",
     "test:watch": "vitest"
   },
   "devDependencies": {
+    "@tauri-apps/cli": "^2.13.0",
     "typescript": "^5.9.3",
     "vite": "^6.3.5",
     "vitest": "^3.1.4"

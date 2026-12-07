@@ -1,0 +1,175 @@
+name: Release Windows 11 Desktop
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: "release-windows-${{ github.ref }}"
+  cancel-in-progress: false
+
+jobs:
+  build-windows:
+    name: Build Windows 11 (x64 · Tauri v2)
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: "npm"
+
+      - name: Setup Rust (stable)
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: x86_64-pc-windows-msvc
+
+      - name: Cache Cargo (src-tauri)
+        uses: swatinem/rust-cache@v2
+        with:
+          workspaces: "./src-tauri -> target"
+
+      - name: Instalar dependências npm
+        run: npm ci
+
+      - name: Verificação de tipos TypeScript
+        run: npm run typecheck
+
+      - name: Executar testes automatizados
+        run: npm test
+
+      - name: Compilar aplicativo Windows 11 (Tauri v2 + NSIS)
+        run: npm run desktop:build -- --bundles nsis
+
+      - name: Empacotar artefatos oficiais (Portável .zip + Instalador NSIS .exe)
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+
+          $tauriConf = Get-Content -Raw -Path "src-tauri/tauri.conf.json" | ConvertFrom-Json
+          $versao = if ($env:GITHUB_REF_TYPE -eq "tag" -and $env:GITHUB_REF_NAME) {
+            $env:GITHUB_REF_NAME.TrimStart("v")
+          } else {
+            "$($tauriConf.version)-preview"
+          }
+
+          $outDir = "release-artifacts"
+          $portableStage = Join-Path $outDir "stage-portavel"
+          New-Item -ItemType Directory -Force -Path $portableStage | Out-Null
+
+          $exePath = "src-tauri/target/release/bolas-de-pelo.exe"
+          if (-not (Test-Path $exePath)) {
+            throw "Executável principal não encontrado em $exePath"
+          }
+
+          Copy-Item -Path $exePath -Destination (Join-Path $portableStage "bolas-de-pelo.exe") -Force
+
+          $leiaMe = @"
+          =====================================================================
+          BOLAS DE PELO: GUERRA DOS BECOS — Versão Desktop Windows 11 (Portável)
+          Versão: $versao
+          Autor: Daniel Leite (IFPI / ADS — Programação Orientada a Objetos)
+          =====================================================================
+
+          COMO JOGAR (SEM INSTALAÇÃO / SEM ADMIN):
+          1. Extraia o arquivo .zip em qualquer pasta do computador.
+          2. Execute "bolas-de-pelo.exe".
+          3. Pressione F11 a qualquer momento para alternar Tela Cheia.
+
+          REQUISITO:
+          - Windows 11 (ou Windows 10 com Microsoft Edge WebView2 instalado).
+          - Funciona 100% offline (sem internet, sem conta, sem servidor).
+
+          AVISO DO WINDOWS SMARTSCREEN:
+          - Por se tratar de um projeto acadêmico sem certificado digital pago,
+            o Windows pode exibir "O Windows protegeu o computador".
+          - Clique em "Mais informações" -> "Executar assim mesmo".
+          - Código-fonte público e compilado via GitHub Actions:
+            https://github.com/Daniel-Leite-hub/bolas-de-pelo
+
+          ONDE O PROGRESSO É SALVO:
+          - %LOCALAPPDATA%\com.danielleite.bolasdepelo\
+
+          ATALHOS ÚTEIS:
+          - F11 : Tela cheia
+          - M   : Silenciar / ativar áudio procedural
+          - L   : Alternar Lente Felina <-> Lente Humana
+          - Tab : Mapa expandido / Viagem Rápida (durante a Campanha)
+          - Esc : Fechar menus/modais
+
+          VERSÃO WEB OFICIAL (GitHub Pages):
+          - https://daniel-leite-hub.github.io/bolas-de-pelo/
+          "@
+          Set-Content -Path (Join-Path $portableStage "LEIA-ME-WINDOWS.txt") -Value $leiaMe -Encoding UTF8
+
+          $zipDest = Join-Path $outDir "bolas-de-pelo-$versao-windows-x64-portavel.zip"
+          Compress-Archive -Path "$portableStage/*" -DestinationPath $zipDest -CompressionLevel Optimal -Force
+          Remove-Item -Recurse -Force $portableStage
+
+          $nsisInstaller = Get-ChildItem -Path "src-tauri/target/release/bundle/nsis" -Filter "*-setup.exe" | Select-Object -First 1
+          if (-not $nsisInstaller) {
+            throw "Instalador NSIS (*-setup.exe) não encontrado em src-tauri/target/release/bundle/nsis"
+          }
+          $setupDest = Join-Path $outDir "bolas-de-pelo-$versao-windows-x64-setup.exe"
+          Copy-Item -Path $nsisInstaller.FullName -Destination $setupDest -Force
+
+          $hashes = Get-ChildItem -Path $outDir -File | Sort-Object Name | ForEach-Object {
+            $h = (Get-FileHash -Path $_.FullName -Algorithm SHA256).Hash.ToLowerInvariant()
+            "$h  $($_.Name)"
+          }
+          Set-Content -Path (Join-Path $outDir "SHA256SUMS.txt") -Value $hashes -Encoding UTF8
+
+          Get-ChildItem -Path $outDir | Select-Object Name, Length | Format-Table -AutoSize
+
+      - name: Enviar artefatos do workflow
+        uses: actions/upload-artifact@v4
+        with:
+          name: bolas-de-pelo-windows-x64
+          path: release-artifacts/*
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Publicar na GitHub Release (somente tags v*)
+        if: startsWith(github.ref, 'refs/tags/v')
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $ErrorActionPreference = "Stop"
+          $tag = $env:GITHUB_REF_NAME
+          $files = Get-ChildItem -Path "release-artifacts" -File | ForEach-Object { $_.FullName }
+
+          $notesTemplate = @'
+          ## Bolas de Pelo: Guerra dos Becos — __TAG__
+
+          Distribuição dual oficial (**ADR-018**) compilada a partir do mesmo código-fonte TypeScript + HTML + CSS + Vite:
+
+          - **Versão Web (GitHub Pages):** https://daniel-leite-hub.github.io/bolas-de-pelo/
+          - **Windows 11 Portável (`.zip`):** extraia e execute `bolas-de-pelo.exe` (não exige privilégios de administrador — ideal para laboratórios do IFPI).
+          - **Windows 11 Instalador NSIS (`.exe`):** instalação rápida para o usuário atual (`currentUser`) com atalho no Menu Iniciar.
+          - **Integridade:** verifique os hashes em `SHA256SUMS.txt`.
+
+          > **Aviso do Windows SmartScreen:** por ser um executável acadêmico de código aberto sem certificado digital pago, o Windows Defender SmartScreen pode exibir um alerta na primeira execução. Clique em **Mais informações → Executar assim mesmo**. Todos os binários desta release são compilados automaticamente via GitHub Actions a partir deste repositório.
+          '@
+          $notes = $notesTemplate.Replace("__TAG__", $tag)
+
+          $notesFile = "release-notes.md"
+          Set-Content -Path $notesFile -Value $notes -Encoding UTF8
+
+          gh release view $tag *> $null
+          if ($LASTEXITCODE -eq 0) {
+            gh release upload $tag @files --clobber
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          } else {
+            gh release create $tag @files --title "Bolas de Pelo: Guerra dos Becos $tag" --notes-file $notesFile
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          }

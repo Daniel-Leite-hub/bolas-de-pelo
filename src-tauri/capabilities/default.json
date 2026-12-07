@@ -1,0 +1,9 @@
+{
+  "$schema": "https://gen.tauri.app/schema/capability",
+  "identifier": "default",
+  "description": "Permissões mínimas da janela principal (modo offline-first)",
+  "windows": ["main"],
+  "permissions": [
+    "core:default"
+  ]
+}

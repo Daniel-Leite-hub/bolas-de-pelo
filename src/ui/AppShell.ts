@@ -1281,9 +1281,19 @@ export class AppShell {
     this._cleanupAtual = () => bv.destruir();
   }
 
-  // === ATALHOS GLOBAIS (`M`, `L`, `Tab`, `Esc`) ===
+  // === ATALHOS GLOBAIS (`F11`, `M`, `L`, `Tab`, `Esc`) ===
 
   private aoKeyDownGlobal(ev: KeyboardEvent): void {
+    if (ev.key === "F11") {
+      ev.preventDefault();
+      if (document.fullscreenElement) {
+        void document.exitFullscreen().catch(() => undefined);
+      } else if (typeof document.documentElement.requestFullscreen === "function") {
+        void document.documentElement.requestFullscreen().catch(() => undefined);
+      }
+      return;
+    }
+
     if (ehFocoEmCampoEditavel(ev.target)) {
       return;
     }
