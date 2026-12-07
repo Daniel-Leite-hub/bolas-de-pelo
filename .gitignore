@@ -1,6 +1,7 @@
 node_modules/
 dist/
 src-tauri/target/
+src-tauri/gen/schemas/
 Trabalho_POO_Arena_de_Batalha_Final.pdf
 Fotos animais/
 gato_persa/
