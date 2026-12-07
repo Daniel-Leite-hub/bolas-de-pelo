@@ -17,22 +17,12 @@ import {
   type CodigoPetiscoReliquia,
   type PetiscoReliquia,
 } from "../items";
+import type { CenaNarrativa, FalaDialogo } from "../narrative";
 import { criarTerrenoPorCodigo, type CodigoTerreno } from "../territories";
 import type { GeradorAleatorio, PeriodoDia } from "../types/CombateTypes";
 import { ModoBatalha, type OpcoesModoBatalha } from "./ModoBatalha";
 
-export interface FalaDialogo {
-  readonly falante: string;
-  readonly papel: string;
-  readonly textoFelino: string;
-  readonly textoHumano: string;
-}
-
-export interface CenaNarrativa {
-  readonly titulo: string;
-  readonly subtitulo: string;
-  readonly falas: readonly FalaDialogo[];
-}
+export type { CenaNarrativa, FalaDialogo };
 
 export interface DefinicaoAtoCampanha {
   readonly numero: 1 | 2 | 3 | 4 | 5;
@@ -380,15 +370,15 @@ export const ATOS_CAMPANHA: readonly DefinicaoAtoCampanha[] = [
           falante: "Don Bigode",
           papel: "Rei Demônio do Quarteirão",
           textoFelino:
-            "BWAHAHAHA! Então a profecia era verdadeira! Até o lendário Cérbero da Cerca (Rex!) late sob o meu comando! Venham — mostrem-me o que vale o poder da amizade!",
+            "BWAHAHAHA! Então a profecia era verdadeira! Até o lendário Cérbero da Cerca (Chrono!) late sob o meu comando! Venham — mostrem-me o que vale o poder da amizade!",
           textoHumano:
-            "Um Maine Coon bem peludo e pomposo está deitado em cima da casinha do cachorro, enquanto o Rex late animado lá no canto.",
+            "Um Maine Coon bem peludo e pomposo está deitado em cima da casinha do cachorro, enquanto o Chrono late animado lá no canto.",
         },
         {
           falante: "Narrador Épico",
           papel: "Crônicas do Quarteirão",
           textoFelino:
-            "Atenção, heróis! Aos 50% de vida Don Bigode desperta sua FASE 2, e Rex late nas rodadas pares de Dia — usem a Lente Humana e todo o poder das Relíquias!",
+            "Atenção, heróis! Aos 50% de vida Don Bigode desperta sua FASE 2, e Chrono late nas rodadas pares de Dia — usem a Lente Humana e todo o poder das Relíquias!",
           textoHumano:
             "Última bagunça do dia antes do pôr do sol — o quintal inteiro virou palco!",
         },

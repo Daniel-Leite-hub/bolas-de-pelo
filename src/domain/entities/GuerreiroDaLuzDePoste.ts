@@ -86,10 +86,12 @@ export class GuerreiroDaLuzDePoste extends Gato {
       ...(territorio?.ehTerrenoFrio ? { terrenoFrio: true } : {}),
     });
     const danoTotal = (eventoBase.dano ?? 0) + extra.danoFinal;
+    const absorvido = Boolean(eventoBase.absorvidoPorTampa || extra.absorvidoPorTampa);
 
     return {
       ...eventoBase,
       dano: danoTotal,
+      ...(absorvido ? { absorvidoPorTampa: true } : {}),
       mensagem: `${this.nome} golpeou ${adversario.nome} sob a luz do poste causando ${danoTotal} de dano (inclui +${extra.danoFinal} de bônus heroico)! (+${eventoBase.pontosDelta ?? 0} pt)`,
       mensagemHumana: `${this.nome} deu uma patada exagerada em ${adversario.nome} bem embaixo do poste da esquina.`,
     };
@@ -130,6 +132,7 @@ export class GuerreiroDaLuzDePoste extends Gato {
         pontosDelta: -this.custoPontosEspecial,
         esquivou: true,
         statusAplicado: furia.nome,
+        ...(quebrouEscudo ? { quebrouEscudo: true } : {}),
         mensagem: `${this.nome} brandiu ${this.nomeHabilidadeEspecial}, mas ${alvo.nome} escapou! Ainda assim ${this.nome} ficou ${furia.nome}!`,
       };
     }
@@ -143,6 +146,8 @@ export class GuerreiroDaLuzDePoste extends Gato {
       dano: resultado.danoFinal,
       pontosDelta: -this.custoPontosEspecial,
       statusAplicado: furia.nome,
+      ...(resultado.absorvidoPorTampa ? { absorvidoPorTampa: true } : {}),
+      ...(quebrouEscudo ? { quebrouEscudo: true } : {}),
       mensagem: `${this.nome} acertou ${alvo.nome} com ${this.nomeHabilidadeEspecial} (${resultado.danoFinal} de dano)${
         quebrouEscudo ? " despedaçando o Pelo Blindado do alvo" : ""
       } e ficou ${furia.nome} por 2 turnos!`,

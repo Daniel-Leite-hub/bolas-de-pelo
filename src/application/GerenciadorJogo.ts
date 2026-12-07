@@ -12,6 +12,7 @@ import {
   ModoMultiplayer,
   type CodigoDesafioTatico,
   type OpcoesModoDuelo,
+  type OpcoesVizinhanca,
   type RankDesafio,
   type ResultadoDesafioTatico,
   type SubformatoMultiplayer,
@@ -54,6 +55,7 @@ export interface OpcoesMultiplayerPorId {
   readonly controladoresCustomizados?: ReadonlyMap<number, ControladorGato>;
   readonly estrategiaTimeA?: CodigoEstrategiaIA;
   readonly estrategiaTimeB?: CodigoEstrategiaIA;
+  readonly vizinhanca?: OpcoesVizinhanca;
 }
 
 const PESO_RANK_DESAFIO: Readonly<Record<RankDesafio, number>> = {
@@ -287,6 +289,7 @@ export class GerenciadorJogo {
         : {}),
       ...(opcoes.estrategiaTimeA ? { estrategiaTimeA: opcoes.estrategiaTimeA } : {}),
       ...(opcoes.estrategiaTimeB ? { estrategiaTimeB: opcoes.estrategiaTimeB } : {}),
+      ...(opcoes.vizinhanca ? { vizinhanca: opcoes.vizinhanca } : {}),
     });
   }
 

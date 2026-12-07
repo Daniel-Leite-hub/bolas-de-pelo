@@ -187,7 +187,7 @@ describe("Passo 3A — Formacao 2x2 (Esquadrao), Ciclo Dia/Noite, Elementos e 5 
     expect(baldio.modificarDanoCausado(guerreiroBombaim, 20)).toBe(20); // infantaria corpo_a_corpo neutro
   });
 
-  it("deve validar PequenoCorrego (frio no Sphynx, -3 Vel Infantaria, lava Sangramento) e QuintalDoCachorro (Rex)", () => {
+  it("deve validar PequenoCorrego (frio no Sphynx, -3 Vel Infantaria, lava Sangramento) e QuintalDoCachorro (Chrono)", () => {
     expect(ORDEM_TERRENOS_CAMPANHA).toHaveLength(5);
     expect(criarTerrenoPorCodigo("pequeno_corrego")).toBeInstanceOf(PequenoCorrego);
 
@@ -216,7 +216,7 @@ describe("Passo 3A — Formacao 2x2 (Esquadrao), Ciclo Dia/Noite, Elementos e 5 
     expect(eventosCorrego.some((e) => e.mensagem.includes("lavou o Sangramento"))).toBe(true);
     expect(guerreiro.efeitos).toHaveLength(0);
 
-    // Quintal do Cachorro: Rex avisa na Rodada 1, late na Rodada 2 (Dia) e dorme na Rodada 3-4 (Noite!)
+    // Quintal do Cachorro: Chrono avisa na Rodada 1, late na Rodada 2 (Dia) e dorme na Rodada 3-4 (Noite!)
     const quintal = new QuintalDoCachorro();
     const frenteNormal = new GuerreiroDaLuzDePoste({
       id: 10,
@@ -232,20 +232,21 @@ describe("Passo 3A — Formacao 2x2 (Esquadrao), Ciclo Dia/Noite, Elementos e 5 
       posicaoInicial: "infantaria",
     });
 
+    expect(quintal.obterPrevisaoHumana(1)).toContain("Chrono");
     expect(quintal.obterPrevisaoHumana(1)).toContain("vai latir na Infantaria na próxima rodada");
 
-    // Fim da Rodada 1 (impar, Dia): Rex nao late ainda
+    // Fim da Rodada 1 (impar, Dia): Chrono nao late ainda
     const fimR1 = quintal.processarFimDeRodada([frenteNormal, frenteLata], 1);
     expect(fimR1).toHaveLength(0);
 
-    // Fim da Rodada 2 (par, Dia): Rex late na Infantaria e depois ANOITECE!
+    // Fim da Rodada 2 (par, Dia): Chrono late na Infantaria e depois ANOITECE!
     const fimR2 = quintal.processarFimDeRodada([frenteNormal, frenteLata], 2);
     expect(fimR2.filter((e) => e.tipo === "SUSTO")).toHaveLength(2);
     expect(frenteNormal.posicao).toBe("retaguarda"); // assustou e recuou!
-    expect(frenteLata.posicao).toBe("infantaria"); // fechou a tampa da lixeira!
+    expect(frenteLata.posicao).toBe("infantaria"); // fechou a escotilha do Mecha de Lata!
     expect(quintal.periodoAtual).toBe("noite");
 
-    // Rodada 4 (par, mas NOITE!): Rex esta dormindo -> zero latidos e +10% dano sob o luar!
+    // Rodada 4 (par, mas NOITE!): Chrono esta dormindo -> zero latidos e +10% dano sob o luar!
     expect(quintal.modificarDanoCausado(frenteLata, 20)).toBe(22);
     quintal.processarFimDeRodada([frenteNormal, frenteLata], 3);
     const fimR4 = quintal.processarFimDeRodada([frenteNormal, frenteLata], 4);

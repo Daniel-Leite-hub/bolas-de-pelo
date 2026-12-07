@@ -106,20 +106,23 @@ export class MagoNegroDeCaldeirao extends Gato {
       return eventoBase;
     }
 
-    const danoAgouro =
+    const resAgouro =
       this._nivelAzar > 0
         ? adversario.receberDano(this._nivelAzar, {
             ignorarDefesa: true,
             ataqueDistancia: true,
             ...(territorio?.ehTerrenoFrio ? { terrenoFrio: true } : {}),
-          }).danoFinal
-        : 0;
+          })
+        : null;
+    const danoAgouro = resAgouro?.danoFinal ?? 0;
     const pontosPerdidos = adversario.perderPontosHabilidade(1);
     const danoTotal = (eventoBase.dano ?? 0) + danoAgouro;
+    const absorvido = Boolean(eventoBase.absorvidoPorTampa || resAgouro?.absorvidoPorTampa);
 
     return {
       ...eventoBase,
       dano: danoTotal,
+      ...(absorvido ? { absorvidoPorTampa: true } : {}),
       mensagem: `${this.nome} cruzou o caminho de ${adversario.nome} com Mau-Olhado! Causou ${danoTotal} de dano${
         pontosPerdidos > 0 ? ` e drenou ${pontosPerdidos} pt de habilidade do alvo` : ""
       }!`,
@@ -175,6 +178,7 @@ export class MagoNegroDeCaldeirao extends Gato {
       dano: resultado.danoFinal,
       pontosDelta: -this.custoPontosEspecial,
       statusAplicado: doente.nome,
+      ...(resultado.absorvidoPorTampa ? { absorvidoPorTampa: true } : {}),
       ...(multInt > 1 ? { peculiaridadeAtivada: this.raca.peculiaridade.titulo } : {}),
       mensagem: `${this.nome} lançou ${this.nomeHabilidadeEspecial} em ${alvo.nome}: ${resultado.danoFinal} de dano mágico (ignorou Defesa!) e deixou o alvo ${doente.nome} por 3 turnos!`,
       mensagemHumana: `${this.nome} encarou ${alvo.nome} de cima do telhado com um olhar sinistro de gato preto.`,

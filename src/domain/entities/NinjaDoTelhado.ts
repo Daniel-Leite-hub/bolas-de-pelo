@@ -156,6 +156,7 @@ export class NinjaDoTelhado extends Gato {
       dano: resultado.danoFinal,
       pontosDelta: ganhoPontos,
       critico: true,
+      ...(resultado.absorvidoPorTampa ? { absorvidoPorTampa: true } : {}),
       ...(multPrimeiro > 1 ? { peculiaridadeAtivada: this.raca.peculiaridade.titulo } : {}),
       mensagem: `CRÍTICO SHINOBI! ${this.nome} acertou um ponto vital de ${adversario.nome} causando ${resultado.danoFinal} de dano! (+${ganhoPontos} pts de ritmo)`,
       mensagemHumana: `${this.nome} pulou silencioso da telha bem nas costas de ${adversario.nome}!`,
@@ -215,6 +216,7 @@ export class NinjaDoTelhado extends Gato {
       pontosDelta: -this.custoPontosEspecial,
       critico: true,
       inverterFlancoAlvo: inverteuFlanco,
+      ...(resultado.absorvidoPorTampa ? { absorvidoPorTampa: true } : {}),
       mensagem: `${this.nome} executou ${this.nomeHabilidadeEspecial} em ${alvo.nome} (${resultado.danoFinal} de dano crítico${
         estavaNaRetaguarda ? " com bônus na Retaguarda" : ""
       })${

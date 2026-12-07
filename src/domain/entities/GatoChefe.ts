@@ -64,6 +64,19 @@ export class GatoChefe extends Gato {
     return this._faseAtual;
   }
 
+  public override get spriteVarianteId(): string {
+    return this._faseAtual === 2 ? "don-bigode-fase2" : "don-bigode";
+  }
+
+  public override obterAlertaEspecialTelegraph(): string | null {
+    if (!this.especialPronto) {
+      return null;
+    }
+    return this._faseAtual === 2
+      ? "ALERTA: Miado do Rei Furioso (+Arranhado + Inversão de Flanco!)"
+      : "PRÓXIMO: Miado do Chefão (+Adoentado)";
+  }
+
   public consumirEventoTransicaoFase(): EventoCombate | null {
     const evento = this._eventoTransicaoPendente;
     this._eventoTransicaoPendente = null;
@@ -170,6 +183,7 @@ export class GatoChefe extends Gato {
         pontosDelta: -this.custoPontosEspecial,
         inverterFlancoAlvo: moveu,
         statusAplicado: sangramento.nome,
+        ...(resultado.absorvidoPorTampa ? { absorvidoPorTampa: true } : {}),
         mensagem: `${this.nome} devastou ${alvo.nome} com ${this.nomeHabilidadeEspecial} (${resultado.danoFinal} de dano), aplicou ${sangramento.nome}${
           moveu
             ? ` e arremessou o alvo para a ${alvo.posicao}!`
@@ -191,6 +205,7 @@ export class GatoChefe extends Gato {
       dano: resultado.danoFinal,
       pontosDelta: -this.custoPontosEspecial,
       statusAplicado: doente.nome,
+      ...(resultado.absorvidoPorTampa ? { absorvidoPorTampa: true } : {}),
       mensagem: `${this.nome} intimidou ${alvo.nome} com ${this.nomeHabilidadeEspecial} (${resultado.danoFinal} de dano) deixando o alvo ${doente.nome}!`,
       mensagemHumana: `${this.nome} encarou ${alvo.nome} com um miado grave que deixou o rival todo encolhido.`,
     };

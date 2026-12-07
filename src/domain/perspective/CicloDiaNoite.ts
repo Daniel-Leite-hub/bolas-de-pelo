@@ -23,7 +23,7 @@ export class EstadoDia extends EstadoHorario {
   }
 
   public get descricao(): string {
-    return "Cochilo da Tarde ao sol cura +8 HP, Sacerdote do Sachê ganha +10% cura, Dona Lurdes está na janela e o cachorro Rex está acordado.";
+    return "Cochilo da Tarde ao sol cura +8 HP, Sacerdote do Sachê ganha +10% cura, Dona Lurdes está na janela e o cachorro Chrono está acordado.";
   }
 
   public get curaExtraCochilo(): number {
@@ -53,7 +53,7 @@ export class EstadoNoite extends EstadoHorario {
   }
 
   public get descricao(): string {
-    return "Visão Noturna fortalece Ninja do Telhado, Mago Negro e Cavaleiro Sombrio; Dona Lurdes recolhe-se e o cachorro Rex dorme.";
+    return "Visão Noturna fortalece Ninja do Telhado, Mago Negro e Cavaleiro Sombrio; Dona Lurdes recolhe-se e o cachorro Chrono dorme.";
   }
 
   public get curaExtraCochilo(): number {

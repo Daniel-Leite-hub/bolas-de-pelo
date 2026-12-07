@@ -2,17 +2,20 @@ import {
   sugerirEstrategiaParaGato,
   type EstrategiaIA,
 } from "../ai";
+import { CatalogoCombos } from "../battle/CatalogoCombos";
 import { Esquadrao } from "../battle/Esquadrao";
 import type { Gato } from "../entities/Gato";
 import { GatoChefe } from "../entities/GatoChefe";
-import { SacerdoteDoSache } from "../entities/SacerdoteDoSache";
 import {
   AlvoInvalidoError,
   BatalhaInvalidaError,
   JogadorDerrotadoError,
 } from "../exceptions";
 import type { PetiscoReliquia } from "../items/PetiscoReliquia";
-import type { TerrenoCidade } from "../territories/TerrenoCidade";
+import type {
+  ContextoFimDeRodadaTerreno,
+  TerrenoCidade,
+} from "../territories/TerrenoCidade";
 import type {
   AmeacaPublicaPvP,
   ComandoTurno,
@@ -38,6 +41,7 @@ export interface OpcoesModoBatalha {
   readonly estrategiasPorGato?: ReadonlyMap<number, EstrategiaIA>;
   readonly restaurarGatosAoIniciar?: boolean;
   readonly rodadaInicioTensao?: number;
+  readonly treguaChronoAtiva?: boolean;
 }
 
 export interface ResultadoAcaoTurno {
@@ -105,6 +109,7 @@ export abstract class ModoBatalha {
   private readonly _controladoresPorGato: Map<number, ControladorGato>;
   private readonly _estrategiasPorGato: Map<number, EstrategiaIA>;
   private readonly _rodadaInicioTensao: number;
+  private readonly _treguaChronoAtiva: boolean;
 
   private _rodadaAtual: number = 0;
   private _filaTurnos: Gato[] = [];
@@ -126,6 +131,7 @@ export abstract class ModoBatalha {
     this._controladoresPorGato = new Map(opcoes.controladoresPorGato ?? []);
     this._estrategiasPorGato = new Map(opcoes.estrategiasPorGato ?? []);
     this._rodadaInicioTensao = Math.max(2, Math.floor(opcoes.rodadaInicioTensao ?? 8));
+    this._treguaChronoAtiva = opcoes.treguaChronoAtiva ?? false;
 
     this.validarEquipesIniciais();
 
@@ -212,6 +218,20 @@ export abstract class ModoBatalha {
     return this._rodadaAtual - this._rodadaInicioTensao + 1;
   }
 
+  public get treguaChronoAtiva(): boolean {
+    return this._treguaChronoAtiva;
+  }
+
+  /**
+   * Informa se o próximo `REPOSICIONAR` do lado informado será gratuito nesta rodada
+   * (Manual de Parkour do Telhado), preservando o encapsulamento dos flags privados.
+   */
+  public proximoReposicionarEhGratis(lado: LadoEsquadrao): boolean {
+    const reliquias = lado === "A" ? this._reliquiasA : this._reliquiasB;
+    const jaUsou = lado === "A" ? this._usouReposicionarGratisA : this._usouReposicionarGratisB;
+    return reliquias.some((r) => r.primeiroReposicionarGratis) && !jaUsou;
+  }
+
   public obterControladorDoGato(gatoId: number): ControladorGato {
     return this._controladoresPorGato.get(gatoId) ?? "jogador_1";
   }
@@ -258,6 +278,38 @@ export abstract class ModoBatalha {
     return ordem;
   }
 
+  /**
+   * Previsão contínua da Timeline (estilo *Sora no Kiseki*) atravessando a virada de rodada,
+   * retornando até `quantidade` próximos turnos sem mutar a fila real.
+   */
+  public obterPrevisaoTimeline(quantidade: number = 6): Gato[] {
+    const alvo = Math.max(0, Math.floor(quantidade));
+    if (alvo === 0 || this._encerrada) {
+      return [];
+    }
+
+    const previsao = this.obterOrdemTurnosRestantes();
+    if (previsao.length >= alvo) {
+      return previsao.slice(0, alvo);
+    }
+
+    const proximaRodada = this.ordenarTurnosPorVelocidade();
+    if (proximaRodada.length === 0) {
+      return previsao;
+    }
+
+    while (previsao.length < alvo) {
+      for (const gato of proximaRodada) {
+        previsao.push(gato);
+        if (previsao.length >= alvo) {
+          break;
+        }
+      }
+    }
+
+    return previsao;
+  }
+
   public listarTodosOsGatos(): Gato[] {
     return [...this._esquadraoA.membros, ...this._esquadraoB.membros];
   }
@@ -293,10 +345,7 @@ export abstract class ModoBatalha {
           ? esquadraoAtor.membros.find((m) => m.id === comando.aliadoTrocaId)
           : undefined;
 
-      const temParkourGratis = reliquiasAtor.some((r) => r.primeiroReposicionarGratis);
-      const jaUsouGratis =
-        ladoAtor === "A" ? this._usouReposicionarGratisA : this._usouReposicionarGratisB;
-      const usarGratis = temParkourGratis && !jaUsouGratis;
+      const usarGratis = this.proximoReposicionarEhGratis(ladoAtor);
 
       const eventoReposicionar = esquadraoAtor.reposicionarGato(ator, aliadoTroca, usarGratis);
       if (usarGratis) {
@@ -440,7 +489,7 @@ export abstract class ModoBatalha {
 
   /**
    * Compila todas as informações estratégicas exibidas na **Lente Humana**:
-   * - Previsão de horário Dia ↔ Noite e perigos do terreno (ex: próximo latido do Rex).
+   * - Previsão de horário Dia ↔ Noite e perigos do terreno (ex: próximo latido do Chrono).
    * - Estado e cargas restantes de cada Elemento de Cenário.
    * - Previsão EXATA do próximo comando de cada gato inimigo controlado por IA (PvE).
    * - Alerta de Ameaças Públicas (quais Especiais cada rival humano já pode pagar) no PvP!
@@ -464,17 +513,20 @@ export abstract class ModoBatalha {
       const controlador = this.obterControladorDoGato(inimigo.id);
       if (controlador === "ia") {
         const estrategia = this.obterEstrategiaDoGato(inimigo);
+        const previsaoBase = estrategia.preverProximaAcao({
+          ator: inimigo,
+          aliados: esquadraoOponente,
+          inimigos: esquadraoObservador,
+          terreno: this._terreno,
+          rodadaAtual: this._rodadaAtual,
+        });
+        const alertaEspecial = inimigo.obterAlertaEspecialTelegraph();
         previsoesIA.push(
-          estrategia.preverProximaAcao({
-            ator: inimigo,
-            aliados: esquadraoOponente,
-            inimigos: esquadraoObservador,
-            terreno: this._terreno,
-            rodadaAtual: this._rodadaAtual,
-          })
+          alertaEspecial ? { ...previsaoBase, alertaEspecial } : previsaoBase
         );
       } else {
-        const pronto = inimigo.pontosHabilidade >= inimigo.custoPontosEspecial;
+        const pronto = inimigo.especialPronto;
+        const alertaVip = inimigo.obterAlertaEspecialTelegraph();
         ameacasPublicasPvP.push({
           gatoId: inimigo.id,
           gatoNome: inimigo.nome,
@@ -482,9 +534,11 @@ export abstract class ModoBatalha {
           pontosAtuais: inimigo.pontosHabilidade,
           custoEspecial: inimigo.custoPontosEspecial,
           prontoParaUsar: pronto,
-          alerta: pronto
-            ? `ALERTA: ${inimigo.nome} já tem ${inimigo.pontosHabilidade}/${inimigo.custoPontosEspecial} pts e pode usar ${inimigo.nomeHabilidadeEspecial}!`
-            : `${inimigo.nome} precisa de mais ${inimigo.custoPontosEspecial - inimigo.pontosHabilidade} pt(s) para ${inimigo.nomeHabilidadeEspecial}.`,
+          alerta:
+            alertaVip ??
+            (pronto
+              ? `ALERTA: ${inimigo.nome} já tem ${inimigo.pontosHabilidade}/${inimigo.custoPontosEspecial} pts e pode usar ${inimigo.nomeHabilidadeEspecial}!`
+              : `${inimigo.nome} precisa de mais ${inimigo.custoPontosEspecial - inimigo.pontosHabilidade} pt(s) para ${inimigo.nomeHabilidadeEspecial}.`),
         });
       }
     }
@@ -493,7 +547,10 @@ export abstract class ModoBatalha {
       rodadaAtual: this._rodadaAtual,
       periodoAtual: this._terreno.periodoAtual,
       nivelHoraDaRacao: this.nivelHoraDaRacao,
-      previsaoTerreno: this._terreno.obterPrevisaoHumana(this._rodadaAtual),
+      previsaoTerreno: this._terreno.obterPrevisaoHumana(
+        this._rodadaAtual,
+        this.criarContextoTerreno()
+      ),
       elementosCenario,
       previsoesIA,
       ameacasPublicasPvP,
@@ -599,7 +656,7 @@ export abstract class ModoBatalha {
       );
     }
 
-    if (ator instanceof SacerdoteDoSache) {
+    if (ator.especialAceitaAliado) {
       const aliado = esquadraoAtor.membros.find((m) => m.id === alvoId);
       if (aliado) {
         if (!aliado.estaVivo()) {
@@ -652,9 +709,44 @@ export abstract class ModoBatalha {
     );
     const fator = ModoBatalha.FATOR_APOIO_EM_BANDO_BASE + bonusReliquia;
 
-    const eventoApoio = parceiro.executarApoioEmBando(alvo, modificador, fator);
+    const eventoBase = parceiro.executarApoioEmBando(alvo, modificador, fator);
+    const combo = CatalogoCombos.resolverCombo(ator.codigoJob, parceiro.codigoJob);
+
+    const eventoApoio: EventoCombate = combo
+      ? {
+          ...eventoBase,
+          iniciadorComboId: ator.id,
+          comboId: combo.id,
+          comboNome: combo.nomeFelino,
+          ...(!eventoBase.esquivou
+            ? {
+                mensagem: combo.gerarMensagemFelina(
+                  ator.nome,
+                  parceiro.nome,
+                  alvo.nome,
+                  eventoBase.dano ?? 0
+                ),
+                mensagemHumana: combo.gerarMensagemHumana(ator.nome, parceiro.nome, alvo.nome),
+              }
+            : {}),
+        }
+      : {
+          ...eventoBase,
+          iniciadorComboId: ator.id,
+        };
+
     eventos.push(eventoApoio);
     this.coletarTransicaoChefe(alvo, eventos);
+  }
+
+  private criarContextoTerreno(): ContextoFimDeRodadaTerreno | undefined {
+    if (!this._treguaChronoAtiva) {
+      return undefined;
+    }
+    return {
+      treguaChronoAtiva: true,
+      idsAliadosProtegidos: new Set(this._esquadraoA.membros.map((g) => g.id)),
+    };
   }
 
   private iniciarNovaRodada(): EventoCombate[] {
@@ -717,7 +809,8 @@ export abstract class ModoBatalha {
 
         const eventosFim = this._terreno.processarFimDeRodada(
           this.listarTodosOsGatos(),
-          this._rodadaAtual
+          this._rodadaAtual,
+          this.criarContextoTerreno()
         );
         if (eventosFim.length > 0) {
           eventos.push(...eventosFim);

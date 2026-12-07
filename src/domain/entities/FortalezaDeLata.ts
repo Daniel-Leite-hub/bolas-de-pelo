@@ -1,6 +1,7 @@
 import type {
   EventoCombate,
   GeradorAleatorio,
+  IndicadorCargasGato,
   ModificadorCombateTerritorio,
   OpcoesDano,
   PosicaoFormacao,
@@ -59,6 +60,14 @@ export class FortalezaDeLata extends Gato {
     return this._cargasTampa;
   }
 
+  public override get indicadorCargas(): IndicadorCargasGato {
+    return {
+      tipo: "tampa",
+      atual: this._cargasTampa,
+      maximo: FortalezaDeLata.CARGAS_TAMPA_MAX,
+    };
+  }
+
   public get classeNome(): string {
     return "Fortaleza de Lata";
   }
@@ -95,13 +104,14 @@ export class FortalezaDeLata extends Gato {
 
     return {
       ...eventoBase,
-      mensagem: `${this.nome} afiou as garras na lata de lixo (+${eventoBase.pontosDelta ?? 0} pts${
+      mensagem: `${this.nome} calibrou os pistões do Mecha de Lata (+${eventoBase.pontosDelta ?? 0} pts${
         eventoBase.statusAplicado ? `, ${eventoBase.statusAplicado}` : ""
       })${
         consertou
-          ? ` e reforçou a Tampa de Lata (${this._cargasTampa}/${FortalezaDeLata.CARGAS_TAMPA_MAX})!`
+          ? ` e soldou a blindagem da Tampa de Lata (${this._cargasTampa}/${FortalezaDeLata.CARGAS_TAMPA_MAX})!`
           : "!"
       }`,
+      mensagemHumana: `${this.nome} arranhou a lata de lixo onde está entalado fazendo um barulhão metálico com a tampa!`,
     };
   }
 
@@ -125,8 +135,8 @@ export class FortalezaDeLata extends Gato {
       atorId: this.id,
       atorNome: this.nome,
       esquivou: true,
-      mensagem: `${origem}! Mas ${this.nome} bateu a tampa da lixeira por dentro e ignorou tudo como uma fortaleza!`,
-      mensagemHumana: `${origem} — a tampa da lixeira fechou sozinha com um CLANG; ${this.nome} nem saiu lá de dentro.`,
+      mensagem: `${origem}! Mas ${this.nome} selou as escotilhas do Colosso Hidráulico de Sucata e ignorou o impacto!`,
+      mensagemHumana: `${origem} — a tampa da lata de lixo fechou com um CLANG; ${this.nome} seguiu entalado lá dentro sem nem piscar.`,
     };
   }
 
@@ -167,8 +177,9 @@ export class FortalezaDeLata extends Gato {
         dano: resultado.danoFinal,
         cura: curaAchado,
         pontosDelta: -this.custoPontosEspecial,
-        mensagem: `${this.nome} revirou a lixeira, achou sardinha (+${curaAchado} vida), reforçou a tampa (${this._cargasTampa} cargas) e acertou ${alvo.nome} (${resultado.danoFinal} de dano)!`,
-        mensagemHumana: `${this.nome} encontrou um petisco dentro da lata e empurrou a tampa de metal contra ${alvo.nome}.`,
+        ...(resultado.absorvidoPorTampa ? { absorvidoPorTampa: true } : {}),
+        mensagem: `${this.nome} ativou reparos no Mecha de Lata, achou sardinha (+${curaAchado} vida), soldou a Tampa (${this._cargasTampa} cargas) e avançou contra ${alvo.nome} (${resultado.danoFinal} de dano)!`,
+        mensagemHumana: `${this.nome} pescou um petisco no fundo da lata de lixo onde está entalado e bateu a tampa fazendo barulhão em ${alvo.nome}.`,
       };
     }
 
@@ -217,8 +228,9 @@ export class FortalezaDeLata extends Gato {
       dano: resultado.danoFinal,
       pontosDelta: -this.custoPontosEspecial,
       inverterFlancoAlvo: assustouAlvo,
-      mensagem: `${this.nome} arremessou uma Lata Sônica em ${alvo.nome} (${resultado.danoFinal} de dano)${reacaoSustoTexto}`,
-      mensagemHumana: `${this.nome} jogou uma latinha vazia fazendo um barulhão no asfalto para espantar ${alvo.nome}!`,
+      ...(resultado.absorvidoPorTampa ? { absorvidoPorTampa: true } : {}),
+      mensagem: `${this.nome} disparou o Canhão de Lata Sônica do Mecha contra ${alvo.nome} (${resultado.danoFinal} de dano)${reacaoSustoTexto}`,
+      mensagemHumana: `Entalado na lata de lixo, ${this.nome} chutou uma latinha vazia fazendo um barulhão no asfalto para espantar ${alvo.nome}!`,
     };
   }
 }

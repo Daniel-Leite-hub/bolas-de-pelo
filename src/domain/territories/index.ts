@@ -8,6 +8,7 @@ export {
 export {
   TerrenoCidade,
   type CodigoTerreno,
+  type ContextoFimDeRodadaTerreno,
   type OpcoesTerreno,
   type PropsTerrenoCidade,
 } from "./TerrenoCidade";

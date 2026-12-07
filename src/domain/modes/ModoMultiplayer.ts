@@ -20,6 +20,31 @@ export type SubformatoMultiplayer =
   | "coop_equipe"
   | "simulacao_equipe";
 
+export interface OpcoesVizinhanca {
+  readonly ativa: boolean;
+  readonly rodadaInicial?: number;
+  readonly cooldownRodadas?: number;
+  readonly limiteEventosPorPartida?: number;
+  readonly proibirRepeticaoConsecutiva?: boolean;
+}
+
+export type MotivoVizinhancaIndisponivel =
+  | "desativada"
+  | "batalha_encerrada"
+  | "rodada_inicial"
+  | "cooldown"
+  | "limite_atingido";
+
+export interface StatusVizinhanca {
+  readonly ativa: boolean;
+  readonly disponivelAgora: boolean;
+  readonly motivoIndisponivel: MotivoVizinhancaIndisponivel | null;
+  readonly rodadasRestantes: number;
+  readonly eventosUsados: number;
+  readonly limiteEventos: number;
+  readonly ultimoEvento: EventoVizinhanca | null;
+}
+
 export interface OpcoesModoMultiplayer {
   readonly subformato: SubformatoMultiplayer;
   readonly esquadraoA: Esquadrao;
@@ -30,6 +55,7 @@ export interface OpcoesModoMultiplayer {
   readonly controladoresCustomizados?: ReadonlyMap<number, ControladorGato>;
   readonly estrategiaTimeA?: CodigoEstrategiaIA;
   readonly estrategiaTimeB?: CodigoEstrategiaIA;
+  readonly vizinhanca?: OpcoesVizinhanca;
   readonly geradorAleatorio?: GeradorAleatorio;
 }
 
@@ -43,7 +69,20 @@ export interface OpcoesModoMultiplayer {
  * Também expõe `aplicarEventoVizinhanca(...)` pronto para a sala Online com votação da plateia (`CanalPartida`).
  */
 export class ModoMultiplayer extends ModoBatalha {
+  public static readonly RODADA_INICIAL_VIZINHANCA_PADRAO = 2;
+  public static readonly COOLDOWN_VIZINHANCA_PADRAO = 2;
+  public static readonly LIMITE_EVENTOS_VIZINHANCA_PADRAO = 3;
+
   private readonly _subformato: SubformatoMultiplayer;
+  private readonly _vizinhancaAtiva: boolean;
+  private readonly _rodadaInicialVizinhanca: number;
+  private readonly _cooldownRodadasVizinhanca: number;
+  private readonly _limiteEventosVizinhanca: number;
+  private readonly _proibirRepeticaoConsecutiva: boolean;
+
+  private _ultimaRodadaVizinhanca: number | null = null;
+  private _eventosVizinhancaUsados: number = 0;
+  private _ultimoEventoVizinhanca: EventoVizinhanca | null = null;
 
   constructor(opcoes: OpcoesModoMultiplayer) {
     ModoMultiplayer.validarTamanhos(opcoes.subformato, opcoes.esquadraoA, opcoes.esquadraoB);
@@ -85,6 +124,23 @@ export class ModoMultiplayer extends ModoBatalha {
     });
 
     this._subformato = opcoes.subformato;
+    const cfgViz = opcoes.vizinhanca;
+    this._vizinhancaAtiva = cfgViz?.ativa ?? false;
+    this._rodadaInicialVizinhanca = Math.max(
+      1,
+      Math.floor(cfgViz?.rodadaInicial ?? ModoMultiplayer.RODADA_INICIAL_VIZINHANCA_PADRAO)
+    );
+    this._cooldownRodadasVizinhanca = Math.max(
+      0,
+      Math.floor(cfgViz?.cooldownRodadas ?? ModoMultiplayer.COOLDOWN_VIZINHANCA_PADRAO)
+    );
+    this._limiteEventosVizinhanca = Math.max(
+      1,
+      Math.floor(
+        cfgViz?.limiteEventosPorPartida ?? ModoMultiplayer.LIMITE_EVENTOS_VIZINHANCA_PADRAO
+      )
+    );
+    this._proibirRepeticaoConsecutiva = cfgViz?.proibirRepeticaoConsecutiva ?? true;
   }
 
   public get subformato(): SubformatoMultiplayer {
@@ -118,12 +174,129 @@ export class ModoMultiplayer extends ModoBatalha {
   }
 
   /**
-   * Aplica um evento votado pela plateia (**Vizinhança Interativa**) ou modo Festa.
+   * Retorna um snapshot imutável do estado atual da **Vizinhança Interativa (Modo Festa)**
+   * (ADR-017), permitindo à UI renderizar o botão `🎉 Vizinhança` sem nenhum `instanceof`.
+   */
+  public obterStatusVizinhanca(): StatusVizinhanca {
+    if (!this._vizinhancaAtiva) {
+      return {
+        ativa: false,
+        disponivelAgora: false,
+        motivoIndisponivel: "desativada",
+        rodadasRestantes: 0,
+        eventosUsados: this._eventosVizinhancaUsados,
+        limiteEventos: this._limiteEventosVizinhanca,
+        ultimoEvento: this._ultimoEventoVizinhanca,
+      };
+    }
+
+    if (this.encerrada) {
+      return {
+        ativa: true,
+        disponivelAgora: false,
+        motivoIndisponivel: "batalha_encerrada",
+        rodadasRestantes: 0,
+        eventosUsados: this._eventosVizinhancaUsados,
+        limiteEventos: this._limiteEventosVizinhanca,
+        ultimoEvento: this._ultimoEventoVizinhanca,
+      };
+    }
+
+    if (this._eventosVizinhancaUsados >= this._limiteEventosVizinhanca) {
+      return {
+        ativa: true,
+        disponivelAgora: false,
+        motivoIndisponivel: "limite_atingido",
+        rodadasRestantes: 0,
+        eventosUsados: this._eventosVizinhancaUsados,
+        limiteEventos: this._limiteEventosVizinhanca,
+        ultimoEvento: this._ultimoEventoVizinhanca,
+      };
+    }
+
+    if (this.rodadaAtual < this._rodadaInicialVizinhanca) {
+      return {
+        ativa: true,
+        disponivelAgora: false,
+        motivoIndisponivel: "rodada_inicial",
+        rodadasRestantes: this._rodadaInicialVizinhanca - this.rodadaAtual,
+        eventosUsados: this._eventosVizinhancaUsados,
+        limiteEventos: this._limiteEventosVizinhanca,
+        ultimoEvento: this._ultimoEventoVizinhanca,
+      };
+    }
+
+    if (this._ultimaRodadaVizinhanca !== null) {
+      const decorridas = this.rodadaAtual - this._ultimaRodadaVizinhanca;
+      if (decorridas < this._cooldownRodadasVizinhanca) {
+        return {
+          ativa: true,
+          disponivelAgora: false,
+          motivoIndisponivel: "cooldown",
+          rodadasRestantes: this._cooldownRodadasVizinhanca - decorridas,
+          eventosUsados: this._eventosVizinhancaUsados,
+          limiteEventos: this._limiteEventosVizinhanca,
+          ultimoEvento: this._ultimoEventoVizinhanca,
+        };
+      }
+    }
+
+    return {
+      ativa: true,
+      disponivelAgora: true,
+      motivoIndisponivel: null,
+      rodadasRestantes: 0,
+      eventosUsados: this._eventosVizinhancaUsados,
+      limiteEventos: this._limiteEventosVizinhanca,
+      ultimoEvento: this._ultimoEventoVizinhanca,
+    };
+  }
+
+  /**
+   * Aplica um evento votado pela plateia (**Vizinhança Interativa**) ou Modo Festa,
+   * respeitando integralmente as travas de cadência da ADR-017 (Rodada 2, cooldown 2r,
+   * teto 3/3 e proibição de repetição consecutiva).
    */
   public aplicarEventoVizinhanca(evento: EventoVizinhanca): EventoCombate[] {
     if (this.encerrada) {
-      throw new BatalhaInvalidaError("Não é possível disparar evento da vizinhança em batalha encerrada.");
+      throw new BatalhaInvalidaError(
+        "Não é possível disparar evento da vizinhança em batalha encerrada."
+      );
     }
+    if (!this._vizinhancaAtiva) {
+      throw new BatalhaInvalidaError(
+        "A Vizinhança Interativa (Modo Festa) não está ativada nesta partida."
+      );
+    }
+    if (this._eventosVizinhancaUsados >= this._limiteEventosVizinhanca) {
+      throw new BatalhaInvalidaError(
+        `Limite de ${this._limiteEventosVizinhanca} eventos da Vizinhança Interativa já foi atingido nesta partida.`
+      );
+    }
+    if (this.rodadaAtual < this._rodadaInicialVizinhanca) {
+      throw new BatalhaInvalidaError(
+        `A Vizinhança Interativa só é liberada a partir da Rodada ${this._rodadaInicialVizinhanca} (rodada atual: ${this.rodadaAtual}).`
+      );
+    }
+    if (
+      this._ultimaRodadaVizinhanca !== null &&
+      this.rodadaAtual - this._ultimaRodadaVizinhanca < this._cooldownRodadasVizinhanca
+    ) {
+      const faltam =
+        this._cooldownRodadasVizinhanca - (this.rodadaAtual - this._ultimaRodadaVizinhanca);
+      throw new BatalhaInvalidaError(
+        `A Vizinhança Interativa está em recarga: aguarde mais ${faltam} rodada(s) para o próximo evento.`
+      );
+    }
+    if (this._proibirRepeticaoConsecutiva && this._ultimoEventoVizinhanca === evento) {
+      throw new BatalhaInvalidaError(
+        `Não é permitido repetir o evento "${evento}" duas vezes seguidas na Vizinhança Interativa.`
+      );
+    }
+
+    this._ultimaRodadaVizinhanca = this.rodadaAtual;
+    this._eventosVizinhancaUsados += 1;
+    this._ultimoEventoVizinhanca = evento;
 
     const gerados: EventoCombate[] = [];
     const todosVivos = this.listarTodosOsGatos().filter((g) => g.estaVivo());

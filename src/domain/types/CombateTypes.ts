@@ -8,6 +8,20 @@ export type CodigoJobGato =
   | "sacerdote_sache"
   | "fortaleza_lata";
 
+export type CodigoComboDuplo =
+  | "combo_guerreiro_ninja"
+  | "combo_guerreiro_fortaleza"
+  | "combo_cavaleiro_ninja"
+  | "combo_cavaleiro_fortaleza"
+  | "combo_mago_sacerdote"
+  | "combo_mago_ninja";
+
+export interface IndicadorCargasGato {
+  readonly tipo: "tampa" | "sache";
+  readonly atual: number;
+  readonly maximo: number;
+}
+
 export type PosicaoFormacao = "infantaria" | "retaguarda";
 
 export type AlcanceAtaque = "corpo_a_corpo" | "distancia" | "furtivo";
@@ -74,6 +88,7 @@ export interface PrevisaoAcaoIA {
   readonly comando: ComandoTurno;
   readonly resumoFelino: string;
   readonly resumoHumano: string;
+  readonly alertaEspecial?: string;
 }
 
 export interface AmeacaPublicaPvP {
@@ -119,6 +134,11 @@ export interface EventoCombate {
   readonly faseDespertada?: number;
   readonly statusAplicado?: string;
   readonly peculiaridadeAtivada?: string;
+  readonly iniciadorComboId?: number;
+  readonly comboId?: CodigoComboDuplo;
+  readonly comboNome?: string;
+  readonly absorvidoPorTampa?: boolean;
+  readonly quebrouEscudo?: boolean;
   readonly mensagem: string;
   readonly mensagemHumana?: string;
 }

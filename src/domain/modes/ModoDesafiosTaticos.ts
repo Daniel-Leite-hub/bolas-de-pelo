@@ -328,9 +328,9 @@ export const CATALOGO_DESAFIOS: readonly DefinicaoDesafioTatico[] = [
     dificuldade: "Lendário",
     titulo: "Prova 5: O Despertar do Rei Demônio",
     descricao:
-      "Desafio Supremo! Don Bigode já começa DESPERTO NA FASE 2 no Quintal do Cachorro em pleno Dia (Rex latindo nas rodadas pares!), escoltado por dois guardas!",
+      "Desafio Supremo! Don Bigode já começa DESPERTO NA FASE 2 no Quintal do Cachorro em pleno Dia (Chrono latindo nas rodadas pares!), escoltado por dois guardas!",
     dicaTatica:
-      "Proteja sua linha contra o latido do Rex na Rodada 2 (Fortaleza/Bombaim ou Retaguarda), limpe o Sangramento com Sacerdote e encadeie Pulo em Bando!",
+      "Proteja sua linha contra o latido do Chrono na Rodada 2 (Fortaleza/Bombaim ou Retaguarda), limpe o Sangramento com Sacerdote e encadeie Pulo em Bando!",
     codigoTerreno: "quintal_do_cachorro",
     periodoInicial: "dia",
     tamanhoEsquadraoJogador: 4,
@@ -418,9 +418,10 @@ export class ModoDesafiosTaticos extends ModoBatalha {
       ? definicao.criarTimeRecomendado(rng)
       : [...opcoes.gatosJogador!];
 
-    if (gatosJogador.length > Esquadrao.LIMITE_TOTAL) {
+    const limitePermitido = Math.min(definicao.tamanhoEsquadraoJogador, Esquadrao.LIMITE_TOTAL);
+    if (gatosJogador.length > limitePermitido) {
       throw new BatalhaInvalidaError(
-        `Um desafio aceita no máximo ${Esquadrao.LIMITE_TOTAL} gatos no seu esquadrão.`
+        `A ${definicao.titulo} aceita no máximo ${limitePermitido} gato(s) no seu esquadrão.`
       );
     }
 

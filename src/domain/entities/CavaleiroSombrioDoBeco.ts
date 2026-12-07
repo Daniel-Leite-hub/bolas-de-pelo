@@ -152,6 +152,7 @@ export class CavaleiroSombrioDoBeco extends Gato {
       cura: curaEfetiva,
       pontosDelta: -this.custoPontosEspecial,
       statusAplicado: sangramento.nome,
+      ...(resultado.absorvidoPorTampa ? { absorvidoPorTampa: true } : {}),
       mensagem: `${this.nome} cravou ${this.nomeHabilidadeEspecial} em ${alvo.nome} (${resultado.danoFinal} de dano), aplicou ${sangramento.nome} e drenou +${curaEfetiva} de vida!`,
       mensagemHumana: `${this.nome} deu uma mordida feroz em ${alvo.nome} e arrepiou o pelo todo no terreno baldio!`,
     };

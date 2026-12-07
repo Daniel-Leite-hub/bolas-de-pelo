@@ -242,6 +242,7 @@ describe("Petiscos/Relíquias, IA Tática (Lente Humana) e 4 Modos de Batalha", 
       esquadraoA: new Esquadrao("Co-op", [rapidoInfantaria, suporteRetaguarda]),
       esquadraoB: new Esquadrao("Inimigos", [inimigo]),
       terreno: corrego,
+      vizinhanca: { ativa: true, rodadaInicial: 1, cooldownRodadas: 0 },
     });
 
     // No Córrego, Infantaria perde -3 Velocidade, então Bento (Retaguarda, 13) age antes de Ligeiro (Infantaria, 10)

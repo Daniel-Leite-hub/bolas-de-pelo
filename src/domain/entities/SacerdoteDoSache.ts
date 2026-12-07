@@ -2,6 +2,7 @@ import { JogadorDerrotadoError } from "../exceptions";
 import type {
   EventoCombate,
   GeradorAleatorio,
+  IndicadorCargasGato,
   ModificadorCombateTerritorio,
   PosicaoFormacao,
 } from "../types/CombateTypes";
@@ -52,6 +53,18 @@ export class SacerdoteDoSache extends Gato {
 
   public get estoquePetiscos(): number {
     return this._estoquePetiscos;
+  }
+
+  public override get indicadorCargas(): IndicadorCargasGato {
+    return {
+      tipo: "sache",
+      atual: this._estoquePetiscos,
+      maximo: this._estoqueInicial,
+    };
+  }
+
+  public override get especialAceitaAliado(): boolean {
+    return true;
   }
 
   public get classeNome(): string {
@@ -164,6 +177,7 @@ export class SacerdoteDoSache extends Gato {
       cura: autoCura,
       pontosDelta: -this.custoPontosEspecial + retornoPt,
       esquivou: resultado.esquivou,
+      ...(resultado.absorvidoPorTampa ? { absorvidoPorTampa: true } : {}),
       mensagem: `${this.nome} entoou Miar Sagrado contra ${alvo.nome} (${resultado.danoFinal} de dano), recuperou +${autoCura} de vida e reaveu +${retornoPt} pt!`,
       mensagemHumana: `${this.nome} fez olhinhos pidões brilhantes para desconcentrar ${alvo.nome} enquanto beliscava um petisco.`,
     };

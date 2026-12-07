@@ -187,6 +187,7 @@ describe("Camada de Aplicação — GerenciadorJogo, FabricaGatos, PersistenciaS
     // 3) Multiplayer Co-op + CanalLocal + Votação da Vizinhança (até 40 espectadores)
     const coop = gerenciador.iniciarMultiplayer("coop_equipe", [101, 102, 105], [103, 104], {
       codigoTerreno: "area_gramada",
+      vizinhanca: { ativa: true, rodadaInicial: 1, cooldownRodadas: 0 },
     });
     expect(coop.subformato).toBe("coop_equipe");
 

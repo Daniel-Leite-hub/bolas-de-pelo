@@ -23,6 +23,11 @@ export interface OpcoesTerreno {
   readonly geradorAleatorio?: GeradorAleatorio;
 }
 
+export interface ContextoFimDeRodadaTerreno {
+  readonly treguaChronoAtiva?: boolean;
+  readonly idsAliadosProtegidos?: ReadonlySet<number>;
+}
+
 export interface PropsTerrenoCidade {
   readonly codigo: CodigoTerreno;
   readonly nome: string;
@@ -138,9 +143,13 @@ export abstract class TerrenoCidade implements ModificadorCombateTerritorio {
   /**
    * Executa eventos do terreno ao fim de uma rodada completa e avança o ciclo Dia ↔ Noite.
    */
-  public processarFimDeRodada(gatosEmCampo: readonly Gato[], rodadaAtual: number): EventoCombate[] {
+  public processarFimDeRodada(
+    gatosEmCampo: readonly Gato[],
+    rodadaAtual: number,
+    contexto?: ContextoFimDeRodadaTerreno
+  ): EventoCombate[] {
     const eventos: EventoCombate[] = [];
-    const eventosTerreno = this.executarEventoDeRodada(gatosEmCampo, rodadaAtual);
+    const eventosTerreno = this.executarEventoDeRodada(gatosEmCampo, rodadaAtual, contexto);
     eventos.push(...eventosTerreno);
 
     const eventoHorario = this._ciclo.avancarRodada();
@@ -152,18 +161,25 @@ export abstract class TerrenoCidade implements ModificadorCombateTerritorio {
 
   protected executarEventoDeRodada(
     _gatosEmCampo: readonly Gato[],
-    _rodadaAtual: number
+    _rodadaAtual: number,
+    _contexto?: ContextoFimDeRodadaTerreno
   ): EventoCombate[] {
     return [];
   }
 
-  protected obterAlertaTerreno(_rodadaAtual: number): string | null {
+  protected obterAlertaTerreno(
+    _rodadaAtual: number,
+    _contexto?: ContextoFimDeRodadaTerreno
+  ): string | null {
     return null;
   }
 
-  public obterPrevisaoHumana(rodadaAtual: number): string {
+  public obterPrevisaoHumana(
+    rodadaAtual: number,
+    contexto?: ContextoFimDeRodadaTerreno
+  ): string {
     const previsaoHorario = this._ciclo.obterPrevisaoHumana();
-    const alerta = this.obterAlertaTerreno(rodadaAtual);
+    const alerta = this.obterAlertaTerreno(rodadaAtual, contexto);
     return alerta ? `${alerta} | ${previsaoHorario}` : previsaoHorario;
   }
 

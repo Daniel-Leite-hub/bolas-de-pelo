@@ -9,6 +9,7 @@ import type {
   CodigoJobGato,
   EventoCombate,
   GeradorAleatorio,
+  IndicadorCargasGato,
   ModificadorCombateTerritorio,
   OpcoesDano,
   PosicaoFormacao,
@@ -244,6 +245,35 @@ export abstract class Gato {
     return `${this._raca.codigo.replace(/_/g, "-")}-${this._spriteId}`;
   }
 
+  /**
+   * Getter polimórfico de cargas especiais (ex.: Tampa de Lata / Sachês de Atum),
+   * eliminando a necessidade de `instanceof` na UI de batalha (`09`).
+   */
+  public get indicadorCargas(): IndicadorCargasGato | null {
+    return null;
+  }
+
+  /**
+   * Indica polimorficamente se a Habilidade Especial aceita aliados como alvo (ex.: `SacerdoteDoSache`).
+   */
+  public get especialAceitaAliado(): boolean {
+    return false;
+  }
+
+  /**
+   * Indica se o gato já possui Pontos de Garra suficientes para acionar sua Habilidade Especial.
+   */
+  public get especialPronto(): boolean {
+    return this._pontosHabilidade >= this.custoPontosEspecial;
+  }
+
+  /**
+   * Gancho polimórfico para Telegraphing especial na Lente Humana (ex.: *Carga do Rei* em `GatoChefe`).
+   */
+  public obterAlertaEspecialTelegraph(): string | null {
+    return null;
+  }
+
   public estaVivo(): boolean {
     return this._vida > 0;
   }
@@ -449,6 +479,7 @@ export abstract class Gato {
       alvoNome: adversario.nome,
       dano: resultado.danoFinal,
       pontosDelta: ganhoPontos,
+      ...(resultado.absorvidoPorTampa ? { absorvidoPorTampa: true } : {}),
       ...(multPrimeiro > 1 ? { peculiaridadeAtivada: this._raca.peculiaridade.titulo } : {}),
       mensagem: `${this._nome} arranhou ${adversario.nome} causando ${resultado.danoFinal} de dano${textoPrimeiro}${textoTampa}! (+${ganhoPontos} pt de habilidade)`,
     };
@@ -496,6 +527,7 @@ export abstract class Gato {
       alvoId: adversario.id,
       alvoNome: adversario.nome,
       dano: resultado.danoFinal,
+      ...(resultado.absorvidoPorTampa ? { absorvidoPorTampa: true } : {}),
       mensagem: `PULO EM BANDO! ${this._nome} combinou o ataque da mesma fileira acertando ${adversario.nome} por +${resultado.danoFinal} de dano extra!`,
       mensagemHumana: `${this._nome} aproveitou a bagunça e deu um tapinha extra em ${adversario.nome}!`,
     };

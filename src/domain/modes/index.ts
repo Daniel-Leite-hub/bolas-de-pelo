@@ -11,7 +11,10 @@ export {
 } from "./ModoDuelo";
 export {
   ModoMultiplayer,
+  type MotivoVizinhancaIndisponivel,
   type OpcoesModoMultiplayer,
+  type OpcoesVizinhanca,
+  type StatusVizinhanca,
   type SubformatoMultiplayer,
 } from "./ModoMultiplayer";
 export {
