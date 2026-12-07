@@ -2309,5 +2309,273 @@
         "status": "final"
       }
     }
+  },
+  "icones": {
+    "artStyle": "Hi-Bit Pixel Art 32-bit (Legend of Mana / Eastward / Sea of Stars / Breath of Fire IV)",
+    "renderingHint": "image-rendering: pixelated; ícones RGBA (0/255) com contorno escuro 1-2px; zero texto embutido exceto letras S/A/B nos Ranks; resolver URLs via AssetResolver.obterUrlIcone com import.meta.env.BASE_URL",
+    "reliquias": {
+      "sardinha_excalibur": {
+        "file": "/assets/icones/reliquia-sardinha-excalibur.png",
+        "codigoReliquia": "sardinha_excalibur",
+        "nome": "Sardinha Excalibur",
+        "width": 64,
+        "height": 64,
+        "status": "final"
+      },
+      "caixa_papelao_mais_um": {
+        "file": "/assets/icones/reliquia-caixa-papelao.png",
+        "codigoReliquia": "caixa_papelao_mais_um",
+        "nome": "Caixa de Papelão +1",
+        "width": 64,
+        "height": 64,
+        "status": "final"
+      },
+      "erva_gato_proibida": {
+        "file": "/assets/icones/reliquia-erva-gato.png",
+        "codigoReliquia": "erva_gato_proibida",
+        "nome": "Erva-de-Gato Proibida",
+        "width": 64,
+        "height": 64,
+        "status": "final"
+      },
+      "coleira_guizo_silencioso": {
+        "file": "/assets/icones/reliquia-coleira-guizo.png",
+        "codigoReliquia": "coleira_guizo_silencioso",
+        "nome": "Coleira de Guizo Silencioso",
+        "width": 64,
+        "height": 64,
+        "status": "final"
+      },
+      "tigela_ouro_dona_lurdes": {
+        "file": "/assets/icones/reliquia-tigela-ouro.png",
+        "codigoReliquia": "tigela_ouro_dona_lurdes",
+        "nome": "Tigela de Ouro da Dona Lurdes",
+        "width": 64,
+        "height": 64,
+        "status": "final"
+      },
+      "manual_parkour_telhado": {
+        "file": "/assets/icones/reliquia-manual-parkour.png",
+        "codigoReliquia": "manual_parkour_telhado",
+        "nome": "Manual de Parkour do Telhado",
+        "width": 64,
+        "height": 64,
+        "status": "final"
+      }
+    },
+    "status": {
+      "sangramento": {
+        "file": "/assets/icones/status-arranhado.png",
+        "statusId": "sangramento",
+        "nome": "Arranhado",
+        "tokenCor": "--danger",
+        "width": 32,
+        "height": 32,
+        "status": "final"
+      },
+      "doente": {
+        "file": "/assets/icones/status-adoentado.png",
+        "statusId": "doente",
+        "nome": "Adoentado",
+        "tokenCor": "--debuff",
+        "width": 32,
+        "height": 32,
+        "status": "final"
+      },
+      "furia": {
+        "file": "/assets/icones/status-arrepiado.png",
+        "statusId": "furia",
+        "nome": "Arrepiado",
+        "tokenCor": "--fury",
+        "width": 32,
+        "height": 32,
+        "status": "final"
+      },
+      "escudo_pelo": {
+        "file": "/assets/icones/status-pelo-blindado.png",
+        "statusId": "escudo_pelo",
+        "nome": "Pelo Blindado",
+        "tokenCor": "--shield",
+        "width": 32,
+        "height": 32,
+        "status": "final"
+      }
+    },
+    "recursos": {
+      "ponto_garra": {
+        "file": "/assets/icones/recurso-ponto-garra.png",
+        "nome": "Ponto de Garra",
+        "tokenCor": "--claw",
+        "width": 32,
+        "height": 32,
+        "status": "final"
+      },
+      "tampa_lata": {
+        "file": "/assets/icones/recurso-tampa-lata.png",
+        "nome": "Tampa de Lata",
+        "indicadorCargasTipo": "tampa",
+        "tokenCor": "--job-fortaleza",
+        "width": 32,
+        "height": 32,
+        "status": "final"
+      },
+      "sache_atum": {
+        "file": "/assets/icones/recurso-sache-atum.png",
+        "nome": "Sachê de Atum",
+        "indicadorCargasTipo": "sache",
+        "tokenCor": "--job-sacerdote",
+        "width": 32,
+        "height": 32,
+        "status": "final"
+      }
+    },
+    "cenario": {
+      "carne_no_varal": {
+        "file": "/assets/icones/cenario-carne-varal.png",
+        "elementoId": "carne_no_varal",
+        "nome": "Carne no Varal",
+        "width": 48,
+        "height": 48,
+        "status": "final"
+      },
+      "lixeira_do_beco": {
+        "file": "/assets/icones/cenario-lixeira-beco.png",
+        "elementoId": "lixeira_do_beco",
+        "nome": "Lixeira do Beco",
+        "width": 48,
+        "height": 48,
+        "status": "final"
+      },
+      "arvore_da_praca": {
+        "file": "/assets/icones/cenario-arvore-praca.png",
+        "elementoId": "arvore_da_praca",
+        "nome": "Árvore da Praça",
+        "width": 48,
+        "height": 48,
+        "status": "final"
+      },
+      "mulher_alimenta_gatos": {
+        "file": "/assets/icones/cenario-dona-lurdes.png",
+        "elementoId": "mulher_alimenta_gatos",
+        "nome": "Janela/Tigela da Dona Lurdes",
+        "somenteDeDia": true,
+        "width": 48,
+        "height": 48,
+        "status": "final"
+      }
+    },
+    "ranks": {
+      "S": {
+        "file": "/assets/icones/rank-s.png",
+        "rank": "S",
+        "tokenCor": "--rank-s",
+        "width": 48,
+        "height": 48,
+        "status": "final"
+      },
+      "A": {
+        "file": "/assets/icones/rank-a.png",
+        "rank": "A",
+        "tokenCor": "--rank-a",
+        "width": 48,
+        "height": 48,
+        "status": "final"
+      },
+      "B": {
+        "file": "/assets/icones/rank-b.png",
+        "rank": "B",
+        "tokenCor": "--rank-b",
+        "width": 48,
+        "height": 48,
+        "status": "final"
+      }
+    },
+    "medalhas": {
+      "campanha": {
+        "file": "/assets/icones/medalha-campanha.png",
+        "categoria": "campanha",
+        "metaTituloSupremo": false,
+        "width": 48,
+        "height": 48,
+        "status": "final"
+      },
+      "desafio": {
+        "file": "/assets/icones/medalha-desafio.png",
+        "categoria": "desafio",
+        "metaTituloSupremo": false,
+        "width": 48,
+        "height": 48,
+        "status": "final"
+      },
+      "minigame": {
+        "file": "/assets/icones/medalha-minigame.png",
+        "categoria": "minigame",
+        "metaTituloSupremo": false,
+        "width": 48,
+        "height": 48,
+        "status": "final"
+      },
+      "causo": {
+        "file": "/assets/icones/medalha-causo.png",
+        "categoria": "causo",
+        "metaTituloSupremo": false,
+        "width": 48,
+        "height": 48,
+        "status": "final"
+      },
+      "bloqueada": {
+        "file": "/assets/icones/medalha-bloqueada.png",
+        "categoria": "placeholder",
+        "metaTituloSupremo": false,
+        "width": 48,
+        "height": 48,
+        "status": "final"
+      },
+      "grao_mestre_telhados": {
+        "file": "/assets/icones/supremo-grao-mestre-telhados.png",
+        "categoria": "desafio",
+        "titulo": "Grão-Mestre dos Telhados",
+        "metaTituloSupremo": true,
+        "width": 64,
+        "height": 64,
+        "status": "final"
+      },
+      "lenda_kamurobeco": {
+        "file": "/assets/icones/supremo-lenda-kamurobeco.png",
+        "categoria": "minigame",
+        "titulo": "Lenda de Kamurobeco",
+        "metaTituloSupremo": true,
+        "width": 64,
+        "height": 64,
+        "status": "final"
+      },
+      "lenda_quarteirao": {
+        "file": "/assets/icones/supremo-lenda-quarteirao.png",
+        "categoria": "causo",
+        "titulo": "Lenda do Quarteirão",
+        "metaTituloSupremo": true,
+        "width": 64,
+        "height": 64,
+        "status": "final"
+      }
+    },
+    "titulosMapa": {
+      "Salvador do Quarteirão": "campanha",
+      "Estrategista do Beco": "desafio",
+      "Grão-Mestre dos Telhados": "grao_mestre_telhados",
+      "Rei das Latinhas": "minigame",
+      "Gato Maromba": "minigame",
+      "Insoníaco Solar": "minigame",
+      "Batedor do Beco": "minigame",
+      "Pavarotti de Telhado": "minigame",
+      "Caçador de Leviatã": "minigame",
+      "Lenda de Kamurobeco": "lenda_kamurobeco",
+      "Discípulo do Sachê Maromba": "causo",
+      "Cavaleiro do Varal": "causo",
+      "Alma da Lua Cheia": "causo",
+      "Vencedor da Poça": "causo",
+      "Amigo do Cérbero": "causo",
+      "Lenda do Quarteirão": "lenda_quarteirao"
+    }
   }
 }
