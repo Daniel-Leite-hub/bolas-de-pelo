@@ -1,36 +1,5 @@
-/* ============================================================================
- * Bolas de Pelo: Guerra dos Becos — Entrada Única de Estilos (Módulo 13 · 3.4)
- * ============================================================================ */
-
 @import "./tokens.css";
 @import "./base.css";
 @import "./components.css";
 @import "./views.css";
 @import "./battle.css";
-
-/* Tela transitória mínima (substituída por AppShell no Passo 4.5) */
-.boot-screen {
-  min-height: 100vh;
-  display: grid;
-  place-items: center;
-  padding: 2rem;
-}
-
-.boot-card {
-  max-width: 560px;
-  padding: 2rem;
-  display: flex;
-  flex-direction: column;
-  gap: 1rem;
-}
-
-.boot-card h1 {
-  font-family: var(--font-display);
-  font-size: 1.55rem;
-  color: var(--gold-jrpg);
-}
-
-.boot-card p {
-  line-height: 1.6;
-  color: var(--text-secondary);
-}
