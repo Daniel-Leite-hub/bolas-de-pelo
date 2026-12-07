@@ -1,7 +1,7 @@
 # Módulo 03 — Design de Minigames (`v1.0.0`)
 
 - **Núcleo:** A · Sistemas & Gameplay
-- **Status:** `EM_PROGRESSO` *(Regras, POO, Ranks `B/A/S` e recompensas aprovados; reaberto na **Frente L2** para criar **Arte Dedicada, Enquadramentos & Props Pixel Art 32-bit** dos 6 minigames em vez de improvisar tudo com SVG sobre arenas de batalha)*
+- **Status:** `APROVADO` *(Regras, POO, Ranks `B/A/S`, recompensas e **Frente L2 — Arte Dedicada, Enquadramentos & Props Pixel Art 32-bit** 100% concluídos e auditados: `34/34` PNGs `"final"` em `public/assets/minigames/` sob a chave isolada `"minigames"` em `public/assets/manifest.json`)*
 - **Versão Alvo:** `v1.0.0`
 - **Depende de:** `01-sistema-batalha.md`, `08-mapa-mundi.md`
 - **Alimenta:** `02-arquitetura-outros-modos.md`, `04-historia-missao-principal.md`, `05-missoes-secundarias.md`, `06-npcs-retratos-dialogos.md`, `08-mapa-mundi.md`, `12-direcao-audio.md`, `13-ui-ux-menus-design-system.md`, `15-governanca-poo-escopo-qa.md`
@@ -91,14 +91,29 @@ Para enriquecer o jogo no estilo clássico de JRPG com a alma cômico-épica de 
 - **Persistência (`src/application/PersistenciaService.ts` — retrocompatível `versao: 1`):**
   - Estender `EstadoSalvoJogo` com `recordesMinigames: Partial<Record<CodigoMinigame, RecordeMinigame>>`, onde `RecordeMinigame = { readonly melhorPontuacao: number; readonly melhorRank: RankMinigame; readonly vezesJogadas: number }` (saves antigos sem esse campo carregam `{}`).
   - Pontuações, Ranks `B/A/S` e desbloqueio dos **6 Títulos + *Lenda de Kamurobeco*** são atualizados tanto nas partidas da Campanha quanto no Menu Principal.
-- **Estratégia de Assets (Zero bloqueio no cronograma `v1.0.0`):**
-  - **100% reuso** dos cenários `1280×720` finais já em `public/assets/manifest.json` (`rua-das-casas.png`, `area-gramada.png`, `terreno-baldio.png`, `pequeno-corrego.png`) e dos 13 spritesheets `4×4` (`idle`, `attack`, `special`, `hurt`) — usando `import.meta.env.BASE_URL`.
-  - **Props e HUD de minigame:** latas, tampinhas, halteres de latinha, novelos/ovelhinhas, bolinhas de papel, notas musicais, ondulações de água, barras de timing e pálpebras fechando construídos em **SVG/CSS hi-bit leve** (nenhum sprite gigante novo bloqueando o prazo).
-  - **NPC novo (`06`):** `npc_mestre_malhado` (coach tigrado/malhado de faixa na testa — usa fallback de sprite existente até receber retrato dedicado).
-- **Lista Oficial de Áudio (`12-direcao-audio.md`):**
+- **Estratégia Visual & Catálogo Final de Assets (`public/assets/minigames/` · chave `"minigames"` no `manifest.json` — Frente L2 `34/34` `"final"`):**
+  - **Direção de Arte:** **Hi-Bit Pixel Art 32-bit** (*Eastward / Sea of Stars / Legend of Mana / Breath of Fire IV / Chrono Trigger*), 100% alinhada à paleta solar/noturna de `public/assets/cenarios/`, `sprites/`, `retratos/` e `overworld/`, sempre resolvida via `import.meta.env.BASE_URL`.
+  - **`7` Telas `1280×720` RGB dedicadas (`backgrounds` — servem também como capas exclusivas dos 6 cards `3×2` em *Minigames do Bairro* `13`):**
+    1. `bg-corrida-latas.png` (`mini_corrida_latas`, Dia, `tileableX: true` — 3 faixas horizontais paralelas *Muro Seguro / Calçada / Meio-Fio*, zero veículos pintados);
+    2. `bg-treino-malhado.png` (`mini_treino_malhado`, Dia — *Templo do Ferro* com estandarte icônico de patinha + haltere sem texto e tapete central livre);
+    3. `bg-vigilia-soneca.png` (`mini_vigilia_soneca`, Dia — close frontal `3/4` do banco ensolarado `G2` sob a mangueira com 3 corredores *Esq/Centro/Dir*);
+    4. `bg-rebatida-beco.png` (`mini_rebatida_beco`, Dia — corredor lateral plano `G4` compatível com `facing: "right"` dos 13 heróis + corda do varal limpa à direita);
+    5. `bg-serenata-telhado.png` (`mini_serenata_telhado`, Noite — muro noturno `B2`, lua cheia, janela escura fechada à direita e faixa inferior escura limpa pro trilho rítmico);
+    6. `vinheta-serenata-tigela-pb.png` (`mini_serenata_telhado`, P&B monocromático — flashback dramático *Baka Mitai* da tigela metálica vazia com 1 migalha na chuva para o *Modo Paixão Felina*, neutro de raça);
+    7. `bg-pesca-corrego.png` (`mini_pesca_corrego`, Noite — close elevado `3/4` da água rasa `20 cm` em `C2` cobrindo `65%+` da tela + deck de pedras à esquerda).
+  - **`27` Props & Sprites Pixel Art 32-bit RGBA (`36` células, alpha duro `0/255`, `0` pixels magenta residuais):**
+    - *Corrida (`4`):* `corrida-lata.png` (`64×64`), `corrida-tampinha-dourada.png` (`64×64`), `corrida-alerta-moto.png` (`128×96`), `corrida-moto-passagem.png` (`256×128`, animada apenas na faixa inferior sem colisão/atropelamento após `reagirAoSusto`).
+    - *Academia (`4`):* `treino-supino-lata.png` (`160×96`), `treino-barra-muro.png` (`192×160`), `treino-caixa-agachamento.png` (`160×128`), `treino-mestre-pose-maromba.png` (`320×160`, `2` frames `160×160`, `baselineY: 152` — `incentivo_haltere` + `pose_maromba_climax` do `npc_mestre_malhado`).
+    - *Soneca (`3`):* `soneca-ovelha-novelo.png` (`192×96`, `2` frames `96×96`), `soneca-borboleta-bonus.png` (`128×64`, `2` frames `64×64`), `soneca-bolha-zzz.png` (`192×64`, `3` estados `64×64`: `alerta`, `sonolento_bolha`, `torpor_zzz`).
+    - *Rebatida (`6`):* `rebatida-lancador.png` (`128×128`), `rebatida-bolinha-papel.png` (`64×64`), `rebatida-bolinha-folha.png` (`64×64`), `rebatida-pregador-curva.png` (`64×64`), `rebatida-alvo-lata.png` (`64×64`), `rebatida-alvo-carne.png` (`96×96`).
+    - *Serenata (`3`):* `serenata-janela-vizinho.png` (`192×192`, `overlayScale: 1.42` calibrado 1:1 sobre a janela fechada em `(0.7625, 0.2972)`), `serenata-microfone.png` (`96×128`), `serenata-notas.png` (`192×64`, `3` notas `64×64`: `miado_agudo`, `ronrom_grave`, `uivo_dramatico`).
+    - *Pesca (`7`):* `pesca-sombra-peixe.png` (`192×64`, `2` frames `96×64`, `runtimeOpacity: 0.68` mantendo PNG com alpha duro `0/255`), `pesca-peixe-lambari.png` (`96×64`), `pesca-peixe-sardinha.png` (`128×64`), `pesca-leviata-dourado.png` (`192×128`), `pesca-finta-folha.png` (`64×64`), `pesca-finta-chinelo.png` (`96×64`), `pesca-boia-alerta.png` (`128×64`, `2` frames `64×64`: `boia_repouso`, `fisgada_alerta`).
+  - **Reuso inteligente & UI limpa (`src/ui/minigames/*`):** o gato protagonista (qualquer das `13` combinações) reusa os spritesheets `640×640` (`idle`/`attack`/`special`/`hurt`) e o ciclo lateral `walk_side` de `overworld/heroi-*.png` (`mini_corrida_latas`, com `npc-bolinha.png` de rival). Coordenadas calibradas dos 6 palcos gravadas em `manifest.json["minigames"]["stageLayouts"]`. Zero texto assado nos PNGs — placas e o balão **`"XÔ, GATO!"`** renderizam em HTML/CSS pixel-art respeitando **Lente Felina × Humana**; pálpebras fechando, barras de timing e anel de rebatida ficam em CSS/Canvas a `60 fps` (selos de `Rank S/A/B` ficam na **Frente L5**).
+  - **NPC canônico (`06`):** `npc_mestre_malhado` já possui retratos `160×160` (`mestre-malhado-neutro`/`dramatico`), sprite overworld `256×64` (`L1`) e tira dedicada `treino-mestre-pose-maromba.png` (`L2`).
+- **Lista Oficial de Áudio (`12-direcao-audio.md` + gancho pronto para a Frente L3):**
   - **8 SFX compartilhados:** `sfx_mini_start`, `sfx_mini_hit_bom`, `sfx_mini_hit_perfeito`, `sfx_mini_erro`, `sfx_mini_combo_fever`, `sfx_mini_rank_b`, `sfx_mini_rank_a`, `sfx_mini_rank_s`.
   - **7 SFX temáticos:** `sfx_buzina_susto` (`mini_corrida_latas`), `sfx_peso_pose` (`mini_treino_malhado`), `sfx_ronco_sono` (`mini_vigilia_soneca`), `sfx_homerun_patada` (`mini_rebatida_beco`), `sfx_vizinho_xo` (`mini_serenata_telhado`), `sfx_respingo_agua` e `sfx_peixe_fisgado` (`mini_pesca_corrego`).
-  - **1 BGM dedicada:** `bgm_serenata_telhado` (`~32s`, paródia dramática de *Baka Mitai* sincronizada à partitura do Karaoke).
+  - **1 BGM dedicada congelada + ganchos `climaMusicalL3`:** `bgm_serenata_telhado` (`~32s`, paródia dramática de *Baka Mitai* sincronizada à partitura do Karaoke), com os 6 perfis de clima (`corrida_arcade`, `academia_maromba`, `soneca_solar`, `rebatida_arcade`, `serenata_baka_mitai`, `pesca_espreita`) já registrados em `stageLayouts` para o desmembramento de `bgm_minigame_geral` na **Frente L3 (`12`)**.
 
 ### 2.5 Contratos de Handoff para os Módulos Downstream
 
@@ -125,18 +140,18 @@ Para enriquecer o jogo no estilo clássico de JRPG com a alma cômico-épica de 
 
 ## 4. Decisões Pendentes para Chat Focado
 
-### 4.1 Frente L2 (Onda 3.5 — Pós-Revisão Geral): Direção Visual, Telas/Fundos & Props Pixel Art dos 6 Minigames
+### 4.1 Frente L2 (Onda 3.5 — Pós-Revisão Geral): Direção Visual, Telas/Fundos & Props Pixel Art dos 6 Minigames *(100% Concluída · `34/34` `"final"`)*
 
-> Aberta porque o atalho antigo da Seção `2.4` (*"zero PNG novo: 100% reuso das arenas + props SVG"*) ficou abaixo do padrão 32-bit Hi-Bit alcançado em `07`/`08`/`11` (ex.: `rua-das-casas.png` tem perspectiva diagonal incompatível com 3 faixas horizontais de corrida, faltam peixes na pesca, aparelhos/poses na academia e vinheta P&B no Karaoke). Pasta dedicada: `public/assets/minigames/` (nova chave `"minigames"` em `public/assets/manifest.json`).
+> Concluída substituindo o atalho antigo da Seção `2.4` pelo padrão 32-bit Hi-Bit de `07`/`08`/`11`. Todos os `34` PNGs finais estão instalados em `public/assets/minigames/` sob a chave raiz isolada `"minigames"` em `public/assets/manifest.json` (`133/133` `"final"`, `0` erros, `0` órfãos, `0` pixels magenta residuais).
 
-- [ ] **Passo L2.1 — Direção Visual & Enquadramento dos 6 Minigames:** definir quais minigames ganham **fundo/sub-cenário `1280×720` dedicado** vs. recorte/camada dedicada (`mini_corrida_latas` 3 faixas horizontais *Muro/Calçada/Meio-Fio*, `mini_pesca_corrego` visão próxima da água rasa, `mini_serenata_telhado` muro noturno + janela do vizinho + **vinheta P&B da tigela vazia** no *Modo Paixão*, `mini_treino_malhado` cantinho do *Templo do Ferro*, `mini_vigilia_soneca` banco ensolarado e `mini_rebatida_beco` corredor de rebatida).
-- [ ] **Passo L2.2 — Catálogo & Produção de Props/Sprites Pixel Art 32-bit dos Minigames:** especificar e gerar os assets pixel art necessários (latinhas, tampinha dourada, alerta de farol/moto sem atropelamento; halteres de lata/barra/caixa + *Pose Maromba*; ovelhinhas de novelo + borboleta + expressões de sono; lançador/bolinhas/pregadores/alvos; notas/microfone/janela acesa *"XÔ, GATO!"*; sombras na água, *Lambari*, *Sardinha*, ***Leviatã Dourado*** e fintas folha/chinelo).
-- [ ] **Passo L2.3 — Sincronização de Gameplay Visual (`src/ui/minigames/*`) & `manifest.json`:** atualizar a Seção `2.4`, alinhar ganchos musicais com a **Frente L3 (`12`)** e registrar todos os PNGs de minigames como `"final"` em `public/assets/manifest.json`.
+- [x] **Passo L2.1 — Direção Visual & Enquadramento dos 6 Minigames:** aprovada a Opção A com **`6` fundos `1280×720` dedicados + `1` vinheta P&B `1280×720`** (`bg-corrida-latas` 3 faixas paralelas, `bg-treino-malhado` *Templo do Ferro*, `bg-vigilia-soneca` banco `G2`, `bg-rebatida-beco` corredor lateral `G4`, `bg-serenata-telhado` muro noturno + janela fechada + `vinheta-serenata-tigela-pb` *Modo Paixão*, e `bg-pesca-corrego` close noturno `3/4` da água rasa `C2`) + catálogo de `27` props RGBA e reuso dos `13` sprites de heróis/`overworld`.
+- [x] **Passo L2.2 — Catálogo & Produção de Props/Sprites Pixel Art 32-bit dos Minigames:** produzidos via Google Flow (`Nano Banana Pro`, `0` créditos) e processados em Python + Pillow (flood-fill `#FF00FF`, defringe 3 passos, `BOX` downscale, alpha duro `0/255`) todos os **`34` PNGs** (`7` telas `1280×720` RGB + `27` props RGBA em `36` células), validados visualmente pelo usuário em composites `1:1` e pranchas `2×` NEAREST.
+- [x] **Passo L2.3 — Sincronização de Gameplay Visual (`src/ui/minigames/*`) & `manifest.json`:** Seção `2.4` atualizada, `stageLayouts` calibrados pixel-a-pixel com ganchos `climaMusicalL3` prontos para a **Frente L3 (`12`)**, `34/34` PNGs registrados como `"final"` sob `"minigames"` em `public/assets/manifest.json` (`133/133` totais), pasta temporária `flow-l2/` removida e status devolvido a **`APROVADO`**.
 
 ---
 
 ## 5. Critério de Pronto (DoD)
 
 - [x] Regras, interface POO (`MinigameBairro` + 6 subclasses), inputs acessíveis, Ranks (`B/A/S`), Títulos e recompensas dos 6 minigames documentados aqui.
-- [x] Nenhum asset gigante novo bloqueando o cronograma (100% reuso dos cenários/sprites de `public/assets/` + props SVG/CSS leves).
+- [x] Pacote visual definitivo de **`34/34` PNGs `"final"`** (`7` telas `1280×720` + `27` props RGBA `0/255` em `public/assets/minigames/`) auditado (`0` erros, `0` órfãos, `0` magenta) e registrado sob `"minigames"` em `public/assets/manifest.json` + reuso dos 13 sprites de heróis/overworld.
 - [x] IDs `mini_*` oficiais registrados em `00-INDICE-MESTRE.md`, status atualizado para `APROVADO` e handoffs sincronizados para `02`, `04`, `05`, `06`, `08`, `12`, `13` e `15`.

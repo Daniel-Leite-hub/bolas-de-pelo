@@ -7,27 +7,63 @@
     "stageReferenceHeight": 720,
     "esquadraoA": {
       "retaguarda": [
-        { "x": 0.14, "y": 0.79 },
-        { "x": 0.18, "y": 0.91 }
+        {
+          "x": 0.14,
+          "y": 0.79
+        },
+        {
+          "x": 0.18,
+          "y": 0.91
+        }
       ],
-      "retaguardaSolo": { "x": 0.16, "y": 0.85 },
+      "retaguardaSolo": {
+        "x": 0.16,
+        "y": 0.85
+      },
       "infantaria": [
-        { "x": 0.32, "y": 0.79 },
-        { "x": 0.36, "y": 0.91 }
+        {
+          "x": 0.32,
+          "y": 0.79
+        },
+        {
+          "x": 0.36,
+          "y": 0.91
+        }
       ],
-      "infantariaSolo": { "x": 0.34, "y": 0.85 }
+      "infantariaSolo": {
+        "x": 0.34,
+        "y": 0.85
+      }
     },
     "esquadraoB": {
       "infantaria": [
-        { "x": 0.68, "y": 0.79 },
-        { "x": 0.64, "y": 0.91 }
+        {
+          "x": 0.68,
+          "y": 0.79
+        },
+        {
+          "x": 0.64,
+          "y": 0.91
+        }
       ],
-      "infantariaSolo": { "x": 0.66, "y": 0.85 },
+      "infantariaSolo": {
+        "x": 0.66,
+        "y": 0.85
+      },
       "retaguarda": [
-        { "x": 0.86, "y": 0.79 },
-        { "x": 0.82, "y": 0.91 }
+        {
+          "x": 0.86,
+          "y": 0.79
+        },
+        {
+          "x": 0.82,
+          "y": 0.91
+        }
       ],
-      "retaguardaSolo": { "x": 0.84, "y": 0.85 }
+      "retaguardaSolo": {
+        "x": 0.84,
+        "y": 0.85
+      }
     }
   },
   "spriteSheetSpec": {
@@ -187,12 +223,42 @@
         "baselineY": 232,
         "facing": "right",
         "animations": {
-          "idle": { "row": 0, "frames": 6, "fps": 7, "loop": true },
-          "charge": { "row": 1, "frames": 6, "fps": 9, "loop": true },
-          "attack": { "row": 2, "frames": 6, "fps": 12, "loop": false },
-          "special": { "row": 3, "frames": 6, "fps": 12, "loop": false },
-          "hurt": { "row": 4, "frames": 6, "fps": 10, "loop": false },
-          "transform": { "row": 5, "frames": 6, "fps": 8, "loop": false }
+          "idle": {
+            "row": 0,
+            "frames": 6,
+            "fps": 7,
+            "loop": true
+          },
+          "charge": {
+            "row": 1,
+            "frames": 6,
+            "fps": 9,
+            "loop": true
+          },
+          "attack": {
+            "row": 2,
+            "frames": 6,
+            "fps": 12,
+            "loop": false
+          },
+          "special": {
+            "row": 3,
+            "frames": 6,
+            "fps": 12,
+            "loop": false
+          },
+          "hurt": {
+            "row": 4,
+            "frames": 6,
+            "fps": 10,
+            "loop": false
+          },
+          "transform": {
+            "row": 5,
+            "frames": 6,
+            "fps": 8,
+            "loop": false
+          }
         }
       },
       "status": "final"
@@ -213,12 +279,42 @@
         "baselineY": 232,
         "facing": "right",
         "animations": {
-          "idle": { "row": 0, "frames": 6, "fps": 7, "loop": true },
-          "charge": { "row": 1, "frames": 6, "fps": 9, "loop": true },
-          "attack": { "row": 2, "frames": 6, "fps": 12, "loop": false },
-          "special": { "row": 3, "frames": 6, "fps": 12, "loop": false },
-          "hurt": { "row": 4, "frames": 6, "fps": 10, "loop": false },
-          "defeat": { "row": 5, "frames": 6, "fps": 8, "loop": false }
+          "idle": {
+            "row": 0,
+            "frames": 6,
+            "fps": 7,
+            "loop": true
+          },
+          "charge": {
+            "row": 1,
+            "frames": 6,
+            "fps": 9,
+            "loop": true
+          },
+          "attack": {
+            "row": 2,
+            "frames": 6,
+            "fps": 12,
+            "loop": false
+          },
+          "special": {
+            "row": 3,
+            "frames": 6,
+            "fps": 12,
+            "loop": false
+          },
+          "hurt": {
+            "row": 4,
+            "frames": 6,
+            "fps": 10,
+            "loop": false
+          },
+          "defeat": {
+            "row": 5,
+            "frames": 6,
+            "fps": 8,
+            "loop": false
+          }
         }
       },
       "status": "final"
@@ -233,20 +329,44 @@
       "arenaSlotsOverride": {
         "esquadraoB": {
           "infantaria": [
-            { "x": 0.65, "y": 0.79 },
-            { "x": 0.61, "y": 0.91 }
+            {
+              "x": 0.65,
+              "y": 0.79
+            },
+            {
+              "x": 0.61,
+              "y": 0.91
+            }
           ],
-          "infantariaSolo": { "x": 0.63, "y": 0.85 },
+          "infantariaSolo": {
+            "x": 0.63,
+            "y": 0.85
+          },
           "retaguarda": [
-            { "x": 0.81, "y": 0.79 },
-            { "x": 0.78, "y": 0.91 }
+            {
+              "x": 0.81,
+              "y": 0.79
+            },
+            {
+              "x": 0.78,
+              "y": 0.91
+            }
           ],
-          "retaguardaSolo": { "x": 0.80, "y": 0.85 }
+          "retaguardaSolo": {
+            "x": 0.8,
+            "y": 0.85
+          }
         }
       },
       "arenaElementos": {
-        "mulher_alimenta_gatos": { "x": 0.145, "y": 0.455 },
-        "lixeira_do_beco": { "x": 0.915, "y": 0.72 }
+        "mulher_alimenta_gatos": {
+          "x": 0.145,
+          "y": 0.455
+        },
+        "lixeira_do_beco": {
+          "x": 0.915,
+          "y": 0.72
+        }
       }
     },
     "area-gramada": {
@@ -255,8 +375,14 @@
       "height": 720,
       "status": "final",
       "arenaElementos": {
-        "arvore_da_praca": { "x": 0.29, "y": 0.46 },
-        "carne_no_varal": { "x": 0.648, "y": 0.495 }
+        "arvore_da_praca": {
+          "x": 0.29,
+          "y": 0.46
+        },
+        "carne_no_varal": {
+          "x": 0.648,
+          "y": 0.495
+        }
       }
     },
     "terreno-baldio": {
@@ -265,7 +391,10 @@
       "height": 720,
       "status": "final",
       "arenaElementos": {
-        "lixeira_do_beco": { "x": 0.095, "y": 0.59 }
+        "lixeira_do_beco": {
+          "x": 0.095,
+          "y": 0.59
+        }
       }
     },
     "pequeno-corrego": {
@@ -274,7 +403,10 @@
       "height": 720,
       "status": "final",
       "arenaElementos": {
-        "arvore_da_praca": { "x": 0.1, "y": 0.38 }
+        "arvore_da_praca": {
+          "x": 0.1,
+          "y": 0.38
+        }
       }
     },
     "quintal-do-cachorro": {
@@ -284,14 +416,29 @@
       "status": "final",
       "arenaSlotsOverride": {
         "bossVipEsquadraoB": {
-          "chefeInfantaria": { "x": 0.73, "y": 0.81 },
-          "guardaInfantaria": { "x": 0.61, "y": 0.92 },
-          "suporteRetaguardaSolo": { "x": 0.88, "y": 0.86 }
+          "chefeInfantaria": {
+            "x": 0.73,
+            "y": 0.81
+          },
+          "guardaInfantaria": {
+            "x": 0.61,
+            "y": 0.92
+          },
+          "suporteRetaguardaSolo": {
+            "x": 0.88,
+            "y": 0.86
+          }
         }
       },
       "arenaElementos": {
-        "carne_no_varal": { "x": 0.6, "y": 0.48 },
-        "lixeira_do_beco": { "x": 0.93, "y": 0.58 }
+        "carne_no_varal": {
+          "x": 0.6,
+          "y": 0.48
+        },
+        "lixeira_do_beco": {
+          "x": 0.93,
+          "y": 0.58
+        }
       }
     },
     "mapa-bairro-topdown": {
@@ -759,12 +906,51 @@
       "sideFacing": "right",
       "mirrorLeft": true,
       "animations": {
-        "walk_down": { "row": 0, "frames": 4, "fps": 8, "loop": true },
-        "walk_up": { "row": 1, "frames": 4, "fps": 8, "loop": true },
-        "walk_side": { "row": 2, "frames": 4, "fps": 8, "loop": true },
-        "idle_down": { "row": 0, "frameIndices": [0, 2], "fps": 2, "loop": true },
-        "idle_up": { "row": 1, "frameIndices": [0, 2], "fps": 2, "loop": true },
-        "idle_side": { "row": 2, "frameIndices": [0, 2], "fps": 2, "loop": true }
+        "walk_down": {
+          "row": 0,
+          "frames": 4,
+          "fps": 8,
+          "loop": true
+        },
+        "walk_up": {
+          "row": 1,
+          "frames": 4,
+          "fps": 8,
+          "loop": true
+        },
+        "walk_side": {
+          "row": 2,
+          "frames": 4,
+          "fps": 8,
+          "loop": true
+        },
+        "idle_down": {
+          "row": 0,
+          "frameIndices": [
+            0,
+            2
+          ],
+          "fps": 2,
+          "loop": true
+        },
+        "idle_up": {
+          "row": 1,
+          "frameIndices": [
+            0,
+            2
+          ],
+          "fps": 2,
+          "loop": true
+        },
+        "idle_side": {
+          "row": 2,
+          "frameIndices": [
+            0,
+            2
+          ],
+          "fps": 2,
+          "loop": true
+        }
       }
     },
     "npcSheetSpec": {
@@ -776,7 +962,12 @@
       "rows": 1,
       "baselineY": 58,
       "animations": {
-        "idle": { "row": 0, "frames": 4, "fps": 4, "loop": true }
+        "idle": {
+          "row": 0,
+          "frames": 4,
+          "fps": 4,
+          "loop": true
+        }
       }
     },
     "heroes": {
@@ -890,7 +1081,10 @@
         "file": "/assets/overworld/npc-rei-ronrom.png",
         "poi": "R1",
         "setor": "rua_das_casas",
-        "anchor": { "x": 184, "y": 1036 },
+        "anchor": {
+          "x": 184,
+          "y": 1036
+        },
         "shadow": true,
         "width": 256,
         "height": 64,
@@ -900,7 +1094,10 @@
         "file": "/assets/overworld/npc-dona-mimi.png",
         "poi": "R2",
         "setor": "rua_das_casas",
-        "anchor": { "x": 418, "y": 1032 },
+        "anchor": {
+          "x": 418,
+          "y": 1032
+        },
         "shadow": true,
         "width": 256,
         "height": 64,
@@ -910,7 +1107,10 @@
         "file": "/assets/overworld/npc-dona-lurdes.png",
         "poi": "R3",
         "setor": "rua_das_casas",
-        "anchor": { "x": 880, "y": 1036 },
+        "anchor": {
+          "x": 880,
+          "y": 1036
+        },
         "shadow": true,
         "width": 256,
         "height": 64,
@@ -920,7 +1120,10 @@
         "file": "/assets/overworld/npc-homura.png",
         "poi": "R4",
         "setor": "rua_das_casas",
-        "anchor": { "x": 974, "y": 1042 },
+        "anchor": {
+          "x": 974,
+          "y": 1042
+        },
         "shadow": true,
         "width": 256,
         "height": 64,
@@ -930,7 +1133,10 @@
         "file": "/assets/overworld/npc-bolinha.png",
         "poi": "R5",
         "setor": "rua_das_casas",
-        "anchor": { "x": 656, "y": 904 },
+        "anchor": {
+          "x": 656,
+          "y": 904
+        },
         "shadow": true,
         "width": 256,
         "height": 64,
@@ -940,7 +1146,10 @@
         "file": "/assets/overworld/npc-mestre-malhado.png",
         "poi": "R6",
         "setor": "rua_das_casas",
-        "anchor": { "x": 672, "y": 1322 },
+        "anchor": {
+          "x": 672,
+          "y": 1322
+        },
         "shadow": true,
         "width": 256,
         "height": 64,
@@ -950,7 +1159,10 @@
         "file": "/assets/overworld/npc-thorfinn.png",
         "poi": "G1",
         "setor": "area_gramada",
-        "anchor": { "x": 284, "y": 418 },
+        "anchor": {
+          "x": 284,
+          "y": 418
+        },
         "shadow": true,
         "width": 256,
         "height": 64,
@@ -960,7 +1172,10 @@
         "file": "/assets/overworld/npc-tifa.png",
         "poi": "G1",
         "setor": "area_gramada",
-        "anchor": { "x": 348, "y": 426 },
+        "anchor": {
+          "x": 348,
+          "y": 426
+        },
         "shadow": true,
         "width": 256,
         "height": 64,
@@ -970,7 +1185,10 @@
         "file": "/assets/overworld/npc-capitao-lata.png",
         "poi": "G3",
         "setor": "area_gramada",
-        "anchor": { "x": 928, "y": 640 },
+        "anchor": {
+          "x": 928,
+          "y": 640
+        },
         "shadow": true,
         "width": 256,
         "height": 64,
@@ -980,7 +1198,10 @@
         "file": "/assets/overworld/npc-sombra-veludo.png",
         "poi": "B1",
         "setor": "terreno_baldio",
-        "anchor": { "x": 1600, "y": 912 },
+        "anchor": {
+          "x": 1600,
+          "y": 912
+        },
         "shadow": true,
         "width": 256,
         "height": 64,
@@ -990,7 +1211,10 @@
         "file": "/assets/overworld/npc-gatinho.png",
         "poi": "B3",
         "setor": "terreno_baldio",
-        "anchor": { "x": 1536, "y": 656 },
+        "anchor": {
+          "x": 1536,
+          "y": 656
+        },
         "shadow": true,
         "width": 256,
         "height": 64,
@@ -1000,7 +1224,10 @@
         "file": "/assets/overworld/npc-slime-felino.png",
         "poi": "B4",
         "setor": "terreno_baldio",
-        "anchor": { "x": 1224, "y": 920 },
+        "anchor": {
+          "x": 1224,
+          "y": 920
+        },
         "shadow": true,
         "width": 256,
         "height": 64,
@@ -1010,7 +1237,10 @@
         "file": "/assets/overworld/npc-general-pacoca.png",
         "poi": "C1",
         "setor": "pequeno_corrego",
-        "anchor": { "x": 2208, "y": 884 },
+        "anchor": {
+          "x": 2208,
+          "y": 884
+        },
         "shadow": true,
         "width": 256,
         "height": 64,
@@ -1020,7 +1250,10 @@
         "file": "/assets/overworld/npc-bill.png",
         "poi": "C3",
         "setor": "pequeno_corrego",
-        "anchor": { "x": 2072, "y": 1288 },
+        "anchor": {
+          "x": 2072,
+          "y": 1288
+        },
         "shadow": false,
         "width": 256,
         "height": 64,
@@ -1030,7 +1263,10 @@
         "file": "/assets/overworld/npc-chrono.png",
         "poi": "Q1",
         "setor": "quintal_do_cachorro",
-        "anchor": { "x": 2004, "y": 488 },
+        "anchor": {
+          "x": 2004,
+          "y": 488
+        },
         "shadow": true,
         "width": 256,
         "height": 64,
@@ -1040,7 +1276,10 @@
         "file": "/assets/overworld/npc-bell.png",
         "poi": "Q2",
         "setor": "quintal_do_cachorro",
-        "anchor": { "x": 1760, "y": 488 },
+        "anchor": {
+          "x": 1760,
+          "y": 488
+        },
         "shadow": true,
         "width": 256,
         "height": 64,
@@ -1050,7 +1289,10 @@
         "file": "/assets/overworld/npc-querem.png",
         "poi": "Q3",
         "setor": "quintal_do_cachorro",
-        "anchor": { "x": 1248, "y": 488 },
+        "anchor": {
+          "x": 1248,
+          "y": 488
+        },
         "shadow": true,
         "width": 256,
         "height": 64,
@@ -1060,8 +1302,16 @@
         "file": "/assets/overworld/npc-don-bigode.png",
         "poi": "Q4",
         "setor": "quintal_do_cachorro",
-        "anchor": { "x": 1610, "y": 348 },
-        "triggerZone": { "x0": 1536, "y0": 368, "x1": 1664, "y1": 512 },
+        "anchor": {
+          "x": 1610,
+          "y": 348
+        },
+        "triggerZone": {
+          "x0": 1536,
+          "y0": 368,
+          "x1": 1664,
+          "y1": 512
+        },
         "shadow": true,
         "width": 384,
         "height": 96,
@@ -1074,7 +1324,12 @@
           "rows": 1,
           "baselineY": 88,
           "animations": {
-            "idle": { "row": 0, "frames": 4, "fps": 5, "loop": true }
+            "idle": {
+              "row": 0,
+              "frames": 4,
+              "fps": 5,
+              "loop": true
+            }
           }
         },
         "status": "final"
@@ -1086,8 +1341,16 @@
         "barreiraId": "BAR_03",
         "visivelQuando": "bloqueada",
         "camada": "entity",
-        "rect": { "x0": 1472, "y0": 1088, "x1": 1632, "y1": 1184 },
-        "anchor": { "x": 1552, "y": 1136 },
+        "rect": {
+          "x0": 1472,
+          "y0": 1088,
+          "x1": 1632,
+          "y1": 1184
+        },
+        "anchor": {
+          "x": 1552,
+          "y": 1136
+        },
         "sortY": 1156,
         "width": 96,
         "height": 64,
@@ -1101,8 +1364,16 @@
         "barreiraId": "BAR_04",
         "visivelQuando": "desbloqueada",
         "camada": "entity",
-        "rect": { "x0": 1064, "y0": 608, "x1": 1112, "y1": 736 },
-        "anchor": { "x": 1088, "y": 672 },
+        "rect": {
+          "x0": 1064,
+          "y0": 608,
+          "x1": 1112,
+          "y1": 736
+        },
+        "anchor": {
+          "x": 1088,
+          "y": 672
+        },
         "sortY": 728,
         "width": 96,
         "height": 128,
@@ -1116,8 +1387,16 @@
         "barreiraId": "BAR_06",
         "visivelQuando": "bloqueada",
         "camada": "ground",
-        "rect": { "x0": 1752, "y0": 1216, "x1": 1848, "y1": 1368 },
-        "anchor": { "x": 1800, "y": 1292 },
+        "rect": {
+          "x0": 1752,
+          "y0": 1216,
+          "x1": 1848,
+          "y1": 1368
+        },
+        "anchor": {
+          "x": 1800,
+          "y": 1292
+        },
         "width": 256,
         "height": 160,
         "cellWidth": 128,
@@ -1126,6 +1405,544 @@
         "fps": 2,
         "loop": true,
         "status": "final"
+      }
+    }
+  },
+  "minigames": {
+    "artStyle": "Hi-Bit Pixel Art 32-bit (Eastward / Sea of Stars / Legend of Mana / Breath of Fire IV / Chrono Trigger)",
+    "renderingHint": "image-rendering: pixelated; reutilizar sprites 640x640 e overworld 64x64 para o gato protagonista; texto de placas e baloes ('XO, GATO!') via HTML/CSS para Lente Felina x Humana",
+    "stageReferenceWidth": 1280,
+    "stageReferenceHeight": 720,
+    "backgrounds": {
+      "bg-corrida-latas": {
+        "file": "/assets/minigames/bg-corrida-latas.png",
+        "minigameId": "mini_corrida_latas",
+        "papel": "cenario",
+        "periodo": "dia",
+        "tileableX": true,
+        "width": 1280,
+        "height": 720,
+        "status": "final"
+      },
+      "bg-treino-malhado": {
+        "file": "/assets/minigames/bg-treino-malhado.png",
+        "minigameId": "mini_treino_malhado",
+        "papel": "cenario",
+        "periodo": "dia",
+        "width": 1280,
+        "height": 720,
+        "status": "final"
+      },
+      "bg-vigilia-soneca": {
+        "file": "/assets/minigames/bg-vigilia-soneca.png",
+        "minigameId": "mini_vigilia_soneca",
+        "papel": "cenario",
+        "periodo": "dia",
+        "width": 1280,
+        "height": 720,
+        "status": "final"
+      },
+      "bg-rebatida-beco": {
+        "file": "/assets/minigames/bg-rebatida-beco.png",
+        "minigameId": "mini_rebatida_beco",
+        "papel": "cenario",
+        "periodo": "dia",
+        "width": 1280,
+        "height": 720,
+        "status": "final"
+      },
+      "bg-serenata-telhado": {
+        "file": "/assets/minigames/bg-serenata-telhado.png",
+        "minigameId": "mini_serenata_telhado",
+        "papel": "cenario",
+        "periodo": "noite",
+        "width": 1280,
+        "height": 720,
+        "status": "final"
+      },
+      "vinheta-serenata-tigela-pb": {
+        "file": "/assets/minigames/vinheta-serenata-tigela-pb.png",
+        "minigameId": "mini_serenata_telhado",
+        "papel": "vinheta_modo_paixao",
+        "periodo": "monocromatico",
+        "width": 1280,
+        "height": 720,
+        "status": "final"
+      },
+      "bg-pesca-corrego": {
+        "file": "/assets/minigames/bg-pesca-corrego.png",
+        "minigameId": "mini_pesca_corrego",
+        "papel": "cenario",
+        "periodo": "noite",
+        "width": 1280,
+        "height": 720,
+        "status": "final"
+      }
+    },
+    "props": {
+      "corrida-lata": {
+        "file": "/assets/minigames/corrida-lata.png",
+        "minigameId": "mini_corrida_latas",
+        "width": 64,
+        "height": 64,
+        "cellWidth": 64,
+        "cellHeight": 64,
+        "frames": 1,
+        "status": "final"
+      },
+      "corrida-tampinha-dourada": {
+        "file": "/assets/minigames/corrida-tampinha-dourada.png",
+        "minigameId": "mini_corrida_latas",
+        "width": 64,
+        "height": 64,
+        "cellWidth": 64,
+        "cellHeight": 64,
+        "frames": 1,
+        "status": "final"
+      },
+      "corrida-alerta-moto": {
+        "file": "/assets/minigames/corrida-alerta-moto.png",
+        "minigameId": "mini_corrida_latas",
+        "width": 128,
+        "height": 96,
+        "cellWidth": 128,
+        "cellHeight": 96,
+        "frames": 1,
+        "status": "final"
+      },
+      "corrida-moto-passagem": {
+        "file": "/assets/minigames/corrida-moto-passagem.png",
+        "minigameId": "mini_corrida_latas",
+        "facing": "left",
+        "width": 256,
+        "height": 128,
+        "cellWidth": 256,
+        "cellHeight": 128,
+        "frames": 1,
+        "regraSeguranca": "animar exclusivamente na faixa inferior sem colisao/atropelamento; gato salta para Muro Seguro via reagirAoSusto",
+        "status": "final"
+      },
+      "treino-supino-lata": {
+        "file": "/assets/minigames/treino-supino-lata.png",
+        "minigameId": "mini_treino_malhado",
+        "width": 160,
+        "height": 96,
+        "cellWidth": 160,
+        "cellHeight": 96,
+        "frames": 1,
+        "status": "final"
+      },
+      "treino-barra-muro": {
+        "file": "/assets/minigames/treino-barra-muro.png",
+        "minigameId": "mini_treino_malhado",
+        "width": 192,
+        "height": 160,
+        "cellWidth": 192,
+        "cellHeight": 160,
+        "frames": 1,
+        "status": "final"
+      },
+      "treino-caixa-agachamento": {
+        "file": "/assets/minigames/treino-caixa-agachamento.png",
+        "minigameId": "mini_treino_malhado",
+        "width": 160,
+        "height": 128,
+        "cellWidth": 160,
+        "cellHeight": 128,
+        "frames": 1,
+        "status": "final"
+      },
+      "treino-mestre-pose-maromba": {
+        "file": "/assets/minigames/treino-mestre-pose-maromba.png",
+        "minigameId": "mini_treino_malhado",
+        "npcId": "npc_mestre_malhado",
+        "width": 320,
+        "height": 160,
+        "cellWidth": 160,
+        "cellHeight": 160,
+        "frames": 2,
+        "baselineY": 152,
+        "frameLabels": [
+          "incentivo_haltere",
+          "pose_maromba_climax"
+        ],
+        "status": "final"
+      },
+      "soneca-ovelha-novelo": {
+        "file": "/assets/minigames/soneca-ovelha-novelo.png",
+        "minigameId": "mini_vigilia_soneca",
+        "width": 192,
+        "height": 96,
+        "cellWidth": 96,
+        "cellHeight": 96,
+        "frames": 2,
+        "fps": 4,
+        "loop": true,
+        "status": "final"
+      },
+      "soneca-borboleta-bonus": {
+        "file": "/assets/minigames/soneca-borboleta-bonus.png",
+        "minigameId": "mini_vigilia_soneca",
+        "width": 128,
+        "height": 64,
+        "cellWidth": 64,
+        "cellHeight": 64,
+        "frames": 2,
+        "fps": 6,
+        "loop": true,
+        "status": "final"
+      },
+      "soneca-bolha-zzz": {
+        "file": "/assets/minigames/soneca-bolha-zzz.png",
+        "minigameId": "mini_vigilia_soneca",
+        "width": 192,
+        "height": 64,
+        "cellWidth": 64,
+        "cellHeight": 64,
+        "frames": 3,
+        "frameLabels": [
+          "alerta",
+          "sonolento_bolha",
+          "torpor_zzz"
+        ],
+        "status": "final"
+      },
+      "rebatida-lancador": {
+        "file": "/assets/minigames/rebatida-lancador.png",
+        "minigameId": "mini_rebatida_beco",
+        "facing": "left",
+        "width": 128,
+        "height": 128,
+        "cellWidth": 128,
+        "cellHeight": 128,
+        "frames": 1,
+        "status": "final"
+      },
+      "rebatida-bolinha-papel": {
+        "file": "/assets/minigames/rebatida-bolinha-papel.png",
+        "minigameId": "mini_rebatida_beco",
+        "width": 64,
+        "height": 64,
+        "cellWidth": 64,
+        "cellHeight": 64,
+        "frames": 1,
+        "status": "final"
+      },
+      "rebatida-bolinha-folha": {
+        "file": "/assets/minigames/rebatida-bolinha-folha.png",
+        "minigameId": "mini_rebatida_beco",
+        "width": 64,
+        "height": 64,
+        "cellWidth": 64,
+        "cellHeight": 64,
+        "frames": 1,
+        "status": "final"
+      },
+      "rebatida-pregador-curva": {
+        "file": "/assets/minigames/rebatida-pregador-curva.png",
+        "minigameId": "mini_rebatida_beco",
+        "width": 64,
+        "height": 64,
+        "cellWidth": 64,
+        "cellHeight": 64,
+        "frames": 1,
+        "status": "final"
+      },
+      "rebatida-alvo-lata": {
+        "file": "/assets/minigames/rebatida-alvo-lata.png",
+        "minigameId": "mini_rebatida_beco",
+        "width": 64,
+        "height": 64,
+        "cellWidth": 64,
+        "cellHeight": 64,
+        "frames": 1,
+        "status": "final"
+      },
+      "rebatida-alvo-carne": {
+        "file": "/assets/minigames/rebatida-alvo-carne.png",
+        "minigameId": "mini_rebatida_beco",
+        "width": 96,
+        "height": 96,
+        "cellWidth": 96,
+        "cellHeight": 96,
+        "frames": 1,
+        "status": "final"
+      },
+      "serenata-janela-vizinho": {
+        "file": "/assets/minigames/serenata-janela-vizinho.png",
+        "minigameId": "mini_serenata_telhado",
+        "width": 192,
+        "height": 192,
+        "cellWidth": 192,
+        "cellHeight": 192,
+        "frames": 1,
+        "overlayScale": 1.42,
+        "status": "final"
+      },
+      "serenata-microfone": {
+        "file": "/assets/minigames/serenata-microfone.png",
+        "minigameId": "mini_serenata_telhado",
+        "width": 96,
+        "height": 128,
+        "cellWidth": 96,
+        "cellHeight": 128,
+        "frames": 1,
+        "status": "final"
+      },
+      "serenata-notas": {
+        "file": "/assets/minigames/serenata-notas.png",
+        "minigameId": "mini_serenata_telhado",
+        "width": 192,
+        "height": 64,
+        "cellWidth": 64,
+        "cellHeight": 64,
+        "frames": 3,
+        "frameLabels": [
+          "miado_agudo",
+          "ronrom_grave",
+          "uivo_dramatico"
+        ],
+        "status": "final"
+      },
+      "pesca-sombra-peixe": {
+        "file": "/assets/minigames/pesca-sombra-peixe.png",
+        "minigameId": "mini_pesca_corrego",
+        "facing": "left",
+        "width": 192,
+        "height": 64,
+        "cellWidth": 96,
+        "cellHeight": 64,
+        "frames": 2,
+        "fps": 4,
+        "loop": true,
+        "runtimeOpacity": 0.68,
+        "status": "final"
+      },
+      "pesca-peixe-lambari": {
+        "file": "/assets/minigames/pesca-peixe-lambari.png",
+        "minigameId": "mini_pesca_corrego",
+        "facing": "left",
+        "width": 96,
+        "height": 64,
+        "cellWidth": 96,
+        "cellHeight": 64,
+        "frames": 1,
+        "status": "final"
+      },
+      "pesca-peixe-sardinha": {
+        "file": "/assets/minigames/pesca-peixe-sardinha.png",
+        "minigameId": "mini_pesca_corrego",
+        "facing": "left",
+        "width": 128,
+        "height": 64,
+        "cellWidth": 128,
+        "cellHeight": 64,
+        "frames": 1,
+        "status": "final"
+      },
+      "pesca-leviata-dourado": {
+        "file": "/assets/minigames/pesca-leviata-dourado.png",
+        "minigameId": "mini_pesca_corrego",
+        "facing": "left",
+        "width": 192,
+        "height": 128,
+        "cellWidth": 192,
+        "cellHeight": 128,
+        "frames": 1,
+        "status": "final"
+      },
+      "pesca-finta-folha": {
+        "file": "/assets/minigames/pesca-finta-folha.png",
+        "minigameId": "mini_pesca_corrego",
+        "width": 64,
+        "height": 64,
+        "cellWidth": 64,
+        "cellHeight": 64,
+        "frames": 1,
+        "status": "final"
+      },
+      "pesca-finta-chinelo": {
+        "file": "/assets/minigames/pesca-finta-chinelo.png",
+        "minigameId": "mini_pesca_corrego",
+        "width": 96,
+        "height": 64,
+        "cellWidth": 96,
+        "cellHeight": 64,
+        "frames": 1,
+        "status": "final"
+      },
+      "pesca-boia-alerta": {
+        "file": "/assets/minigames/pesca-boia-alerta.png",
+        "minigameId": "mini_pesca_corrego",
+        "width": 128,
+        "height": 64,
+        "cellWidth": 64,
+        "cellHeight": 64,
+        "frames": 2,
+        "frameLabels": [
+          "boia_repouso",
+          "fisgada_alerta"
+        ],
+        "status": "final"
+      }
+    },
+    "stageLayouts": {
+      "mini_corrida_latas": {
+        "background": "bg-corrida-latas",
+        "playerX": 0.199,
+        "rivalX": 0.359,
+        "alertaMotoX": 0.926,
+        "faixasBaselineY": {
+          "faixa_0_muro": 0.397,
+          "faixa_1_calcada": 0.722,
+          "faixa_2_meio_fio": 0.944
+        },
+        "climaMusicalL3": "corrida_arcade"
+      },
+      "mini_treino_malhado": {
+        "background": "bg-treino-malhado",
+        "tapeteRect": {
+          "x0": 0.332,
+          "y0": 0.8,
+          "x1": 0.668,
+          "y1": 0.91
+        },
+        "protagonistaAnchor": {
+          "x": 0.465,
+          "y": 0.882
+        },
+        "mestreMalhadoAnchor": {
+          "x": 0.645,
+          "y": 0.882
+        },
+        "barraMuroCenter": {
+          "x": 0.5,
+          "y": 0.525
+        },
+        "caixaAnchor": {
+          "x": 0.332,
+          "y": 0.883
+        },
+        "climaMusicalL3": "academia_maromba"
+      },
+      "mini_vigilia_soneca": {
+        "background": "bg-vigilia-soneca",
+        "bancoRect": {
+          "x0": 0.285,
+          "y0": 0.625,
+          "x1": 0.715,
+          "y1": 0.7
+        },
+        "protagonistaAnchor": {
+          "x": 0.5,
+          "y": 0.66
+        },
+        "statusBolhaAnchor": {
+          "x": 0.562,
+          "y": 0.458
+        },
+        "origensOndaSono": [
+          {
+            "id": "esquerda",
+            "x": 0.195,
+            "y": 0.396
+          },
+          {
+            "id": "centro",
+            "x": 0.5,
+            "y": 0.229
+          },
+          {
+            "id": "direita",
+            "x": 0.793,
+            "y": 0.41
+          }
+        ],
+        "climaMusicalL3": "soneca_solar"
+      },
+      "mini_rebatida_beco": {
+        "background": "bg-rebatida-beco",
+        "batedorAnchor": {
+          "x": 0.195,
+          "y": 0.833
+        },
+        "lancadorAnchor": {
+          "x": 0.824,
+          "y": 0.84
+        },
+        "zonasAlturaY": {
+          "alta": 0.59,
+          "media": 0.688,
+          "baixa": 0.771
+        },
+        "alvosVaral": {
+          "alvo_lata": {
+            "x": 0.746,
+            "y": 0.511
+          },
+          "alvo_carne": {
+            "x": 0.848,
+            "y": 0.525
+          }
+        },
+        "climaMusicalL3": "rebatida_arcade"
+      },
+      "mini_serenata_telhado": {
+        "background": "bg-serenata-telhado",
+        "vinhetaModoPaixao": "vinheta-serenata-tigela-pb",
+        "muroBaselineY": 0.617,
+        "cantorPrincipalAnchor": {
+          "x": 0.32,
+          "y": 0.617
+        },
+        "microfoneAnchor": {
+          "x": 0.381,
+          "y": 0.619
+        },
+        "quartetoApoioAnchors": [
+          {
+            "x": 0.129,
+            "y": 0.617
+          },
+          {
+            "x": 0.215,
+            "y": 0.617
+          },
+          {
+            "x": 0.48,
+            "y": 0.617
+          }
+        ],
+        "janelaVizinhoOverlay": {
+          "x": 0.7625,
+          "y": 0.2972,
+          "scale": 1.42
+        },
+        "trilhoNotasRect": {
+          "x0": 0.15,
+          "y0": 0.825,
+          "x1": 0.85,
+          "y1": 0.985
+        },
+        "climaMusicalL3": "serenata_baka_mitai"
+      },
+      "mini_pesca_corrego": {
+        "background": "bg-pesca-corrego",
+        "pescadorAnchor": {
+          "x": 0.207,
+          "y": 0.656
+        },
+        "aguaPlayRect": {
+          "x0": 0.328,
+          "y0": 0.458,
+          "x1": 0.844,
+          "y1": 0.903
+        },
+        "boiaPadraoCenter": {
+          "x": 0.582,
+          "y": 0.674
+        },
+        "climaMusicalL3": "pesca_espreita"
       }
     }
   }
