@@ -110,10 +110,16 @@ Para enriquecer o jogo no estilo clássico de JRPG com a alma cômico-épica de 
     - *Pesca (`7`):* `pesca-sombra-peixe.png` (`192×64`, `2` frames `96×64`, `runtimeOpacity: 0.68` mantendo PNG com alpha duro `0/255`), `pesca-peixe-lambari.png` (`96×64`), `pesca-peixe-sardinha.png` (`128×64`), `pesca-leviata-dourado.png` (`192×128`), `pesca-finta-folha.png` (`64×64`), `pesca-finta-chinelo.png` (`96×64`), `pesca-boia-alerta.png` (`128×64`, `2` frames `64×64`: `boia_repouso`, `fisgada_alerta`).
   - **Reuso inteligente & UI limpa (`src/ui/minigames/*`):** o gato protagonista (qualquer das `13` combinações) reusa os spritesheets `640×640` (`idle`/`attack`/`special`/`hurt`) e o ciclo lateral `walk_side` de `overworld/heroi-*.png` (`mini_corrida_latas`, com `npc-bolinha.png` de rival). Coordenadas calibradas dos 6 palcos gravadas em `manifest.json["minigames"]["stageLayouts"]`. Zero texto assado nos PNGs — placas e o balão **`"XÔ, GATO!"`** renderizam em HTML/CSS pixel-art respeitando **Lente Felina × Humana**; pálpebras fechando, barras de timing e anel de rebatida ficam em CSS/Canvas a `60 fps` (selos de `Rank S/A/B` ficam na **Frente L5**).
   - **NPC canônico (`06`):** `npc_mestre_malhado` já possui retratos `160×160` (`mestre-malhado-neutro`/`dramatico`), sprite overworld `256×64` (`L1`) e tira dedicada `treino-mestre-pose-maromba.png` (`L2`).
-- **Lista Oficial de Áudio (`12-direcao-audio.md` + gancho pronto para a Frente L3):**
+- **Lista Oficial de Áudio (`12-direcao-audio.md` — Frente L3 APROVADA · `6/6` BGMs dedicadas + `15` SFX):**
   - **8 SFX compartilhados:** `sfx_mini_start`, `sfx_mini_hit_bom`, `sfx_mini_hit_perfeito`, `sfx_mini_erro`, `sfx_mini_combo_fever`, `sfx_mini_rank_b`, `sfx_mini_rank_a`, `sfx_mini_rank_s`.
   - **7 SFX temáticos:** `sfx_buzina_susto` (`mini_corrida_latas`), `sfx_peso_pose` (`mini_treino_malhado`), `sfx_ronco_sono` (`mini_vigilia_soneca`), `sfx_homerun_patada` (`mini_rebatida_beco`), `sfx_vizinho_xo` (`mini_serenata_telhado`), `sfx_respingo_agua` e `sfx_peixe_fisgado` (`mini_pesca_corrego`).
-  - **1 BGM dedicada congelada + ganchos `climaMusicalL3`:** `bgm_serenata_telhado` (`~32s`, paródia dramática de *Baka Mitai* sincronizada à partitura do Karaoke), com os 6 perfis de clima (`corrida_arcade`, `academia_maromba`, `soneca_solar`, `rebatida_arcade`, `serenata_baka_mitai`, `pesca_espreita`) já registrados em `stageLayouts` para o desmembramento de `bgm_minigame_geral` na **Frente L3 (`12`)**.
+  - **6 BGMs dedicadas `1:1` com `climaMusicalL3` (`manifest.json["minigames"]["stageLayouts"]`) + `definirCamadaEspecial(ativa)`:**
+    - `corrida_arcade` (`mini_corrida_latas`) → **`bgm_mini_corrida`** (`C`, `152 BPM`, `8` comp. · *Arrancada Felina* `+6%` BPM + arpejo `16th`);
+    - `academia_maromba` (`mini_treino_malhado`) → **`bgm_mini_academia`** (`Am`, `128 BPM`, `8` comp. = `15,0s` exatos · últimos `4s` `+10%` BPM + riff dobrado);
+    - `soneca_solar` (`mini_vigilia_soneca`) → **`bgm_mini_soneca`** (`Eb`, `96 BPM`, `8` comp. = `20,0s` exatos · alerta `< 35%` filtro `1400 Hz` + `-6%` BPM);
+    - `rebatida_arcade` (`mini_rebatida_beco`) → **`bgm_mini_rebatida`** (`Bb`, `132 BPM`, `8` comp. · *Combo Fever `≥ 3`* órgão triunfante + torcida);
+    - `serenata_baka_mitai` (`mini_serenata_telhado`) → **`bgm_serenata_telhado`** (`Em`, **`90 BPM × 12` comp. = `32,0s` cravados** sincronizada às `24–28` notas · *Modo Paixão Felina* com *strings* agudas);
+    - `pesca_espreita` (`mini_pesca_corrego`) → **`bgm_mini_pesca`** (`Am`, `108 BPM`, `8` comp. · *Micro Cabo-de-Guerra `4s`* liga `Ch4` frenético + `+15%` BPM).
 
 ### 2.5 Contratos de Handoff para os Módulos Downstream
 
@@ -122,7 +128,7 @@ Para enriquecer o jogo no estilo clássico de JRPG com a alma cômico-épica de 
 - **Para `05` (Missões Secundárias):** vincular objetivos de minigame usando os 6 IDs oficiais (`mini_corrida_latas`, `mini_treino_malhado`, `mini_vigilia_soneca`, `mini_rebatida_beco`, `mini_serenata_telhado`, `mini_pesca_corrego`) com critério de conclusão **Rank `A` ou superior** (e fala bônus no Rank `S`).
 - **Para `06` (NPCs, Retratos & Diálogos):** incluir o novo NPC canônico **`npc_mestre_malhado`** (*Mestre Malhado*, coach tigrado/malhado de faixa na testa, `vira_lata`/Fortaleza ou `maine_coon`/Fortaleza dentro das 13 combinações blindadas) na `rua_das_casas` (Dia), com falas nas duas lentes.
 - **Para `08` (Mapa-Múndi):** distribuir os pins de minigame durante `exploracao_bairro` nos 4 territórios pré-chefe: `rua_das_casas` (`mini_corrida_latas`, `mini_treino_malhado`), `area_gramada` (`mini_vigilia_soneca`, `mini_rebatida_beco`), `terreno_baldio` (`mini_serenata_telhado`) e `pequeno_corrego` (`mini_pesca_corrego`).
-- **Para `12` (Direção de Áudio):** produzir os 8 SFX compartilhados, os 7 SFX temáticos e a faixa `bgm_serenata_telhado` (`~32s`).
+- **Para `12` (Direção de Áudio — Frente L3 sincronizada):** produzir os 8 SFX compartilhados, os 7 SFX temáticos e as **6 BGMs dedicadas** (`bgm_mini_corrida`, `bgm_mini_academia`, `bgm_mini_soneca`, `bgm_mini_rebatida`, `bgm_serenata_telhado` cravada em `90 BPM × 12 comp. = 32,0s`, e `bgm_mini_pesca`) reagindo a `definirCamadaEspecial(ativa)`.
 - **Para `15` (Governança POO & QA):** exigir cobertura Vitest para `MinigameBairro`, `AvaliadorJanelaTiming`, `FabricaMinigames`, as 6 subclasses (incluindo verificação determinística de Ranks `B/A/S` e zero atropelamento em `CorridaLatasMinigame`) e retrocompatibilidade de `recordesMinigames` em `PersistenciaService`.
 
 ---
