@@ -76,10 +76,10 @@
   - **Regras de Encaixe Dinâmico (`1v1`, `2v2`, `3v3`, `4v3`, `4v4` e Slot VIP):**
     - Em **Duelo `1v1` (`ModoDuelo`)** ou **`pvp_solo`**: ambos usam os pontos `solo` de `infantaria` — `(0.34, 0.85)` × `(0.66, 0.85)` — enquadramento cinematográfico de duelo no centro da arena.
     - Em **`2v2` / `3v3` / `4v3` / `4v4`**: cada fileira usa `solo` quando possui `1` membro ou `[slot 0, slot 1]` quando possui `2` membros *(membros caídos mantêm seu slot tombado em `defeated` `hurt[3]+Zzz` para não causar pulos visuais bruscos na formação!)*.
-    - **Micro-ajustes por cenário (`arenaSlotsOverride` no `manifest.json` — validados nos 5 PNGs `1280×720`):**
-      - `rua-das-casas`: desloca o Esquadrão B `-0.04` em `x` (`infantaria: (0.65, 0.79) / (0.61, 0.91)` · `retaguarda: (0.81, 0.79) / (0.78, 0.91)` · `solo: 0.63 / 0.80`) deixando a **Lixeira da Calçada + hibiscos (`x: 0.87–0.97`)** 100% desobstruída!
-      - `quintal-do-cachorro` (**Slot VIP Don Bigode**, ativado por `sheetOverride` no `manifest.json`): Don Bigode (`infantaria`, `slot 0`) ancora em **`(0.73, 0.81)`** (cabeça abaixo da Barra de HP VIP, corpo `256×256` livre da *Carne no Varal* `(0.60, 0.48)` e da churrasqueira), o guarda da `infantaria` (`Guarda Real Latão` / `Carrasco do Portão`, `slot 1`) flanqueia à frente em **`(0.61, 0.92)`** e o suporte da `retaguarda` (`Mordomo do Rei` / `Boticário Real`, `solo`) ocupa **`(0.88, 0.86)`**.
-      - `area-gramada`, `terreno-baldio` e `pequeno-corrego`: utilizam a **Grade Base Unificada** diretamente (zero obstrução sobre mangueira, varal, lixeiras, poltrona ou ponte/riacho).
+    - **Micro-ajustes por cenário (`arenaSlotsOverride` no `manifest.json` — validados nos 5 PNGs reimaginados `1280×720`):**
+      - `rua-das-casas`: desloca o Esquadrão B para manter a **Lixeira de poste + hibiscos (`x: 0.83–0.99`)** 100% desobstruída (`infantaria: (0.65, 0.79) / (0.61, 0.91)` · `retaguarda: (0.80, 0.79) / (0.76, 0.91)` · `solo: 0.63 / 0.78`)!
+      - `quintal-do-cachorro` (**Slot VIP Don Bigode**, ativado por `sheetOverride` no `manifest.json`): Don Bigode (`infantaria`, `slot 0`) ancora em **`(0.73, 0.81)`** (cabeça abaixo da Barra de HP VIP, corpo `256×256` livre da *Carne no Varal* `(0.510, 0.525)` e da churrasqueira), o guarda da `infantaria` (`Guarda Real Latão` / `Carrasco do Portão`, `slot 1`) flanqueia à frente em **`(0.61, 0.92)`** e o suporte da `retaguarda` (`Mordomo do Rei` / `Boticário Real`, `solo`) ocupa **`(0.87, 0.86)`** (livre da lixeira metálica do portão em `0.965`).
+      - `area-gramada`, `terreno-baldio` e `pequeno-corrego`: utilizam a **Grade Base Unificada** diretamente (zero obstrução sobre mangueira, varal, lixeiras, poltrona ou ponte/riacho, com margem 100% seca no córrego).
 
 ### 3.2 Elementos Interativos do Cenário, Micro-HUD dos Gatos & Inspeção Rápida *(Decisão 2 Fechada)*
 
@@ -88,14 +88,14 @@
 
 | Cenário (`manifest.json`) | `elementoId` (`ElementoCenario.id`) | Nome no Domínio | Coordenada Normalizada `(x, y)` | Regra Visual do Pin |
 | :--- | :--- | :--- | :---: | :--- |
-| `rua-das-casas` | `mulher_alimenta_gatos` | *Dona Lurdes (Tia dos Gatos)* | `(0.145, 0.455)` | Janela azul à esquerda · `2/2` no Dia / `🌙 Fechada` à Noite |
-| `rua-das-casas` | `lixeira_do_beco` | *Lixeira da Calçada* | `(0.915, 0.720)` | Lixeira de grade no canto inferior direito · `2/2` |
-| `area-gramada` | `arvore_da_praca` | *Árvore da Praça* | `(0.290, 0.460)` | Tronco/copa da mangueira à esquerda · `∞` |
-| `area-gramada` | `carne_no_varal` | *Carne no Varal* | `(0.648, 0.495)` | Bife pendurado no varal ao centro-direita · `1/1` |
-| `terreno-baldio` | `lixeira_do_beco` | *Lixeira Enferrujada* | `(0.095, 0.590)` | Duas lixeiras metálicas à esquerda · `2/2` |
-| `pequeno-corrego` | `arvore_da_praca` | *Árvore da Margem* | `(0.100, 0.380)` | Bananeira na margem esquerda · `∞` |
-| `quintal-do-cachorro` | `carne_no_varal` | *Carne no Varal* | `(0.600, 0.480)` | Bife iluminado no varal central · `1/1` |
-| `quintal-do-cachorro` | `lixeira_do_beco` | *Lixeira do Portão* | `(0.930, 0.580)` | Selo discreto na borda direita do portão (sem PNG extra) · `2/2` |
+| `rua-das-casas` | `mulher_alimenta_gatos` | *Dona Lurdes (Tia dos Gatos)* | `(0.265, 0.420)` | Janela azul à esquerda com vasos e tigela · `2/2` no Dia / `🌙 Fechada` à Noite |
+| `rua-das-casas` | `lixeira_do_beco` | *Lixeira da Calçada* | `(0.860, 0.820)` | Lixeira metálica de poste no canto inferior direito · `2/2` |
+| `area-gramada` | `arvore_da_praca` | *Árvore da Praça* | `(0.250, 0.450)` | Tronco/copa da mangueira à esquerda · `∞` |
+| `area-gramada` | `carne_no_varal` | *Carne no Varal* | `(0.525, 0.520)` | Bife iluminado no varal central · `1/1` |
+| `terreno-baldio` | `lixeira_do_beco` | *Lixeira Enferrujada* | `(0.085, 0.620)` | Duas lixeiras metálicas amassadas à esquerda · `2/2` |
+| `pequeno-corrego` | `arvore_da_praca` | *Árvore da Margem* | `(0.110, 0.400)` | Bananeira com cacho verde na margem esquerda · `∞` |
+| `quintal-do-cachorro` | `carne_no_varal` | *Carne no Varal* | `(0.510, 0.525)` | Bife sob raios de sol no varal central · `1/1` |
+| `quintal-do-cachorro` | `lixeira_do_beco` | *Lixeira do Portão* | `(0.965, 0.725)` | Lixeira metálica real junto ao portão de madeira à direita · `2/2` |
 
   - **Comportamento Interativo:**
     - Durante o turno humano, os pins ficam visíveis com badge compacto de usos (`1/1`, `2/2`, `∞`). Ao clicar em `Explorar Cenário`, os pins disponíveis pulsam em `--gold-jrpg` para escolha direta no palco ou no sub-menu.

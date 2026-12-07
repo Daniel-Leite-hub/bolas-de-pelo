@@ -344,28 +344,28 @@
           },
           "retaguarda": [
             {
-              "x": 0.81,
+              "x": 0.8,
               "y": 0.79
             },
             {
-              "x": 0.78,
+              "x": 0.76,
               "y": 0.91
             }
           ],
           "retaguardaSolo": {
-            "x": 0.8,
+            "x": 0.78,
             "y": 0.85
           }
         }
       },
       "arenaElementos": {
         "mulher_alimenta_gatos": {
-          "x": 0.145,
-          "y": 0.455
+          "x": 0.265,
+          "y": 0.42
         },
         "lixeira_do_beco": {
-          "x": 0.915,
-          "y": 0.72
+          "x": 0.86,
+          "y": 0.82
         }
       }
     },
@@ -376,12 +376,12 @@
       "status": "final",
       "arenaElementos": {
         "arvore_da_praca": {
-          "x": 0.29,
-          "y": 0.46
+          "x": 0.25,
+          "y": 0.45
         },
         "carne_no_varal": {
-          "x": 0.648,
-          "y": 0.495
+          "x": 0.525,
+          "y": 0.52
         }
       }
     },
@@ -392,8 +392,8 @@
       "status": "final",
       "arenaElementos": {
         "lixeira_do_beco": {
-          "x": 0.095,
-          "y": 0.59
+          "x": 0.085,
+          "y": 0.62
         }
       }
     },
@@ -404,8 +404,8 @@
       "status": "final",
       "arenaElementos": {
         "arvore_da_praca": {
-          "x": 0.1,
-          "y": 0.38
+          "x": 0.11,
+          "y": 0.4
         }
       }
     },
@@ -425,19 +425,19 @@
             "y": 0.92
           },
           "suporteRetaguardaSolo": {
-            "x": 0.88,
+            "x": 0.87,
             "y": 0.86
           }
         }
       },
       "arenaElementos": {
         "carne_no_varal": {
-          "x": 0.6,
-          "y": 0.48
+          "x": 0.51,
+          "y": 0.525
         },
         "lixeira_do_beco": {
-          "x": 0.93,
-          "y": 0.58
+          "x": 0.965,
+          "y": 0.725
         }
       }
     },
@@ -887,6 +887,13 @@
       "width": 1280,
       "height": 720,
       "cena": "epilogo_campanha",
+      "status": "final"
+    },
+    "tela-inicial": {
+      "file": "/assets/vinhetas/tela-inicial.png",
+      "width": 1280,
+      "height": 720,
+      "cena": "tela_titulo",
       "status": "final"
     }
   },
@@ -1943,6 +1950,363 @@
           "y": 0.674
         },
         "climaMusicalL3": "pesca_espreita"
+      }
+    }
+  },
+  "vfx": {
+    "artStyle": "Hi-Bit Pixel Art 32-bit (Eastward / Sea of Stars / Legend of Mana / Breath of Fire IV / Chrono Trigger)",
+    "renderingHint": "image-rendering: pixelated; tiras horizontais Nx1 RGBA (0/255); escala travada ao --stage-scale do palco 1280x720; espelhar com scaleX(-1) quando mirrorOnSquadB=true e atacante for Esquadrao B; pausar no impactFrame durante hitstop; zero texto embutido",
+    "stageReferenceWidth": 1280,
+    "stageReferenceHeight": 720,
+    "defaultBlendMode": "normal",
+    "effects": {
+      "vfx-esp-guerreiro": {
+        "file": "/assets/vfx/vfx-esp-guerreiro.png",
+        "categoria": "especial_job",
+        "jobId": "guerreiro_luz_poste",
+        "eventoTipo": "HABILIDADE",
+        "width": 1152,
+        "height": 192,
+        "cellWidth": 192,
+        "cellHeight": 192,
+        "frames": 6,
+        "fps": 14,
+        "impactFrame": 2,
+        "loop": false,
+        "anchor": "center",
+        "blendMode": "normal",
+        "mirrorOnSquadB": true,
+        "sfxSync": "sfx_especial_corte",
+        "status": "final"
+      },
+      "vfx-proj-lata-sonica": {
+        "file": "/assets/vfx/vfx-proj-lata-sonica.png",
+        "categoria": "projetil",
+        "jobId": "fortaleza_lata",
+        "eventoTipo": "HABILIDADE",
+        "width": 512,
+        "height": 128,
+        "cellWidth": 128,
+        "cellHeight": 128,
+        "frames": 4,
+        "fps": 16,
+        "loop": true,
+        "travelMs": 220,
+        "anchor": "projetil",
+        "blendMode": "normal",
+        "mirrorOnSquadB": true,
+        "sfxSync": "sfx_especial_lata_sonica",
+        "status": "final"
+      },
+      "vfx-esp-fortaleza": {
+        "file": "/assets/vfx/vfx-esp-fortaleza.png",
+        "categoria": "especial_job",
+        "jobId": "fortaleza_lata",
+        "eventoTipo": "HABILIDADE",
+        "width": 1152,
+        "height": 192,
+        "cellWidth": 192,
+        "cellHeight": 192,
+        "frames": 6,
+        "fps": 14,
+        "impactFrame": 2,
+        "loop": false,
+        "anchor": "center",
+        "blendMode": "normal",
+        "mirrorOnSquadB": true,
+        "sfxSync": "sfx_especial_lata_sonica",
+        "status": "final"
+      },
+      "vfx-esp-ninja": {
+        "file": "/assets/vfx/vfx-esp-ninja.png",
+        "categoria": "especial_job",
+        "jobId": "ninja_telhado",
+        "eventoTipo": "HABILIDADE",
+        "width": 1152,
+        "height": 192,
+        "cellWidth": 192,
+        "cellHeight": 192,
+        "frames": 6,
+        "fps": 16,
+        "impactFrame": 2,
+        "loop": false,
+        "anchor": "center",
+        "blendMode": "normal",
+        "mirrorOnSquadB": true,
+        "sfxSync": "sfx_especial_corte",
+        "status": "final"
+      },
+      "vfx-esp-cavaleiro": {
+        "file": "/assets/vfx/vfx-esp-cavaleiro.png",
+        "categoria": "especial_job",
+        "jobId": "cavaleiro_sombrio_beco",
+        "eventoTipo": "HABILIDADE",
+        "width": 1152,
+        "height": 192,
+        "cellWidth": 192,
+        "cellHeight": 192,
+        "frames": 6,
+        "fps": 14,
+        "impactFrame": 2,
+        "loop": false,
+        "anchor": "center",
+        "blendMode": "normal",
+        "mirrorOnSquadB": true,
+        "sfxSync": "sfx_especial_corte",
+        "status": "final"
+      },
+      "vfx-esp-mago": {
+        "file": "/assets/vfx/vfx-esp-mago.png",
+        "categoria": "especial_job",
+        "jobId": "mago_negro_caldeirao",
+        "eventoTipo": "HABILIDADE",
+        "width": 1152,
+        "height": 192,
+        "cellWidth": 192,
+        "cellHeight": 192,
+        "frames": 6,
+        "fps": 13,
+        "impactFrame": 2,
+        "loop": false,
+        "anchor": "bottom_center",
+        "blendMode": "normal",
+        "mirrorOnSquadB": false,
+        "sfxSync": "sfx_especial_magia",
+        "status": "final"
+      },
+      "vfx-esp-sacerdote": {
+        "file": "/assets/vfx/vfx-esp-sacerdote.png",
+        "categoria": "especial_job",
+        "jobId": "sacerdote_sache",
+        "eventoTipo": "CURA",
+        "eventoSecundario": "HABILIDADE",
+        "width": 1152,
+        "height": 192,
+        "cellWidth": 192,
+        "cellHeight": 192,
+        "frames": 6,
+        "fps": 13,
+        "impactFrame": 2,
+        "loop": false,
+        "anchor": "bottom_center",
+        "blendMode": "normal",
+        "mirrorOnSquadB": false,
+        "sfxSync": "sfx_cura_sache",
+        "status": "final"
+      },
+      "vfx-boss-miado-f1": {
+        "file": "/assets/vfx/vfx-boss-miado-f1.png",
+        "categoria": "especial_boss",
+        "spriteVarianteId": "don-bigode",
+        "eventoTipo": "HABILIDADE",
+        "width": 1536,
+        "height": 256,
+        "cellWidth": 256,
+        "cellHeight": 256,
+        "frames": 6,
+        "fps": 13,
+        "impactFrame": 2,
+        "loop": false,
+        "anchor": "center",
+        "blendMode": "normal",
+        "mirrorOnSquadB": true,
+        "sfxSync": "sfx_miado_chefao",
+        "status": "final"
+      },
+      "vfx-boss-miado-f2": {
+        "file": "/assets/vfx/vfx-boss-miado-f2.png",
+        "categoria": "especial_boss",
+        "spriteVarianteId": "don-bigode-fase2",
+        "eventoTipo": "HABILIDADE",
+        "width": 1536,
+        "height": 256,
+        "cellWidth": 256,
+        "cellHeight": 256,
+        "frames": 6,
+        "fps": 14,
+        "impactFrame": 2,
+        "loop": false,
+        "anchor": "center",
+        "blendMode": "normal",
+        "mirrorOnSquadB": true,
+        "sfxSync": "sfx_miado_rei_furioso",
+        "status": "final"
+      },
+      "vfx-impacto-garra": {
+        "file": "/assets/vfx/vfx-impacto-garra.png",
+        "categoria": "impacto_base",
+        "eventoTipo": "ATAQUE",
+        "width": 512,
+        "height": 128,
+        "cellWidth": 128,
+        "cellHeight": 128,
+        "frames": 4,
+        "fps": 16,
+        "impactFrame": 1,
+        "loop": false,
+        "anchor": "center",
+        "blendMode": "normal",
+        "mirrorOnSquadB": true,
+        "sfxSync": "sfx_ataque_arranhao",
+        "status": "final"
+      },
+      "vfx-impacto-critico": {
+        "file": "/assets/vfx/vfx-impacto-critico.png",
+        "categoria": "impacto_base",
+        "eventoTipo": "CRITICO",
+        "eventoSecundario": "PULO_EM_BANDO",
+        "width": 1152,
+        "height": 192,
+        "cellWidth": 192,
+        "cellHeight": 192,
+        "frames": 6,
+        "fps": 16,
+        "impactFrame": 2,
+        "loop": false,
+        "anchor": "center",
+        "blendMode": "normal",
+        "mirrorOnSquadB": true,
+        "sfxSync": "sfx_critico_impacto",
+        "status": "final"
+      },
+      "vfx-combo-guerreiro-ninja": {
+        "file": "/assets/vfx/vfx-combo-guerreiro-ninja.png",
+        "categoria": "combo_duplo",
+        "comboId": "combo_guerreiro_ninja",
+        "eventoTipo": "PULO_EM_BANDO",
+        "width": 1152,
+        "height": 192,
+        "cellWidth": 192,
+        "cellHeight": 192,
+        "frames": 6,
+        "fps": 15,
+        "impactFrame": 3,
+        "loop": false,
+        "anchor": "center",
+        "blendMode": "normal",
+        "mirrorOnSquadB": true,
+        "sfxSync": "sfx_combo_impacto",
+        "status": "final"
+      },
+      "vfx-combo-guerreiro-fortaleza": {
+        "file": "/assets/vfx/vfx-combo-guerreiro-fortaleza.png",
+        "categoria": "combo_duplo",
+        "comboId": "combo_guerreiro_fortaleza",
+        "eventoTipo": "PULO_EM_BANDO",
+        "width": 1152,
+        "height": 192,
+        "cellWidth": 192,
+        "cellHeight": 192,
+        "frames": 6,
+        "fps": 15,
+        "impactFrame": 3,
+        "loop": false,
+        "anchor": "center",
+        "blendMode": "normal",
+        "mirrorOnSquadB": true,
+        "sfxSync": "sfx_combo_impacto",
+        "status": "final"
+      },
+      "vfx-combo-cavaleiro-ninja": {
+        "file": "/assets/vfx/vfx-combo-cavaleiro-ninja.png",
+        "categoria": "combo_duplo",
+        "comboId": "combo_cavaleiro_ninja",
+        "eventoTipo": "PULO_EM_BANDO",
+        "width": 1152,
+        "height": 192,
+        "cellWidth": 192,
+        "cellHeight": 192,
+        "frames": 6,
+        "fps": 16,
+        "impactFrame": 3,
+        "loop": false,
+        "anchor": "center",
+        "blendMode": "normal",
+        "mirrorOnSquadB": true,
+        "sfxSync": "sfx_combo_impacto",
+        "status": "final"
+      },
+      "vfx-combo-cavaleiro-fortaleza": {
+        "file": "/assets/vfx/vfx-combo-cavaleiro-fortaleza.png",
+        "categoria": "combo_duplo",
+        "comboId": "combo_cavaleiro_fortaleza",
+        "eventoTipo": "PULO_EM_BANDO",
+        "width": 1152,
+        "height": 192,
+        "cellWidth": 192,
+        "cellHeight": 192,
+        "frames": 6,
+        "fps": 14,
+        "impactFrame": 2,
+        "loop": false,
+        "anchor": "bottom_center",
+        "blendMode": "normal",
+        "mirrorOnSquadB": true,
+        "sfxSync": "sfx_combo_impacto",
+        "status": "final"
+      },
+      "vfx-combo-mago-sacerdote": {
+        "file": "/assets/vfx/vfx-combo-mago-sacerdote.png",
+        "categoria": "combo_duplo",
+        "comboId": "combo_mago_sacerdote",
+        "eventoTipo": "PULO_EM_BANDO",
+        "width": 1152,
+        "height": 192,
+        "cellWidth": 192,
+        "cellHeight": 192,
+        "frames": 6,
+        "fps": 14,
+        "impactFrame": 3,
+        "loop": false,
+        "anchor": "center",
+        "blendMode": "normal",
+        "mirrorOnSquadB": false,
+        "sfxSync": "sfx_combo_impacto",
+        "status": "final"
+      },
+      "vfx-combo-mago-ninja": {
+        "file": "/assets/vfx/vfx-combo-mago-ninja.png",
+        "categoria": "combo_duplo",
+        "comboId": "combo_mago_ninja",
+        "eventoTipo": "PULO_EM_BANDO",
+        "width": 1152,
+        "height": 192,
+        "cellWidth": 192,
+        "cellHeight": 192,
+        "frames": 6,
+        "fps": 15,
+        "impactFrame": 3,
+        "loop": false,
+        "anchor": "center",
+        "blendMode": "normal",
+        "mirrorOnSquadB": true,
+        "sfxSync": "sfx_combo_impacto",
+        "status": "final"
+      },
+      "vfx-combo-final-quarteirao": {
+        "file": "/assets/vfx/vfx-combo-final-quarteirao.png",
+        "categoria": "finisher_vip",
+        "comboId": "combo_final_quarteirao",
+        "eventoTipo": "PULO_EM_BANDO",
+        "width": 1536,
+        "height": 256,
+        "cellWidth": 256,
+        "cellHeight": 256,
+        "frames": 6,
+        "fps": 11,
+        "boilLoopFrames": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "impactFrame": 5,
+        "loop": false,
+        "anchor": "center",
+        "blendMode": "normal",
+        "mirrorOnSquadB": false,
+        "sfxSync": "sfx_combo_final_fanfarra",
+        "status": "final"
       }
     }
   }

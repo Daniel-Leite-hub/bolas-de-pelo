@@ -1,7 +1,7 @@
 # Módulo 10 — Animações de Combos, VFX & *Game Feel* ("Juice")
 
 - **Núcleo:** C · Arte, Interface, Espetáculo & Áudio
-- **Status:** `EM_PROGRESSO` *(Coreografias, timings, `CatalogoCombos`, `SequenciadorCombate` e 20 SFX aprovados; reaberto na **Frente L4** para produzir **Spritesheets em Pixel Art 32-bit Hi-Bit** dos Golpes Especiais no alvo/trajeto e impactos de Combos em vez de polígonos `<svg>` puros)*
+- **Status:** `APROVADO` *(Coreografias, timings, `CatalogoCombos`, `SequenciadorCombate`, `20` SFX e **Frente L4** 100% concluídos — `18/18` spritesheets RGBA Hi-Bit Pixel Art 32-bit em `public/assets/vfx/` + chave isolada `"vfx"` em `public/assets/manifest.json`)*
 - **Versão Alvo:** `v1.0.0`
 - **Depende de:** `01-sistema-batalha.md`, `07-arte-retratos-sprites-herois.md`, `09-tela-batalha.md`, `11-chefe-final-don-bigode.md`
 - **Alimenta:** `09-tela-batalha.md`, `12-direcao-audio.md`
@@ -76,11 +76,12 @@ Para criar espetáculo inesquecível **sem destruir o ritmo rápido** (duração
 
 ### 3.2 Stack Técnica dos VFX, Coreografia de Cut-ins, Inversão 180° & Estados `defeated`/`victory` *(Decisão 2 Fechada)*
 
-- **Stack Técnica Oficial (Opção A — Híbrido Leve Zero Dependências):**
+- **Stack Técnica Oficial (Opção A Evoluída — Híbrido Leve Zero Dependências + Spritesheets Hi-Bit 32-bit da Frente L4):**
+  - **Camada 0 — Spritesheets Pixel Art 32-bit (`public/assets/vfx/*.png`, chave `"vfx"` no `manifest.json`):** `18` tiras horizontais `N×1` RGBA (`0/255`, `image-rendering: pixelated`, `blendMode: "normal"`, escala travada ao `--stage-scale` do palco `1280×720`) cobrindo `ATAQUE`, `CRITICO`, os `6` Especiais dos Jobs + projétil *Lata Sônica*, os `2` Especiais VIP de Don Bigode, os `6` Combos Duplos Nomeados e a nuvem cartoon *All-Out* de `combo_final_quarteirao` — desenhadas diretamente sobre o palco acima dos sprites (via `ControladorVfx` / `drawImage` no `<canvas>` overlay com `imageSmoothingEnabled = false`, **sem consumir o teto de `80` partículas**), pausando exatamente no `impactFrame` durante o *hitstop*.
   - **Camada 1 — CSS Keyframes (`transform`/`filter`/`clip-path` na GPU):** dash dos sprites, hit-flash branco→vermelho (usando `hurt` limpo dos 13 sprites finais de `07`), *screen-shake* no palco, faixas diagonais de cut-in, filtro Dia↔Noite, moldura da Lente Felina↔Humana e poses `defeated`/`victory`.
-  - **Camada 2 — SVG Pixelado Inline (`shape-rendering="crispEdges"`):** cortes em X, ondas sônicas da Lata, seta giratória `180°`, exclamação `!` de susto, estilhaço do selo `50%` de Don Bigode e badges estilizados (`COMBO!`, `CRÍTICO!`, `ESQUIVOU!`, `TAMPA!`, `PESO PESADO!`).
-  - **Camada 3 — 1 `<canvas>` 2D Leve em Overlay (`pointer-events: none`, `imageSmoothingEnabled = false`, pool fixo ≤ `80` partículas quadradas `2×2`–`4×4` px):** vapor/faíscas do **Mecha de Lata**, fumaça ninja, runas roxas/verdes do caldeirão, estrelinhas douradas, gotas carmesim, vaga-lumes da Noite e a nuvem de poeira cartunesca do **Combo Final**.
-  - **Acessibilidade (`prefers-reduced-motion`):** reduz amplitude de *screen-shake* em `75%`, substitui flashes de tela inteira por fade suave e limita partículas ambientais.
+  - **Camada 2 — SVG Pixelado Inline (`shape-rendering="crispEdges"`, apenas símbolos/UI de leitura):** seta giratória `180°` da Inversão de Flanco, exclamação `!` de susto, estilhaço do selo `50%` na Barra VIP de Don Bigode e badges bilíngues estilizados (`COMBO!`, `CRÍTICO!`, `ESQUIVOU!`, `TAMPA!`, `PESO PESADO!`).
+  - **Camada 3 — 1 `<canvas>` 2D Leve em Overlay (`pointer-events: none`, `imageSmoothingEnabled = false`, pool fixo ≤ `80` partículas quadradas `2×2`–`4×4` px):** partículas complementares/persistentes dos `4` Status, vapor/faíscas do **Mecha de Lata**, orbes de roubo de vida retornando ao Cavaleiro Sombrio, corações/peixinhos da Cura, estrelinhas douradas de vitória, vaga-lumes da Noite e `Zzz`.
+  - **Acessibilidade (`prefers-reduced-motion`):** reduz amplitude de *screen-shake* em `75%`, substitui flashes de tela inteira por fade suave, limita partículas ambientais e exibe os spritesheets de VFX diretamente no `impactFrame` estático com fade suave de `180ms`.
 - **Coreografia & Timings dos Cut-ins (`1x` base · `2x` divide por `2` · `Instantâneo` pula direto ao estado final):**
   - **Combo Duplo Nomeado (`1150ms` em `1x`):**
     1. `0–350ms`: faixa diagonal dupla entrando pelas bordas com os `2` retratos `160×160` (`heroi-<spriteVarianteId>.png`), paleta assinatura da dupla e título Felino *(ou badge + micro-subtítulo na Lente Humana)* + fundo escurecido (`opacity: 0.45`);
@@ -185,6 +186,40 @@ Para criar espetáculo inesquecível **sem destruir o ritmo rápido** (duração
   - **`12` (Direção de Áudio):** catálogo fechado de `20` SFX de combate/VFX com timestamps exatos + regra de supressão da fanfarra de vitória no Ato V.
   - **`15` (QA/POO):** testes Vitest para `CatalogoCombos` (simetria `(A,B)===(B,A)` e fallback), metadados opcionais em `EventoCombate` (`iniciadorComboId`, `comboId`, `absorvidoPorTampa`, `quebrouEscudo`) e `SequenciadorCombate` em modo `"instantaneo"`.
 
+### 3.5 Frente L4 Concluída — Catálogo Oficial dos `18` Spritesheets de VFX Pixel Art 32-bit (`104` Frames) & Contrato de Integração
+
+- **Direção & Especificação Fechada (`public/assets/vfx/` · chave isolada `"vfx"` em `public/assets/manifest.json`):**
+  - Produzidos no Google Flow (`Nano Banana 2.1`, `16:9`, `x2`, **`0 créditos`**), recortados com detecção de calhas em Python + Pillow, descontaminados em `RGBA` (`0/255`, **`0` pixels magenta residuais**, **`0` células vazias** nas `104` células, `2,69 MB` totais) e validados visualmente em pranchas `2× NEAREST` e composites `1:1` sobre os `5` cenários de batalha reimaginados (Dia, Noite e Chefe VIP).
+  - **Resoluções & Escala:** `128×128` (`4f`, `512×128`) para impacto básico/projétil em loop · `192×192` (`6f`, `1152×192`) para Especiais dos `6` Jobs, Crítico e os `6` Combos Duplos · `256×256` (`6f`, `1536×256`) para os `2` Especiais VIP de Don Bigode e a nuvem *All-Out* de `combo_final_quarteirao` — todos renderizados com o mesmo `--stage-scale = stageWidth / 1280` dos sprites (`image-rendering: pixelated`) e `blendMode: "normal"` para nitidez idêntica no Dia e na Noite.
+  - **Âncoras, Espelhamento & Integração (`SequenciadorCombate` + `AssetResolver`):**
+    - `center`: centro do torso do alvo (`baselineY - spriteCellHeight * 0.45`, escalando automaticamente para heróis `160×160` e Don Bigode `256×256`);
+    - `bottom_center`: alinhado ao `baselineY` do alvo (`vfx-esp-mago`, `vfx-esp-sacerdote`, `vfx-combo-cavaleiro-fortaleza`);
+    - `projetil`: interpola do ator até o centro do alvo em `travelMs: 220` (`vfx-proj-lata-sonica`, loop `4f`, seguido de `vfx-esp-fortaleza` no impacto);
+    - `mirrorOnSquadB: true`: espelha via `scaleX(-1)` quando o atacante pertence ao Esquadrão B;
+    - `impactFrame` *(0-indexed)*: frame exato congelado durante o *hitstop* (`50–150ms`) e usado sob `prefers-reduced-motion` com fade suave `180ms`; em `vfx-combo-final-quarteirao`, `boilLoopFrames: [1, 2, 3, 4]` fervilham entre `500–1050ms` culminando no estouro KO `impactFrame: 5` em `t=1050ms`;
+    - **`AssetResolver` (`13`):** adicionar helper `obterUrlVfx(vfxId)` usando `import.meta.env.BASE_URL` (compatível com `/bolas-de-pelo/` no GitHub Pages) e suporte a `VelocidadeAnimacao` (`1x` `fps` nativo · `2x` dobra `fps` · `"instantaneo"` pula o strip).
+
+| # | `vfxId` (`public/assets/vfx/<id>.png`) | Categoria / Vínculo | Strip (`W×H`) | Célula × Frames | `fps` | `impactFrame` | Âncora | Espelha Esq. B | `sfxSync` |
+| :-: | :--- | :--- | :---: | :---: | :-: | :-: | :---: | :-: | :--- |
+| **1** | `vfx-esp-guerreiro` | `guerreiro_luz_poste` (*Corte da Espinha Sagrada*) | `1152×192` | `192×192 × 6f` | `14` | `2` | `center` | Sim | `sfx_especial_corte` |
+| **2** | `vfx-proj-lata-sonica` | `fortaleza_lata` (*Projétil Lata Sônica* · `travelMs: 220`) | `512×128` | `128×128 × 4f` *(loop)* | `16` | — | `projetil` | Sim | `sfx_especial_lata_sonica` |
+| **3** | `vfx-esp-fortaleza` | `fortaleza_lata` (*Explosão Clang / Revirar a Lixeira*) | `1152×192` | `192×192 × 6f` | `14` | `2` | `center` | Sim | `sfx_especial_lata_sonica` |
+| **4** | `vfx-esp-ninja` | `ninja_telhado` (*Emboscada do Telhado*) | `1152×192` | `192×192 × 6f` | `16` | `2` | `center` | Sim | `sfx_especial_corte` |
+| **5** | `vfx-esp-cavaleiro` | `cavaleiro_sombrio_beco` (*Mordida Carmesim*) | `1152×192` | `192×192 × 6f` | `14` | `2` | `center` | Sim | `sfx_especial_corte` |
+| **6** | `vfx-esp-mago` | `mago_negro_caldeirao` (*Sexta-Feira 13*) | `1152×192` | `192×192 × 6f` | `13` | `2` | `bottom_center` | Não | `sfx_especial_magia` |
+| **7** | `vfx-esp-sacerdote` | `sacerdote_sache` (*Bênção do Sachê / Miar Sagrado*) | `1152×192` | `192×192 × 6f` | `13` | `2` | `bottom_center` | Não | `sfx_cura_sache` |
+| **8** | `vfx-boss-miado-f1` | `don-bigode` F1 (*Miado do Chefão*) | `1536×256` | `256×256 × 6f` | `13` | `2` | `center` | Sim | `sfx_miado_chefao` |
+| **9** | `vfx-boss-miado-f2` | `don-bigode-fase2` F2 (*Miado do Rei Furioso*) | `1536×256` | `256×256 × 6f` | `14` | `2` | `center` | Sim | `sfx_miado_rei_furioso` |
+| **10** | `vfx-impacto-garra` | `ATAQUE` básico | `512×128` | `128×128 × 4f` | `16` | `1` | `center` | Sim | `sfx_ataque_arranhao` |
+| **11** | `vfx-impacto-critico` | `CRITICO` + *Pulo em Bando* padrão | `1152×192` | `192×192 × 6f` | `16` | `2` | `center` | Sim | `sfx_critico_impacto` |
+| **12** | `vfx-combo-guerreiro-ninja` | `combo_guerreiro_ninja` (*Corte Sombra do Poste*) | `1152×192` | `192×192 × 6f` | `15` | `3` | `center` | Sim | `sfx_combo_impacto` |
+| **13** | `vfx-combo-guerreiro-fortaleza` | `combo_guerreiro_fortaleza` (*Bari-Lata Heroica*) | `1152×192` | `192×192 × 6f` | `15` | `3` | `center` | Sim | `sfx_combo_impacto` |
+| **14** | `vfx-combo-cavaleiro-ninja` | `combo_cavaleiro_ninja` (*Frenesi do Beco Escuro*) | `1152×192` | `192×192 × 6f` | `16` | `3` | `center` | Sim | `sfx_combo_impacto` |
+| **15** | `vfx-combo-cavaleiro-fortaleza` | `combo_cavaleiro_fortaleza` (*Demolição da Caçamba*) | `1152×192` | `192×192 × 6f` | `14` | `2` | `bottom_center` | Sim | `sfx_combo_impacto` |
+| **16** | `vfx-combo-mago-sacerdote` | `combo_mago_sacerdote` (*Eclipse do Sachê*) | `1152×192` | `192×192 × 6f` | `14` | `3` | `center` | Não | `sfx_combo_impacto` |
+| **17** | `vfx-combo-mago-ninja` | `combo_mago_ninja` (*Agouro das Telhas*) | `1152×192` | `192×192 × 6f` | `15` | `3` | `center` | Sim | `sfx_combo_impacto` |
+| **18** | `vfx-combo-final-quarteirao` | `combo_final_quarteirao` (*Patada Suprema do Quarteirão* · `boilLoopFrames: [1..4]`) | `1536×256` | `256×256 × 6f` | `11` | `5` | `center` | Não | `sfx_combo_final_fanfarra` |
+
 ---
 
 ## 4. Contratos Que Este Módulo Consome e Produz
@@ -210,14 +245,14 @@ Para criar espetáculo inesquecível **sem destruir o ritmo rápido** (duração
 
 > Aberta porque os spritesheets `640×640` animam a pose `special` no atacante, mas delegar 100% dos projéteis e explosões sobre o alvo a polígonos `<svg>` inline pareceria "vetor de navegador" sobre os cenários e personagens 32-bit Hi-Bit. Pasta dedicada: `public/assets/vfx/` (nova chave `"vfx"` em `public/assets/manifest.json`).
 
-- [ ] **Passo L4.1 — Spec Técnico dos Spritesheets de VFX Pixel Art 32-bit:** definir grade e resolução padrão dos efeitos animados (ex.: tiras horizontais `4–6` frames em `128×128` / `192×192` / `256×256` RGBA transparente, `image-rendering: pixelated`) integrados ao `SequenciadorCombate`.
-- [ ] **Passo L4.2 — Produção dos VFX dos `6` Especiais dos Jobs + `2` Especiais VIP de Don Bigode:** gerar as artes pixel art de impacto/projétil (*Facho + Corte da Espinha Sagrada*, *Lata Sônica giratória + Explosão Clang*, *Bomba de Fumaça + Corte X Ninja*, *Mandíbula/Rasgo Carmesim*, *Feixe Celestial Bênção do Sachê / Miar Sagrado*, *Explosão Arcana Sexta-Feira 13*, *Onda Imperial Miado do Chefão* F1 e *Rasgo Colossal Miado do Rei Furioso* F2).
-- [ ] **Passo L4.3 — Produção dos Impactos Básicos, `6` Combos Duplos & *Patada Suprema do Quarteirão* (`combo_final_quarteirao`):** gerar risco de garra básico/crítico, explosões combinadas/assinaturas de combo e a nuvem de poeira pixelada cartoon estilo *All-Out* do golpe letal em Don Bigode, registrando tudo como `"final"` em `public/assets/manifest.json`.
+- [x] **Passo L4.1 — Spec Técnico dos Spritesheets de VFX Pixel Art 32-bit:** fechado em `3.2` e `3.5` (`18` tiras horizontais `N×1` RGBA `0/255` em `128×128`, `192×192` e `256×256`, `blendMode: "normal"`, âncoras `center`/`bottom_center`/`projetil`, `mirrorOnSquadB`, `impactFrame` no *hitstop*, teto `≤ 80` partículas preservado e `prefers-reduced-motion`).
+- [x] **Passo L4.2 — Produção dos VFX dos `6` Especiais dos Jobs + `2` Especiais VIP de Don Bigode:** concluído e aprovado (`9/9` PNGs · `52` frames: `vfx-esp-guerreiro`, `vfx-proj-lata-sonica`, `vfx-esp-fortaleza`, `vfx-esp-ninja`, `vfx-esp-cavaleiro`, `vfx-esp-mago`, `vfx-esp-sacerdote`, `vfx-boss-miado-f1` e `vfx-boss-miado-f2`), validados em `2× NEAREST` e composites `1:1` (Dia, Noite e Chefe VIP).
+- [x] **Passo L4.3 — Produção dos Impactos Básicos, `6` Combos Duplos & *Patada Suprema do Quarteirão* (`combo_final_quarteirao`):** concluído e aprovado (`9/9` PNGs · `52` frames: `vfx-impacto-garra`, `vfx-impacto-critico`, os `6` `vfx-combo-*` nomeados e a nuvem cartoon *All-Out* `vfx-combo-final-quarteirao`), promovidos como `"final"` em `public/assets/vfx/` + chave isolada `"vfx"` em `public/assets/manifest.json` (`152/152` auditados com `0` erros, `0` órfãos e `0` magenta residual).
 
 ---
 
 ## 6. Critério de Pronto (DoD)
 
-- [x] Tabela de timings (ms), cut-ins, partículas e combos nomeados documentada.
+- [x] Tabela de timings (ms), cut-ins, partículas, combos nomeados e `18/18` spritesheets RGBA `"final"` (`104` frames) da Frente L4 documentados e registrados em `public/assets/manifest.json`.
 - [x] Sincronização garantida com `01-sistema-batalha.md`, `09-tela-batalha.md` e `12-direcao-audio.md`.
 - [x] Status atualizado para `APROVADO` em `00-INDICE-MESTRE.md`.
