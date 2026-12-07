@@ -1,0 +1,726 @@
+/* ============================================================================
+ * Bolas de Pelo: Guerra dos Becos — Arena Tática 2×2 & VFX (Módulos 09 & 10)
+ * Desktop >= 1280×720: 100vh zero-scroll (68px Topo + Palco 16:9 + 148px Dock).
+ * Regras críticas preservadas:
+ *  - .boss-vip-hp-bar limitada a max-width: 560px centralizada;
+ *  - Micro-HUD de slot 0 (superior y=0.79) ancorado ACIMA da cabeça do sprite;
+ *  - Micro-HUD de slot 1 / solo ancorado ABAIXO dos pés (baselineY);
+ *  - scaleX(-1) SOMENTE no sprite do Esquadrão B (jamais no Micro-HUD);
+ *  - z-index dos pins de arenaElementos sobe quando modo-explorar está ativo.
+ * ============================================================================ */
+
+.batalha-shell {
+  height: 100vh;
+  max-height: 100vh;
+  display: grid;
+  grid-template-rows: var(--battle-topbar-height) minmax(0, 1fr) var(--battle-dock-height);
+  overflow: hidden;
+  background-color: #100e18;
+}
+
+/* --- Faixa 1: Topo (68px) --- */
+.batalha-topo {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: 0.65rem;
+  padding: 0 0.85rem;
+  background-color: var(--surface-hud-overlay);
+  color: var(--surface-hud-text);
+  border-bottom: 2px solid var(--gold-jrpg-dark-bg);
+  z-index: var(--z-topbar);
+}
+
+.timeline-strip {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  overflow: hidden;
+}
+
+.timeline-slot {
+  position: relative;
+  width: 40px;
+  height: 40px;
+  flex-shrink: 0;
+  border-radius: 4px;
+  border: 2px solid var(--heal);
+  background-color: #1d1829;
+  overflow: hidden;
+  transition: transform 160ms ease, border-color 160ms ease;
+}
+
+.timeline-slot--inimigo {
+  border-color: var(--danger);
+}
+
+.timeline-slot--ativo {
+  width: 50px;
+  height: 50px;
+  border-width: 3px;
+  border-color: var(--gold-jrpg-dark-bg);
+  box-shadow: 0 0 12px rgba(245, 185, 66, 0.55);
+}
+
+.batalha-centro-status {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.2rem;
+}
+
+.batalha-status-pills {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+.hora-racao-badge {
+  color: #1d140c;
+  background-color: var(--fury);
+  border-color: #fde68a;
+  animation: pulse-soft 1.4s ease-in-out infinite;
+}
+
+/* Faixa Hotseat não-bloqueante (J1–J4) */
+.hotseat-strip {
+  --cor-jogador: var(--player-j1);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.1rem 0.65rem;
+  border-radius: var(--radius-pill);
+  background-color: var(--cor-jogador);
+  color: #14121f;
+  font-family: var(--font-display);
+  font-size: 0.68rem;
+  font-weight: 700;
+  box-shadow: 0 0 10px rgba(0, 0, 0, 0.35);
+}
+
+.hotseat-strip[data-ctrl="jogador_1"] { --cor-jogador: var(--player-j1); }
+.hotseat-strip[data-ctrl="jogador_2"] { --cor-jogador: var(--player-j2); color: #ffffff; }
+.hotseat-strip[data-ctrl="jogador_3"] { --cor-jogador: var(--player-j3); }
+.hotseat-strip[data-ctrl="jogador_4"] { --cor-jogador: var(--player-j4); color: #ffffff; }
+
+.batalha-topo-controles {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.35rem;
+}
+
+/* --- Faixa 2: Palco 16:9 --- */
+.batalha-palco-viewport {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: radial-gradient(circle at center, #252038 0%, #0d0b14 100%);
+}
+
+.arena-stage {
+  position: relative;
+  width: min(100%, calc((100vh - var(--battle-topbar-height) - var(--battle-dock-height)) * 16 / 9));
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  background-color: #161321;
+  box-shadow: 0 12px 36px rgba(0, 0, 0, 0.6);
+  transform-origin: center center;
+}
+
+.arena-bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  z-index: 1;
+}
+
+/* Filtro Dia ↔ Noite (Módulo 10 · 650ms / 550ms) */
+.arena-filtro-periodo {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  pointer-events: none;
+  background: transparent;
+  transition: background var(--transition-periodo), opacity var(--transition-periodo);
+}
+
+.arena-stage[data-periodo="noite"] .arena-filtro-periodo {
+  background:
+    radial-gradient(circle at 22% 28%, rgba(255, 210, 120, 0.14) 0%, transparent 40%),
+    radial-gradient(circle at 78% 26%, rgba(167, 139, 250, 0.14) 0%, transparent 42%),
+    linear-gradient(180deg, rgba(16, 20, 54, 0.48) 0%, rgba(18, 28, 62, 0.34) 100%);
+}
+
+.arena-stage[data-periodo="dia"] .arena-filtro-periodo {
+  background: linear-gradient(155deg, rgba(255, 240, 195, 0.12) 0%, transparent 48%);
+}
+
+/* Moldura ambiental da Lente Humana ("Janela do Vizinho") */
+.arena-moldura-humana {
+  position: absolute;
+  inset: 0;
+  z-index: var(--z-arena-overlay);
+  pointer-events: none;
+  opacity: 0;
+  border: 10px solid rgba(246, 236, 218, 0.72);
+  box-shadow:
+    inset 0 0 0 3px rgba(138, 114, 88, 0.65),
+    inset 0 0 36px rgba(45, 32, 20, 0.25);
+  transition: opacity var(--transition-lente);
+}
+
+html[data-lente="humana"] .arena-moldura-humana {
+  opacity: 1;
+}
+
+/* Barra de HP VIP de Don Bigode (max-width: 560px centralizada!) */
+.boss-vip-hp-bar {
+  position: absolute;
+  top: 10px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: var(--z-arena-overlay);
+  width: min(560px, 68%);
+  max-width: 560px;
+  padding: 0.36rem 0.65rem;
+  background-color: rgba(20, 12, 34, 0.9);
+  color: #f9f3e8;
+  border: 2px solid var(--gold-jrpg-dark-bg);
+  border-radius: var(--radius-janela);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.55);
+}
+
+.boss-vip-hp-bar--fase2 {
+  border-color: var(--faccao-boss-vip);
+  box-shadow:
+    inset 0 0 0 1px var(--faccao-boss-vip-glow),
+    0 0 22px rgba(124, 58, 237, 0.65);
+}
+
+.boss-vip-hp-bar__track {
+  position: relative;
+  height: 12px;
+  margin-top: 0.2rem;
+  border-radius: 3px;
+  background-color: rgba(255, 255, 255, 0.14);
+  overflow: visible;
+  border: 1px solid rgba(245, 197, 66, 0.5);
+}
+
+.boss-vip-hp-bar__fill {
+  height: 100%;
+  background: linear-gradient(90deg, #b83b5e 0%, #e04f5f 55%, #f5b942 100%);
+  transition: width 260ms ease;
+}
+
+.boss-vip-hp-bar__selo-50 {
+  position: absolute;
+  left: 50%;
+  top: -3px;
+  bottom: -3px;
+  width: 4px;
+  transform: translateX(-50%);
+  background-color: var(--faccao-boss-vip-glow);
+  box-shadow: 0 0 6px var(--faccao-boss-vip-glow);
+}
+
+.boss-vip-hp-bar__selo-50.quebrado {
+  opacity: 0;
+  transform: translateX(-50%) scale(2.2) rotate(35deg);
+  transition: opacity 280ms ease, transform 280ms ease;
+}
+
+/* Pins dos elementos interativos de cenário */
+.arena-elementos-layer {
+  position: absolute;
+  inset: 0;
+  z-index: var(--z-arena-elements);
+  pointer-events: none;
+}
+
+.arena-stage.modo-explorar .arena-elementos-layer {
+  z-index: var(--z-arena-elements-active);
+}
+
+.arena-pin {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  pointer-events: auto;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 3px 5px;
+  border-radius: 6px;
+  background-color: rgba(24, 18, 30, 0.82);
+  color: #f9f3e8;
+  border: 2px solid rgba(245, 185, 66, 0.65);
+  transition: transform 140ms ease, box-shadow 140ms ease, opacity 140ms ease;
+}
+
+.arena-pin:hover {
+  transform: translate(-50%, -54%) scale(1.08);
+  border-color: var(--gold-jrpg-dark-bg);
+}
+
+.arena-pin--pulsando {
+  border-color: var(--gold-jrpg-dark-bg);
+  box-shadow: 0 0 14px rgba(245, 185, 66, 0.85);
+  animation: pulse-soft 1s ease-in-out infinite;
+}
+
+.arena-pin--indisponivel {
+  opacity: 0.5;
+  border-style: dashed;
+}
+
+/* --- Unidades / Sprites ancorados em baselineY --- */
+.arena-unit {
+  position: absolute;
+  transform: translate(-50%, 0);
+  pointer-events: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.arena-sprite-wrap {
+  position: relative;
+  transform-origin: center bottom;
+  transition: transform 220ms ease, filter 160ms ease;
+}
+
+.arena-sprite-wrap--espelhado .arena-sprite-canvas,
+.arena-sprite-wrap--espelhado .arena-sprite-el {
+  transform: scaleX(-1);
+}
+
+.arena-unit__anel-ativo {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  width: calc(96px * var(--stage-scale));
+  height: calc(22px * var(--stage-scale));
+  transform: translate(-50%, 35%);
+  border-radius: 50%;
+  border: 3px solid var(--anel-cor, var(--gold-jrpg-dark-bg));
+  background: radial-gradient(circle, rgba(245, 185, 66, 0.28) 0%, transparent 72%);
+  pointer-events: none;
+}
+
+.arena-unit.alvo-valido .arena-sprite-wrap {
+  filter: drop-shadow(0 0 8px rgba(245, 185, 66, 0.9));
+  cursor: pointer;
+}
+
+.arena-unit.alvo-aliado-valido .arena-sprite-wrap {
+  filter: drop-shadow(0 0 8px rgba(52, 199, 123, 0.95));
+  cursor: pointer;
+}
+
+.arena-unit.alvo-coberto .arena-sprite-wrap {
+  opacity: 0.68;
+}
+
+.arena-unit.estado-defeated .arena-sprite-wrap {
+  transform: rotate(-14deg) translateY(8%);
+  filter: grayscale(45%) brightness(0.82);
+}
+
+.arena-unit.estado-victory .arena-sprite-wrap {
+  animation: victory-bounce 0.65s ease-in-out infinite;
+}
+
+@keyframes victory-bounce {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-6px); }
+}
+
+/* Hit-flash CSS sobre hurt limpo (Módulo 10 · 0–60ms branco → 60–140ms vermelho) */
+.arena-sprite-wrap.vfx-hit-flash {
+  animation: hit-flash 140ms steps(2, end);
+}
+
+@keyframes hit-flash {
+  0%, 42% { filter: brightness(2.8) saturate(0); }
+  43%, 100% { filter: sepia(1) hue-rotate(-50deg) saturate(4); }
+}
+
+.arena-sprite-wrap.vfx-peso-pesado {
+  animation: peso-pesado 280ms ease-out;
+}
+
+@keyframes peso-pesado {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-6px); }
+  65% { transform: translateX(4px); }
+}
+
+.arena-sprite-wrap.vfx-susto {
+  animation: susto-pulo 420ms ease-out;
+}
+
+@keyframes susto-pulo {
+  0%, 100% { transform: translateY(0); }
+  35% { transform: translateY(-22px); }
+}
+
+.arena-sprite-wrap.vfx-esquiva {
+  animation: esquiva-salto 340ms ease-out;
+}
+
+@keyframes esquiva-salto {
+  0%, 100% { transform: translateX(0); opacity: 1; }
+  45% { transform: translateX(-18px); opacity: 0.45; }
+}
+
+/* --- Micro-HUD por gato (jamais espelhado!) --- */
+.micro-hud {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  width: max(92px, calc(116px * var(--stage-scale)));
+  padding: 3px 5px;
+  border-radius: 4px;
+  background-color: rgba(20, 16, 28, 0.88);
+  color: #f9f3e8;
+  border: 1px solid rgba(245, 185, 66, 0.5);
+  font-size: 0.68rem;
+  line-height: 1.15;
+  pointer-events: auto;
+  z-index: var(--z-arena-hud);
+}
+
+/* Slot 0 (fileira superior y=0.79) → ACIMA da cabeça do sprite */
+.micro-hud--acima {
+  bottom: calc(100% + 4px);
+}
+
+/* Slot 1 / Solo (fileira frontal y=0.85..0.92) → ABAIXO dos pés */
+.micro-hud--abaixo {
+  top: calc(100% + 2px);
+}
+
+.micro-hud__hp-track {
+  height: 6px;
+  border-radius: 2px;
+  background-color: rgba(255, 255, 255, 0.16);
+  overflow: hidden;
+  margin: 2px 0;
+}
+
+.micro-hud__hp-fill {
+  height: 100%;
+  background-color: var(--heal);
+  transition: width 220ms ease, background-color 220ms ease;
+}
+
+.micro-hud__hp-fill--medio { background-color: var(--claw); }
+.micro-hud__hp-fill--baixo { background-color: var(--danger); }
+
+.micro-hud__pips {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  flex-wrap: wrap;
+}
+
+.micro-hud__chips {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  margin-top: 2px;
+  flex-wrap: wrap;
+}
+
+/* --- Canvas 2D VFX Overlay (strips RGBA + <= 80 partículas) --- */
+.arena-vfx-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: var(--z-arena-canvas);
+  pointer-events: none;
+}
+
+/* --- Screen-Shake (3 níveis · escalado por --shake-amp em reduced-motion) --- */
+.arena-stage.shake-micro { animation: shake-micro 120ms linear; }
+.arena-stage.shake-medio { animation: shake-medio 200ms linear; }
+.arena-stage.shake-pesado { animation: shake-pesado 320ms linear; }
+
+@keyframes shake-micro {
+  0%, 100% { transform: translate(0, 0); }
+  25% { transform: translate(calc(-2px * var(--shake-amp)), calc(1px * var(--shake-amp))); }
+  75% { transform: translate(calc(2px * var(--shake-amp)), calc(-1px * var(--shake-amp))); }
+}
+
+@keyframes shake-medio {
+  0%, 100% { transform: translate(0, 0); }
+  20% { transform: translate(calc(-5px * var(--shake-amp)), calc(3px * var(--shake-amp))); }
+  45% { transform: translate(calc(5px * var(--shake-amp)), calc(-3px * var(--shake-amp))); }
+  70% { transform: translate(calc(-3px * var(--shake-amp)), calc(-2px * var(--shake-amp))); }
+}
+
+@keyframes shake-pesado {
+  0%, 100% { transform: translate(0, 0); }
+  15% { transform: translate(calc(-9px * var(--shake-amp)), calc(5px * var(--shake-amp))); }
+  35% { transform: translate(calc(9px * var(--shake-amp)), calc(-6px * var(--shake-amp))); }
+  55% { transform: translate(calc(-7px * var(--shake-amp)), calc(-4px * var(--shake-amp))); }
+  80% { transform: translate(calc(5px * var(--shake-amp)), calc(3px * var(--shake-amp))); }
+}
+
+/* --- Cut-in Layer (Combos Duplos & All-Out Attack) --- */
+.arena-cutin-layer {
+  position: absolute;
+  inset: 0;
+  z-index: var(--z-arena-cutin);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.cutin-banner {
+  position: relative;
+  width: 100%;
+  padding: 0.85rem 1.5rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.45rem;
+  background: linear-gradient(
+    112deg,
+    var(--cutin-c1, #f5c542) 0%,
+    rgba(20, 14, 34, 0.94) 30%,
+    rgba(20, 14, 34, 0.94) 70%,
+    var(--cutin-c2, #1e3a8a) 100%
+  );
+  border-top: 4px solid #fff3c4;
+  border-bottom: 4px solid #fff3c4;
+  clip-path: polygon(0 8%, 100% 0, 100% 92%, 0 100%);
+  box-shadow: 0 12px 36px rgba(0, 0, 0, 0.72);
+  pointer-events: auto;
+  animation: cutin-slide 220ms cubic-bezier(0.2, 0.9, 0.25, 1);
+}
+
+.cutin-banner__portraits {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+}
+
+.cutin-banner__portrait {
+  width: 104px;
+  height: 104px;
+  border: 3px solid #fff3c4;
+  background-color: rgba(16, 12, 26, 0.85);
+  object-fit: contain;
+  transform: skewX(-8deg);
+}
+
+.cutin-banner__titulo {
+  font-family: var(--font-display);
+  font-size: clamp(1rem, 2.4vw, 1.55rem);
+  color: #fff3c4;
+  text-shadow: 0 3px 0 #1c1026;
+  text-align: center;
+}
+
+.cutin-banner__subtitulo {
+  font-size: 0.82rem;
+  color: #f4f1ea;
+  text-align: center;
+}
+
+@keyframes cutin-slide {
+  from { opacity: 0; transform: scaleY(0.25) translateX(-12%); }
+  to { opacity: 1; transform: scaleY(1) translateX(0); }
+}
+
+/* Flash de tela (Fase 2 Don Bigode / Finisher) */
+.arena-flash-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: calc(var(--z-arena-cutin) + 5);
+  pointer-events: none;
+  animation: arena-flash 260ms ease-out forwards;
+}
+
+@keyframes arena-flash {
+  0% { opacity: 0.85; }
+  100% { opacity: 0; }
+}
+
+/* Números flutuantes & Bark Lines (~2,2s não-bloqueantes) */
+.vfx-popup {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  z-index: var(--z-arena-overlay);
+  pointer-events: none;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 1.05rem;
+  color: #ffffff;
+  text-shadow:
+    -2px -2px 0 #14101c,
+    2px -2px 0 #14101c,
+    -2px 2px 0 #14101c,
+    2px 2px 0 #14101c;
+  animation: popup-rise 780ms ease-out forwards;
+}
+
+.vfx-popup--critico { font-size: 1.38rem; color: var(--gold-jrpg-dark-bg); }
+.vfx-popup--cura { color: var(--heal); }
+.vfx-popup--sangramento { color: var(--danger); }
+.vfx-popup--garra { color: var(--ciano-luar); font-size: 0.88rem; }
+
+@keyframes popup-rise {
+  0% { opacity: 0; transform: translate(-50%, -10%) scale(0.7); }
+  18% { opacity: 1; transform: translate(-50%, -65%) scale(1.12); }
+  100% { opacity: 0; transform: translate(-50%, -145%) scale(0.95); }
+}
+
+.bark-line-float {
+  position: absolute;
+  transform: translate(-50%, -100%);
+  z-index: var(--z-arena-overlay);
+  max-width: 260px;
+  padding: 0.28rem 0.58rem;
+  border-radius: 6px;
+  background-color: rgba(20, 16, 28, 0.92);
+  color: #fff3c4;
+  border: 2px solid var(--gold-jrpg-dark-bg);
+  font-size: 0.76rem;
+  font-weight: 700;
+  text-align: center;
+  pointer-events: none;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45);
+}
+
+/* Radar do Bairro & Vizinhança */
+.radar-drawer {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  z-index: var(--z-arena-overlay);
+  max-width: 270px;
+  padding: 0.45rem 0.65rem;
+  font-size: 0.76rem;
+}
+
+.vizinhanca-corner {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  z-index: var(--z-arena-overlay);
+}
+
+.battle-tooltip {
+  position: fixed;
+  z-index: var(--z-tooltip);
+  max-width: 280px;
+  padding: 0.65rem;
+  pointer-events: none;
+  font-size: 0.78rem;
+}
+
+/* --- Faixa 3: Rodapé (Dock 66% + Log Dual 34%) --- */
+.batalha-rodape {
+  display: grid;
+  grid-template-columns: minmax(0, 1.95fr) minmax(0, 1fr);
+  gap: 0.65rem;
+  padding: 0.5rem 0.85rem;
+  background-color: var(--surface-panel);
+  border-top: 3px solid var(--border-jrpg);
+  overflow: hidden;
+}
+
+.dock-comandos {
+  display: grid;
+  grid-template-columns: 205px minmax(0, 1fr);
+  gap: 0.65rem;
+  align-items: center;
+  min-width: 0;
+}
+
+.dock-acoes-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.42rem;
+}
+
+.log-dual {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  overflow-y: auto;
+  padding: 0.4rem 0.55rem;
+  border-radius: var(--radius-btn);
+  background-color: var(--surface-muted);
+  border: 1px solid var(--border-subtle);
+  font-size: 0.78rem;
+  gap: 0.28rem;
+}
+
+@keyframes pulse-soft {
+  0%, 100% { filter: brightness(1); }
+  50% { filter: brightness(1.18); }
+}
+
+/* --- Responsividade da Arena (Módulo 09 · 3.4) --- */
+@media (max-width: 1279px) {
+  .batalha-topo {
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    padding: 0 0.5rem;
+  }
+
+  .dock-comandos {
+    grid-template-columns: 168px minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 767px) {
+  .batalha-shell {
+    height: auto;
+    min-height: 100vh;
+    max-height: none;
+    grid-template-rows: auto auto 1fr;
+    overflow-y: auto;
+  }
+
+  .batalha-topo {
+    grid-template-columns: 1fr;
+    padding: 0.45rem;
+    gap: 0.35rem;
+  }
+
+  .arena-stage {
+    width: 100%;
+  }
+
+  .batalha-rodape {
+    grid-template-columns: 1fr;
+    overflow: visible;
+  }
+
+  .dock-comandos {
+    grid-template-columns: 1fr;
+  }
+
+  .dock-acoes-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .boss-vip-hp-bar {
+    width: 92%;
+  }
+}

@@ -1,0 +1,52 @@
+export { AudioService, type OpcoesAudioService } from "./AudioService";
+export { AudioServiceNulo } from "./AudioServiceNulo";
+export type {
+  CamadaEspecialBgm,
+  CanalMelodicoBgm,
+  CanalPercussaoBgm,
+  ClimaMusicalMinigame,
+  CodigoBgm,
+  CodigoSfx,
+  EstadoAudioSnapshot,
+  FormaOndaSynth,
+  IControladorAudio,
+  ModoDuckingBgm,
+  ModoParadaBgm,
+  ModulacaoPeriodoBgm,
+  OpcoesTocarBgm,
+  OpcoesTocarSfx,
+  PartituraBgm,
+  PerfilVozNpc,
+  PreferenciasAudio,
+  PrioridadeSfx,
+  ReceitaSfx,
+  ReceitaVozNpc,
+  SegmentoToneSfx,
+  TipoPercussaoStep,
+  VelocidadeAudio,
+} from "./AudioTypes";
+export {
+  BONUS_BPM_HORA_DA_RACAO_PERCENT,
+  calcularDuracaoLoopSegundos,
+  CATALOGO_BGM,
+  CATALOGO_SFX,
+  CODIGOS_BGM,
+  CODIGOS_SFX,
+  ehCodigoBgm,
+  ehCodigoSfx,
+  MAPA_CLIMA_PARA_BGM,
+  MAPA_VOZES_NPC,
+  midiParaHz,
+  obterPerfilVozNpc,
+  PASSOS_POR_COMPASSO,
+  PERFIS_VOZ_RECEITA,
+  PESO_PRIORIDADE_SFX,
+  resolverBgmPorClimaMinigame,
+} from "./CatalogoAudio";
+export { SequenciadorBgm } from "./SequenciadorBgm";
+export {
+  DEBOUNCE_BLIP_MS,
+  DEBOUNCE_SFX_MS,
+  MAX_VOZES_SFX_SIMULTANEAS,
+  SintetizadorSfx,
+} from "./SintetizadorSfx";

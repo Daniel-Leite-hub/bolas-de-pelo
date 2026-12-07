@@ -1,0 +1,160 @@
+/* ============================================================================
+ * Bolas de Pelo: Guerra dos Becos — Design System Tokens (Módulo 13 · 3.1)
+ * Dois eixos independentes no <html>:
+ *   - data-periodo="dia" | "noite"    (Atmosfera: Tarde de Sol × Madrugada)
+ *   - data-lente="felina" | "humana"  (Perspectiva: JRPG 32-bit × Bairro)
+ * Zero layout shift na troca de tema ou lente.
+ * Fontes locais (.woff2 em public/fonts/) são registradas via AssetResolver
+ * usando import.meta.env.BASE_URL (100% offline-first, sem CDN externa).
+ * ============================================================================ */
+
+:root {
+  /* Tipografia (offline-first) */
+  --font-display: "Silkscreen", "Trebuchet MS", "Segoe UI", sans-serif;
+  --font-body: "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, "Roboto", sans-serif;
+  --font-mono: ui-monospace, "Cascadia Mono", "Consolas", monospace;
+
+  /* Eixo 1 — Padrão Dia (Tarde de Sol · Pergaminho & Madeira Quente) */
+  --bg-dia: #f4e6cc;
+  --bg-noite: #14121f;
+  --bg-page: var(--bg-dia);
+  --bg-page-gradient: radial-gradient(circle at top, #fff5df 0%, #f4e6cc 58%, #e5cfa8 100%);
+  --surface-panel: #fbf3e4;
+  --surface-elevated: #fffaf0;
+  --surface-muted: #efe0c4;
+  --surface-hud-overlay: rgba(42, 31, 37, 0.9);
+  --surface-hud-text: #f9f3e8;
+  --surface-hud-muted: #d6c8b8;
+  --border-jrpg: #8a5d3b;
+  --border-jrpg-inner: #e6b85c;
+  --border-subtle: rgba(138, 93, 59, 0.28);
+  --text-primary: #261c17;
+  --text-secondary: #5e4b3f;
+  --text-on-accent: #1d140c;
+  --gold-jrpg: #d98a1c;
+  --gold-jrpg-dark-bg: #f5b942;
+  --folha-dia: #2f855a;
+  --ceu-dia: #2b7bb9;
+  --lilas-arcano: #a78bfa;
+  --ciano-luar: #67d8ef;
+  --shadow-panel: 0 8px 24px rgba(56, 36, 18, 0.18), 0 2px 0 rgba(138, 93, 59, 0.45);
+  --shadow-elevated: 0 16px 40px rgba(32, 20, 10, 0.32);
+
+  /* Eixo 2 — Padrão Lente Felina (Épico JRPG 32-bit) */
+  --radius-janela: 4px;
+  --radius-card: 6px;
+  --radius-btn: 4px;
+  --radius-pill: 999px;
+  --border-width-janela: 3px;
+  --panel-inner-ring: inset 0 0 0 1px var(--border-jrpg-inner);
+  --portrait-bg: #261f33;
+  --portrait-padding: 3px;
+
+  /* Combate, Status & Ranks (Módulos 01 / 03 / 10) */
+  --danger: #e04f5f;
+  --heal: #34c77b;
+  --shield: #4ea8de;
+  --debuff: #9b6bff;
+  --fury: #ff7b29;
+  --claw: #f7c948;
+  --rank-s: #f5b942;
+  --rank-a: #38bdf8;
+  --rank-b: #94a3b8;
+
+  /* 5 Molduras de Facção (Módulo 06) */
+  --faccao-aliado: #e8a838;
+  --faccao-imperio: #b83b5e;
+  --faccao-boss-vip: #7c3aed;
+  --faccao-boss-vip-glow: #f5c542;
+  --faccao-morador: #4caf7d;
+  --faccao-easter-egg: #38bdf8;
+
+  /* 4 Jogadores Hotseat (Módulos 02 / 09) */
+  --player-j1: #f5b942;
+  --player-j2: #3b9eff;
+  --player-j3: #34c77b;
+  --player-j4: #a855f7;
+
+  /* 6 Cores-Assinatura dos Jobs (Módulo 07) */
+  --job-guerreiro: #3b82f6;
+  --job-fortaleza: #d97706;
+  --job-fortaleza-aco: #94a3b8;
+  --job-ninja: #e11d48;
+  --job-cavaleiro: #9f1239;
+  --job-sacerdote: #14b8a6;
+  --job-mago: #8b5cf6;
+
+  /* Dimensões, Escala e Ritmo */
+  --topbar-height: 56px;
+  --battle-topbar-height: 68px;
+  --battle-dock-height: 148px;
+  --stage-scale: 1;
+  --shake-amp: 1;
+  --transition-lente: 260ms ease;
+  --transition-periodo: 580ms ease;
+
+  /* Camadas Z-Index Globais */
+  --z-base: 1;
+  --z-arena-elements: 40;
+  --z-arena-elements-active: 260;
+  --z-arena-hud: 140;
+  --z-arena-canvas: 220;
+  --z-arena-overlay: 280;
+  --z-arena-cutin: 340;
+  --z-tooltip: 420;
+  --z-topbar: 500;
+  --z-popover: 600;
+  --z-dialogue: 700;
+  --z-modal: 800;
+  --z-toast: 900;
+}
+
+/* --------------------------------------------------------------------------
+ * Eixo 1: Atmosfera Noite (Madrugada dos Telhados)
+ * -------------------------------------------------------------------------- */
+html[data-periodo="noite"] {
+  --bg-page: var(--bg-noite);
+  --bg-page-gradient: radial-gradient(circle at top, #272142 0%, #14121f 68%, #0d0b15 100%);
+  --surface-panel: #201c33;
+  --surface-elevated: #2a2442;
+  --surface-muted: #191529;
+  --surface-hud-overlay: rgba(20, 18, 31, 0.92);
+  --surface-hud-text: #f4f1ea;
+  --surface-hud-muted: #b9b2cc;
+  --border-jrpg: #4b4175;
+  --border-jrpg-inner: #f5b942;
+  --border-subtle: rgba(167, 139, 250, 0.24);
+  --text-primary: #f4f1ea;
+  --text-secondary: #b9b2cc;
+  --text-on-accent: #14121f;
+  --gold-jrpg: #f5b942;
+  --shadow-panel: 0 12px 30px rgba(0, 0, 0, 0.45), 0 2px 0 rgba(75, 65, 117, 0.55);
+  --shadow-elevated: 0 20px 48px rgba(0, 0, 0, 0.65);
+}
+
+/* --------------------------------------------------------------------------
+ * Eixo 2: Lente Humana (Cotidiano do Bairro · zero layout shift)
+ * -------------------------------------------------------------------------- */
+html[data-lente="humana"] {
+  --radius-janela: 12px;
+  --radius-card: 12px;
+  --radius-btn: 8px;
+  --surface-panel: #fdf8ef;
+  --surface-elevated: #ffffff;
+  --surface-muted: #f2e8d7;
+  --border-jrpg: #c7b49b;
+  --border-jrpg-inner: rgba(199, 180, 155, 0.55);
+  --panel-inner-ring: inset 0 1px 0 rgba(255, 255, 255, 0.75);
+  --portrait-bg: #fffdf9;
+  --portrait-padding: 5px;
+}
+
+html[data-periodo="noite"][data-lente="humana"] {
+  --surface-panel: #242332;
+  --surface-elevated: #2e2d40;
+  --surface-muted: #1b1a26;
+  --border-jrpg: #7d738f;
+  --border-jrpg-inner: rgba(244, 241, 234, 0.2);
+  --panel-inner-ring: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  --portrait-bg: #f5f0e6;
+}
