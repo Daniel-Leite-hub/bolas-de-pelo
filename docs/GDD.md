@@ -89,19 +89,20 @@ Cada um dos 5 terrenos da cidade combina regras passivas, perigos ambientais (co
   - **Linha do Tempo por Velocidade** (*Sora no Kiseki*), afetada por terrenos (ex.: Infantaria `-3` Velocidade no `PequenoCorrego`).
   - **Pulo em Bando:** ataque de apoio automático (`35%` do ataque, `1x` por aliado/rodada) do parceiro vivo na **mesma fileira** quando um aliado acerta Crítico ou Especial ofensivo.
   - **Hora da Ração:** tensão crescente (`+25%` dano cumulativo por rodada a partir da rodada `6` no 1v1 ou `8` em equipe), garantindo lutas sempre rápidas.
-  - **Relíquias Passivas (`PetiscoReliquia` — Draft 1 de 3 na Campanha):** *Sardinha Excalibur*, *Caixa de Papelão +1*, *Erva-de-Gato Proibida*, *Coleira de Guizo Silencioso*, *Tigela de Ouro da Dona Lurdes* e *Manual de Parkour do Telhado*.
-- **Os 4 Modos Principais (Offline-First + Prontos para Online):**
-  1. **Duelo de Muro (1v1 — obrigatório no edital):** terreno + Dia/Noite + Cenário, com opção **vs IA**, **2 Jogadores Local** ou **Simulação IA vs IA** (escolha de estratégias estilo *FFXII*).
-  2. **Campanha Épica — *A Jornada do Herói Felino* (5 Atos + Epílogo do Dono):**
-     - História em paródia melodramática de JRPG (caixas de diálogo curtas de 2–3 falas antes/depois de cada ato, com versão cotidiana hilária na **Lente Humana**).
-     - **Recrutamento Progressivo:** começa `2v2` (`RuaDasCasas`) → recruta o 3º aliado (`AreaGramada`, `3v3`) → recruta o 4º aliado (`TerrenoBaldio` e `PequenoCorrego`, `4v4`) → confronto final contra **Don Bigode (2 Fases)** + 2 guardas (`QuintalDoCachorro`).
-     - Draft de Relíquia + **Soneca no Muro** (`50%` HP perdido / revive caídos com `50%` + recarrega cargas) entre atos.
-     - **Epílogo do Dono:** no clímax da queda do "Rei Demônio", a porta da cozinha abre e o dono chama *"Psiu! Vem comer, a ração tá na tigela! Traz seu amigo gordinho aí também!"* — encerrando tudo em tom leve e divertido.
+  - **Relíquias Passivas (`PetiscoReliquia` — Draft 1 de 3 na Campanha e modo livre em Desafios/Multiplayer):** *Sardinha Excalibur*, *Caixa de Papelão +1*, *Erva-de-Gato Proibida*, *Coleira de Guizo Silencioso*, *Tigela de Ouro da Dona Lurdes* e *Manual de Parkour do Telhado* — gerenciáveis no menu **Formação 2×2 & Artefatos** (`F` / `I`).
+  - **6 Combos Duplos Nomeados (`CatalogoCombos`)** sobre *Pulo em Bando* + finisher *Patada Suprema do Quarteirão*.
+- **Os 4 Modos Principais + 6 Minigames (100% Offline-First · Dual Web & Windows 11):**
+  1. **Duelo de Muro (1v1 — obrigatório no edital):** terreno + Dia/Noite + Cenário, com opção **vs IA**, **2 Jogadores Local**, **Simulação IA vs IA** e **Luta Rápida Aleatória**.
+  2. **Campanha Épica — *A Jornada do Herói Felino* (Prólogo + Mapa-Múndi `2560×1440` + 5 Atos + 5 Causos + Epílogo):**
+     - Prólogo na Varanda (*Rei Ronrom I*) seguido do recrutamento inicial (`1 → 4` gatos) na **Taverna do Leite Morno** (*Dona Mimi*, com troca livre durante a exploração).
+     - Exploração top-down do bairro (`23` POIs, filinha `1→4`, barreiras progressivas, Viagem Rápida em `Tab`), **6 Minigames** gerando `BonusPreLuta` (slot único) e **5 Missões Secundárias (*Causos do Quarteirão*)**, incluindo a **Trégua de Chrono** (poupa a Infantaria aliada na Rodada 2 contra Don Bigode).
+     - Draft de Relíquia + **Soneca no Muro** (`50%`) entre atos + **Fuga pra Varanda** em derrota (sem Game Over punitivo).
+     - **Epílogo progressivo de Oncinha:** celebra o final feliz do macarrão com sardinha com falas extras conforme os Causos concluídos (`0` / `1–4` / `5/5` *Festa do Portão*) e créditos do elenco real de animais.
   3. **Desafios Táticos — *5 Provas do Beco* (Iniciante → Lendário):**
-     - 5 fases curadas (*1. Quebra-Lata*, *2. Travessia do Perigo*, *3. Gelo e Sangue*, *4. A Arte da Sabotagem*, *5. O Despertar do Rei Demônio* com Don Bigode já em Fase 2 de Dia), com **Time Recomendado** pronto em 1 clique **ou** time próprio do jogador + avaliação **Rank S / A / B**.
-  4. **Multiplayer (Solo 1v1 & Equipe 2×2 — Local, Co-op, Simulação e Online):**
-     - Suporta **PvP Solo (1v1)**, **PvP em Equipe (2×2 vs 2×2)**, **Co-op em Equipe (2–4 jogadores dividindo o mesmo esquadrão contra Chefão/IA)** e **Simulação IA vs IA**.
-     - Preparado para o módulo Online plugável via `CanalPartida` (Supabase/Firebase Realtime) + **Vizinhança Interativa** (plateia votando em *Soltar o Cachorro*, *Jogar Sardinha*, *Pancada de Chuva* e *Virar Horário*).
+     - 5 fases curadas liberadas desde o início (*1. Quebra-Lata*, *2. Travessia do Perigo*, *3. Gelo e Sangue*, *4. A Arte da Sabotagem*, *5. O Despertar do Rei Demônio* com Don Bigode Fase 2 de Dia), com **Time Recomendado**, **Meu Esquadrão**, menu de **Formação & Artefatos** e **Rank S / A / B**.
+  4. **Multiplayer Local (`CanalLocal` — `ADR-017`):**
+     - **PvP Solo (1v1)**, **PvP em Equipe (2×2)**, **Co-op em Equipe (2–4 jogadores)** e **IA vs IA (Táticas)**, presets `Gangue do Beco` e `Corte Don Bigode`, menu de **Formação & Artefatos** por equipe e **Vizinhança Interativa** (opt-in, Rodada 2+, cooldown 2r, limite 3/3). Porta hexagonal `CanalPartida` preservada para adaptador online remoto em `v1.1+`.
+  5. **6 Minigames do Bairro (`MinigameBairro`):** *Corrida das Latas*, *Templo do Ferro do Mestre Malhado*, *Vigília da Soneca*, *Rebatida de Beco*, *Serenata do Telhado* (`32s`, 26 notas com síntese vocal felina por 3 formantes) e *Pesca no Córrego de 20 cm*.
 
 ---
 
@@ -110,12 +111,12 @@ Cada um dos 5 terrenos da cidade combina regras passivas, perigos ambientais (co
 Unifica três camadas complementares de mudança de perspectiva (State Pattern + Polimorfismo):
 
 1. **Perspectiva de Horário (`Dia ↔ Noite`):** Alterna a cada **2 rodadas** (ou por eventos).
-   - **Tarde de Sol (Dia):** `Cochilo da Tarde` ao sol concede `+8` de cura extra (`+18` na Área Gramada); `SacerdoteDoSache` ganha `+10%` cura; Dona Lurdes está na janela e o cachorro Rex está acordado.
-   - **Madrugada (Noite):** Paleta noturna e **Visão Noturna** — `MagoNegroDeCaldeirao`, `NinjaDoTelhado` e `CavaleiroSombrioDoBeco` recebem bônus de crítico/esquiva/poder; Dona Lurdes recolhe-se e Rex dorme.
+   - **Tarde de Sol (Dia):** `Cochilo da Tarde` ao sol concede `+8` de cura extra (`+18` na Área Gramada); `SacerdoteDoSache` ganha `+10%` cura; Dona Lurdes está na janela e o cachorro **Chrono** está acordado.
+   - **Madrugada (Noite):** Paleta noturna e **Visão Noturna** — `MagoNegroDeCaldeirao`, `NinjaDoTelhado` e `CavaleiroSombrioDoBeco` recebem bônus de crítico/esquiva/poder; Dona Lurdes recolhe-se e **Chrono** dorme.
 2. **Perspectiva Tática no Campo (`Inversão de Flanco 180°`):** Habilidades como *Emboscada do Telhado* (`NinjaDoTelhado`) e *Miado do Rei Furioso* na Fase 2 (`GatoChefe`) invertem posições (`Infantaria ↔ Retaguarda`), expondo linhas protegidas (exceto contra a imunidade *Peso Pesado* do Maine Coon).
 3. **Perspectiva de Percepção (`Lente Felina ↔ Lente Humana`):** Alternável no HUD a qualquer momento:
    - **Olhar Felino:** Narrativa épica de Jornada do Herói e guerra territorial dos gatos.
-   - **Olhar Humano:** Mostra o que um vizinho na janela realmente vê (humor cotidiano), **revela a intenção exata do próximo movimento da IA no PvE** (sabotável!) **ou o Alerta de Ameaças Públicas no PvP**, além do Radar do Bairro (Dia/Noite, próximo latido do Rex e cargas dos Elementos de Cenário).
+   - **Olhar Humano:** Mostra o que um vizinho na janela realmente vê (humor cotidiano), **revela a intenção exata do próximo movimento da IA no PvE** (sabotável!) **ou o Alerta de Ameaças Públicas no PvP**, além do Radar do Bairro (Dia/Noite, próximo latido do **Chrono** e cargas dos Elementos de Cenário).
 
 ---
 

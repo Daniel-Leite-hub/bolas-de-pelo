@@ -1,6 +1,6 @@
 # Bolas de Pelo: Guerra dos Becos
 
-> Jogo web de batalha tática por turnos em **TypeScript, HTML e CSS** — concebido como **paródia e homenagem aos JRPGs clássicos** estrelada por gatos de bairro — desenvolvido para a disciplina de **Programação Orientada a Objetos** (Curso de ADS — IFPI, Prof. Ely), evoluindo a partir da implementação original do exercício de revisão (`git tag baseline`).
+> Jogo tático de batalha por turnos em **TypeScript, HTML e CSS** (com **pixel art 32-bit**, **áudio 100% procedural Web Audio API** e distribuição **dual Web + Desktop Windows 11**) — concebido como **homenagem aos RPGs táticos clássicos** estrelada por gatos de bairro — desenvolvido para a disciplina de **Programação Orientada a Objetos** (Curso de ADS — IFPI, Prof. Ely), evoluindo a partir do exercício de revisão original (`git tag baseline`).
 
 ---
 
@@ -8,99 +8,98 @@
 
 | Campo | Informação |
 | :--- | :--- |
-| **Nome do jogo** | **Bolas de Pelo: Guerra dos Becos** |
+| **Nome do jogo** | **Bolas de Pelo: Guerra dos Becos** (`v1.0.0`) |
 | **Instituição / Curso** | IFPI — Tecnologia em Análise e Desenvolvimento de Sistemas (ADS) |
 | **Disciplina / Professor** | Programação Orientada a Objetos — Prof. Ely |
 | **Integrante (Projeto Individual)** | Daniel Leite ([@Daniel-Leite-hub](https://github.com/Daniel-Leite-hub)) |
 | **Repositório** | https://github.com/Daniel-Leite-hub/bolas-de-pelo |
-| **Aplicação Publicada** | https://daniel-leite-hub.github.io/bolas-de-pelo/ *(deploy contínuo via GitHub Actions)* |
+| **Versão Web Oficial (GitHub Pages)** | https://daniel-leite-hub.github.io/bolas-de-pelo/ *(deploy contínuo via GitHub Actions)* |
+| **Versão Desktop Windows 11** | https://github.com/Daniel-Leite-hub/bolas-de-pelo/releases/tag/v1.0.0 *(Instalador NSIS `.exe` + Portável `.zip`)* |
 
 ---
 
 ## 2. Descrição
 
-**Bolas de Pelo: Guerra dos Becos** reimagina os clichês mais icônicos dos JRPGs (*Warrior of Light*, *Black Mage*, *Ninja*, *Dark Knight*, *White Mage*, *Armored Paladin* e o *Final Boss* de duas fases) no cotidiano bem-humorado de gatos disputando territórios em uma cidade pequena (rua das casas, área gramada, terreno baldio, pequeno córrego e a temida casa com cachorro).
+**Bolas de Pelo: Guerra dos Becos** transforma o cotidiano bem-humorado de gatos disputando territórios em uma cidade pequena (*Rua das Casas*, *Área Gramada*, *Terreno Baldio*, *Pequeno Córrego* e o temido *Quintal da Casa com Cachorro*) em uma aventura tática por turnos completa — com exploração top-down (`2560×1440`), **6 minigames de bairro**, **5 missões secundárias (*Causos do Quarteirão*)**, **menu de Formação 2×2 & Artefatos**, **19 NPCs**, **16 títulos/medalhas oficiais** e batalha final em duas fases contra **Don Bigode**.
 
-O design do jogo segue os ensinamentos de **Masahiro Sakurai** (*Risk & Reward*, *Push & Pull*, clareza imediata e lutas rápidas de 3–5 turnos) combinados a referências como *Final Fantasy Tactics Advance*, *Dragon Quest VIII*, *Sora no Kiseki*, *Fire Emblem*, *Shin Megami Tensei IV*, *NieR Replicant*, *Dofus*, *FFXII*, *Yo-kai Watch* e *Unicorn Overlord*.
+O design do jogo segue os pilares de **Masahiro Sakurai** (*Risk & Reward*, *Push & Pull*, clareza imediata e lutas rápidas de 3–5 turnos) e foi construído com **zero dependências de runtime** (100% offline-first).
 
 ### Arquitetura e Princípios de POO
-- **Separação rigorosa em camadas:** regras de negócio puras em `src/domain` (zero acoplamento com DOM/HTML), orquestração, persistência e porta multiplayer em `src/application`, e interface web em `src/ui`.
-- **Encapsulamento estrito:** todos os atributos privados seguem o padrão `_nomeAtributo`; não existe `set vida` público (alterações ocorrem apenas via `receberDano()`, `recuperarVida()` e `descansarEntreAtos()` com invariantes protegidas).
+- **Separação rigorosa em camadas:**
+  - `src/domain/`: regras de negócio puras (**zero DOM, zero Audio, zero Tauri**) — entidades, efeitos, formação, combos, territórios, narrativa, mapa top-down, minigames, missões e modos de batalha.
+  - `src/application/`: orquestração (`GerenciadorJogo`), fábrica (`FabricaGatos`), persistência versionada (`PersistenciaService`) e porta hexagonal de multiplayer (`CanalPartida` / `CanalLocal`).
+  - `src/ui/`: interface Web tipada sem `innerHTML` e sem `alert()`/`confirm()`/`prompt()`, zero `instanceof` em `src/ui/battle/` e `src/ui/vfx/`, motor VFX Canvas (`18` spritesheets RGBA) e áudio 100% procedural Web Audio API (`11` BGMs, `58` SFX, `19` perfis de voz).
+  - `src-tauri/`: casca desktop **Tauri v2 + WebView2** completamente isolada fora de `src/` (`ADR-018`).
+- **Encapsulamento estrito:** todos os atributos privados seguem `_nomeAtributo`; **não existe `set vida` público** (alterações ocorrem apenas via `receberDano()`, `recuperarVida()`, `descansarEntreAtos()` e `definirBonusReliquias()` com proteção contra *drift* de atributos e cura gratuita).
 - **Composição × Herança + Padrões de Projeto:**
-  - **Composição (`RacaGato`):** as **6 Raças Reimaginadas** definem os **7 atributos iniciais** + uma **Peculiaridade Racial** (1 bônus real + 1 fraqueza cômica estilo Sakurai).
-  - **Herança & Polimorfismo (`Gato`):** os **6 Jobs** + **`GatoChefe`** implementam comportamentos exclusivos (`override` + `super`) sem sobreposição mecânica.
+  - **Composição (`RacaGato`):** 6 raças definem os 7 atributos iniciais + **Peculiaridade Racial** (1 bônus real + 1 fraqueza cômica) + lista blindada de classes permitidas.
+  - **Herança & Polimorfismo:** `Gato` (6 Jobs + `GatoChefe`), `EfeitoStatus` (4 status), `TerrenoCidade` (5 terrenos), `ElementoCenario` (4 elementos), `ModoBatalha` (5 modos), `EstrategiaIA` (3 IAs), `MinigameBairro` (6 minigames), `ObjetivoMissao` (3 objetivos) e `DominioError` (7 exceções).
   - **State Pattern:** `CicloDiaNoite` (`EstadoDia` ↔ `EstadoNoite`).
-  - **Template Method:** `ElementoCenario` (`CarneNoVaral`, `LixeiraDoBeco`, `ArvoreDaPraca`, `MulherQueAlimentaGatos`).
-  - **Strategy Pattern:** `EstrategiaIA` (`IAAgressiva`, `IATatica`, `IASuporte`) com previsão tática sabotável.
-  - **Decorator Pattern:** `ModificadorCombateComposto` combinando `TerrenoCidade`, tensão crescente (*Hora da Ração*) e bônus de Relíquias.
-  - **Factory & Port/Adapter:** `FabricaGatos`, `PersistenciaService` e `CanalPartida` (`CanalLocal` pronto para adaptador online).
-- **Documentação Técnica Viva:**
-  - [Game Design Document (docs/GDD.md)](docs/GDD.md)
-  - [Registro de Decisões Técnicas — ADRs 001 a 015 (docs/decisoes-tecnicas.md)](docs/decisoes-tecnicas.md)
-  - [Diário de Utilização de IA (docs/diario-ia.md)](docs/diario-ia.md)
+  - **Template Method:** `ElementoCenario` e `MinigameBairro`.
+  - **Strategy Pattern:** `EstrategiaIA` (`IAAgressiva`, `IATatica`, `IASuporte`) com previsão sabotável.
+  - **Decorator Pattern:** `ModificadorCombateComposto` (terreno + *Hora da Ração* + relíquias).
+  - **Memento Pattern:** `SnapshotEstadoTreinoGato` (checkpoint pré-treino sem punição em combates amigáveis).
+  - **Factory & Ports/Adapters:** `FabricaGatos`, `FabricaMinigames`, `FabricaMissoesSecundarias` e `CanalPartida` (`CanalLocal` pronto para adaptador remoto em `v1.1+`).
+- **Documentação Técnica:**
+  - [Game Design Document (`docs/GDD.md`)](docs/GDD.md)
+  - [Registro de Decisões Técnicas — ADRs 001 a 018 (`docs/decisoes-tecnicas.md`)](docs/decisoes-tecnicas.md)
+  - [Diário de Utilização de IA (`docs/diario-ia.md`)](docs/diario-ia.md)
+  - [Índice Mestre do Planejamento Modular (`docs/planejamento/00-INDICE-MESTRE.md`)](docs/planejamento/00-INDICE-MESTRE.md)
 
 ---
 
-## 3. Funcionalidades
+## 3. Funcionalidades (`v1.0.0` Integrada)
 
-### Status do Desenvolvimento (Incremental)
-- [x] **Fase 0:** Repositório GitHub criado com código original da `Atividade Revisao 2` selado na tag `baseline`.
-- [x] **Fase 1:** Infraestrutura web (`Vite + TypeScript strict + Vitest + GitHub Pages`) e hierarquia de exceções personalizadas (`DominioError`).
-- [x] **Fase 2 (+ Refatoração 2.5):** Domínio completo de `Gato`, **6 Raças Reimaginadas** com trade-offs cômicos, **6 Jobs de Paródia JRPG + Chefão Don Bigode**, **4 Efeitos de Status**, **Pontos de Garra** e calibração de **lutas rápidas**.
-- [x] **Fase 3 (Completa — Passos 3A, 3B, 3C + Blindagem Raça×Classe):** Formação 2×2 (`Esquadrao`), Ciclo Dia ↔ Noite, 4 Elementos Interativos, 5 Terrenos da Cidade, 6 Relíquias Passivas, IA Tática (com previsão para Lente Humana), **Pulo em Bando**, **Hora da Ração**, **4 Modos de Jogo** (`Duelo`, `Campanha Épica`, `5 Desafios Táticos` e `Multiplayer Solo/Equipe/Co-op`), `GerenciadorJogo`, `PersistenciaService`, `CanalPartida` e **matriz blindada de 13 combinações Raça×Classe** com `CombinacaoRacaClasseError` (**39 testes automatizados em 7 suítes**).
-- [ ] **Fase 4 (Próxima):** Arte visual (13 variantes Raça+Classe + Don Bigode + 5 cenários + mapa), áudio retrô 8-bit (Web Audio API) e Interface Web completa (Offline-First + porta preparada para sala online).
-- [ ] **Fase 5:** Polimento final, verificação E2E, revisão da documentação e selagem da tag `v1.0.0`.
+### Status das Fases
+- [x] **Fase 0:** Repositório GitHub criado com o código original selado em `git tag baseline` (`6abeb1b`).
+- [x] **Fase 1:** Infraestrutura `Vite + TypeScript strict + Vitest + GitHub Pages` e hierarquia `DominioError`.
+- [x] **Fase 2 (+ Refatoração 2.5):** `Gato`, **6 Raças** com trade-offs cômicos, **6 Jobs únicos + Chefe Don Bigode**, **4 Status**, **Pontos de Garra** e migração `laranja` → `bombaim` (`ADR-016`).
+- [x] **Fase 3:** Formação `2×2` (`Esquadrao`), Ciclo `Dia ↔ Noite`, 4 `ElementoCenario`, 5 `TerrenoCidade`, 6 `PetiscoReliquia`, `EstrategiaIA`, **Pulo em Bando**, **Hora da Ração**, 4 modos base, `GerenciadorJogo`, `PersistenciaService`, `CanalPartida` e **matriz blindada de 13 combinações Raça × Classe** (`CombinacaoRacaClasseError`).
+- [x] **Ondas 1–3.5 (Planejamento & Arte):** `15/15` módulos planejados e **`180/180` PNGs pixel art 32-bit otimizados sem perdas (`40,16 MB` — `manifest.json` SHA-256 `ba4684aff7c4147f...`)**.
+- [x] **Fase 4 (Implementação Completa):** Narrativa (`19` NPCs + `6` combos duplos nomeados), Mapa-Múndi top-down `2560×1440` (`23` POIs, filinha `1→4`), **6 Minigames**, **5 Missões Secundárias**, fonte local `Silkscreen .woff2`, áudio procedural Web Audio (`11` BGMs, `58` SFX), motor VFX Canvas (`18` spritesheets), interface Web completa e empacotamento **Windows 11 Desktop (Tauri v2)**.
+- [x] **Fase 5 (QA E2E, Polimento & Entrega `v1.0.0`):** Fix global `[hidden]`, balada felina por 3 formantes paralelos na *Serenata do Telhado*, limpeza de referências externas visíveis na UI, **Menu Formação 2×2 & Artefatos** em Campanha/Desafios/Multiplayer, toasts POO com nomes de classe não minificados, responsividade `1280×720` e `960×600` verificada em E2E ao vivo (`0` erros de console/rede), **94 testes em 15 suítes** e release `v1.0.0`.
 
-### 3.1. As 6 Raças Reimaginadas (`RacaGato` — 7 Atributos, Trade-off e 13 Combinações Blindadas)
-Calibradas para **batalhas rápidas** (`55–95 HP`, fórmula linear de Defesa `defesa × 0,35`), cada raça define sua lista **blindada no domínio** de classes permitidas (reduzindo de 36 para **13 combinações** de alta identidade; as 23 combinações proibidas lançam `CombinacaoRacaClasseError`):
+### 3.1. As 6 Raças (`RacaGato` — 7 Atributos e 13 Combinações Blindadas)
+Das 36 combinações possíveis (`6 × 6`), exatamente **13 são permitidas** no domínio; as **23 proibidas** lançam `CombinacaoRacaClasseError` (testável na própria matriz clicando nos cadeados 🔒 em *Meus Gatos*):
 
 | Raça | Vida | Garra | For | Def | Vel | Furt | Int | Classes Permitidas | Bônus Racial / Fraqueza Cômica |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :--- | :--- |
-| **Vira-Lata (SRD)** | 72 | 2/5 | 18 | 10 | 13 | 13 | 13 | **Guerreiro**, **Fortaleza**, **Ninja** *(versátil — 3)* | **+20%** em curas / `Cochilo` dá `+2` pts (olho aberto) |
-| **Bombaim (Gato Preto)** | 74 | 3/5 | 23 | 6 | 15 | 5 | 6 | **Cavaleiro Sombrio**, **Guerreiro** | Susto vira **Fúria** sem perder pts (*Coragem de Pantera*) / `Afiar` sem escudo |
-| **Maine Coon** | 95 | 2/5 | 22 | 14 | 7 | 4 | 10 | **Fortaleza**, **Cavaleiro Sombrio** | **Imune** a empurrão de linha / `+15%` dano à distância |
-| **Persa** | 80 | 2/6 | 13 | 16 | 6 | 8 | 17 | **Sacerdote**, **Mago Negro** | `Cochilo` cura **+12 HP** / `-10%` ataque básico (manicure) |
-| **Siamês** | 60 | 2/5 | 16 | 6 | 20 | 19 | 15 | **Ninja**, **Mago Negro** | 1º ataque **+25%** dano / `+15%` dano corpo a corpo |
-| **Sphynx** | 55 | 3/6 | 12 | 4 | 15 | 14 | 23 | **Mago Negro**, **Sacerdote** | **+20%** poder em Int / `+25%` Sangramento e `+15%` frio |
+| **Vira-Lata (SRD)** | 72 | 2/5 | 18 | 10 | 13 | 13 | 13 | **Guerreiro**, **Fortaleza**, **Ninja** *(3)* | **+20%** em curas / `Cochilo` dá `+2` pts (olho aberto) |
+| **Bombaim (Gato Preto)** | 74 | 3/5 | 23 | 6 | 15 | 5 | 6 | **Cavaleiro Sombrio**, **Guerreiro** *(2)* | Susto vira **Fúria** sem perder pts / `Afiar` sem escudo |
+| **Maine Coon** | 95 | 2/5 | 22 | 14 | 7 | 4 | 10 | **Fortaleza**, **Cavaleiro Sombrio** *(2)* | **Imune** a empurrão de linha / `+15%` dano à distância |
+| **Persa** | 80 | 2/6 | 13 | 16 | 6 | 8 | 17 | **Sacerdote**, **Mago Negro** *(2)* | `Cochilo` cura **+12 HP** / `-10%` ataque básico |
+| **Siamês** | 60 | 2/5 | 16 | 6 | 20 | 19 | 15 | **Ninja**, **Mago Negro** *(2)* | 1º ataque **+25%** dano / `+15%` dano corpo a corpo |
+| **Sphynx** | 55 | 3/6 | 12 | 4 | 15 | 14 | 23 | **Mago Negro**, **Sacerdote** *(2)* | **+20%** poder em Int / `+25%` Sangramento e `+15%` frio |
 
-### 3.2. Os 6 Jobs de Paródia JRPG (Zero Sobreposição) + Chefão Final
-| Classe (`src/domain/entities/`) | Paródia JRPG / Linha Ideal | Mecânica Exclusiva & Habilidade Especial |
-| :--- | :--- | :--- |
-| **`GuerreiroDaLuzDePoste`** | *Hero / Warrior of Light* (ex-`Guerreiro`) · Infantaria | **Quebra-Guarda:** `_bonusAtaque` via `super.atacar()` + *Corte da Espinha Sagrada* (2 pts) despedaça *Pelo Blindado* do alvo e ativa *Arrepiado*. |
-| **`MagoNegroDeCaldeirao`** | *Black Mage / Hexer* (ex-`Mago`) · Retaguarda | **Superstição & Azar:** único especialista jogável em *Adoentado* (*Sexta-Feira 13* escala com Inteligência e ignora Defesa) + *Mau-Olhado* drena 1 Ponto de Garra + `afiarGarras` (+3 pts). |
-| **`NinjaDoTelhado`** | *Ninja / Thief* · Furtivo | **Esquiva, Crítico & Inversão 180°:** esquiva e crítico escalando com Furtividade (+1 pt bônus *Press Turn* no crítico) + *Emboscada do Telhado* inverte `Infantaria ↔ Retaguarda` (respeitando *Peso Pesado*). |
-| **`CavaleiroSombrioDoBeco`** | *Dark Knight / Berserker* · Infantaria | **Berserker Sanguinário:** único especialista jogável em *Arranhado* (`Sangramento` 10/turno) + força sobe até `+55%` conforme perde vida + dreno de vida respeitando `_vidaMaxima`. |
-| **`SacerdoteDoSache`** | *White Mage / Cleric* · Retaguarda | **Curandeiro & Purificador:** único que cura aliados e remove debuffs com `_estoquePetiscos` (3 sachês, escala com Inteligência); no 1v1 lança *Miar Sagrado* (dano + auto-cura + 1 pt de retorno). |
-| **`FortalezaDeLata`** | *Heavy Knight / Paladin* (na Lixeira!) · Infantaria | **Armadura de Lixeira & Susto:** *Tampa de Lata* com cargas (absorve 50%, recarregável em `afiarGarras`), **imune a sustos** (`override reagirAoSusto` fecha a tampa!) e único que **causa susto** jogando *Lata Sônica* (ou acha sardinha quando ferido). |
-| **`GatoChefe` (Don Bigode)** | *Final Boss* (`Rei Demônio do Quarteirão`) · Infantaria | **2 Fases (`165 HP`):** desperta automaticamente a *Fase 2 (Fúria do Rei)* ao cair para `<= 50%` de vida, liberando *Miado do Rei Furioso* com sangramento e inversão de linha. |
+### 3.2. Os 6 Jobs Únicos + Chefão Final (`src/domain/entities/`)
+| Classe | Linha Ideal | Mecânica Exclusiva & Habilidade Especial |
+| :--- | :---: | :--- |
+| **`GuerreiroDaLuzDePoste`** | Infantaria | Bônus via `super.atacar()`; *Corte da Espinha Sagrada* (2 🐾) quebra *Pelo Blindado* e ativa *Arrepiado*. |
+| **`MagoNegroDeCaldeirao`** | Retaguarda | Único especialista jogável em *Adoentado* (*Sexta-Feira 13* escala com Inteligência e ignora Defesa) + *Mau-Olhado* drena 1 🐾. |
+| **`NinjaDoTelhado`** | Furtivo | Esquiva e crítico (+1 🐾 bônus de ritmo); *Emboscada do Telhado* atravessa cobertura e inverte `Infantaria ↔ Retaguarda`. |
+| **`CavaleiroSombrioDoBeco`** | Infantaria | Único especialista jogável em *Arranhado* (`10` dano direto/turno) + até `+55%` ataque ferido + dreno de vida. |
+| **`SacerdoteDoSache`** | Retaguarda | Único curandeiro/purificador de aliados (`3` sachês por luta); contra inimigos lança *Miar Sagrado* (dano + auto-cura + retorno de 1 🐾). |
+| **`FortalezaDeLata`** | Infantaria | *Tampa de Lata* absorve 50% por carga, **imune a sustos** e único que **causa susto** com *Lata Sônica* (ou acha sardinha quando ferido). |
+| **`GatoChefe` (Don Bigode)** | Infantaria | **2 Fases (`165 HP`):** desperta *Fúria do Rei* aos `<= 50%` HP com *Miado do Rei Furioso* (sangramento + inversão de linha). |
 
-### 3.3. Os 4 Modos de Jogo (`src/domain/modes/`)
-1. **Duelo de Muro (`ModoDuelo` — 1v1 obrigatório no edital):** terreno da cidade + Dia/Noite + Cenário, suportando **vs IA**, **2 Jogadores Local** ou **Simulação IA vs IA** (estratégias configuráveis estilo *FFXII*).
-2. **Campanha Épica — *A Jornada do Herói Felino* (`ModoCampanhaCidade` — 5 Atos):**
-   - História melodramática em paródia de JRPG (diálogos curtos em **Olhar Felino** e **Olhar Humano**), **Recrutamento Progressivo** (`2 → 3 → 4` gatos), Draft `1 de 3` de **Relíquias Passivas** (`PetiscoReliquia`), **Soneca no Muro** (`50%`) entre atos, batalha final contra **Don Bigode (2 Fases)** e o **Epílogo do Dono chamando para comer**!
-3. **Desafios Táticos — *5 Provas do Beco* (`ModoDesafiosTaticos`):**
-   - 5 fases curadas de **Iniciante a Lendário** (*Quebra-Lata*, *Travessia do Perigo*, *Gelo e Sangue*, *A Arte da Sabotagem* e *O Despertar do Rei Demônio* com Don Bigode já em Fase 2 de Dia), com **Time Recomendado em 1 clique** ou time próprio e avaliação **Rank S / A / B**.
-4. **Multiplayer (`ModoMultiplayer` + `CanalPartida`):**
-   - **PvP Solo (1v1)**, **PvP em Equipe (Briga de Gangues 2×2)**, **Co-op em Equipe (2–4 jogadores dividindo o mesmo esquadrão contra IA/Chefão)** e **Simulação em Equipe**, mais hook de **Vizinhança Interativa** (`ContadorVotosVizinhanca` para até 40 espectadores).
-
-### 3.4. Terrenos, Elementos Interativos, Status e Exceções
-- **5 Terrenos (`src/domain/territories/`):** `RuaDasCasas` (sustos não-letais de trânsito ao cruzar corpo a corpo), `AreaGramada` (`+10` cura no Cochilo + bônus Infantaria), `TerrenoBaldio` (`+15%` furtivo/Retaguarda), `PequenoCorrego` (terreno frio que pune Sphynx, `-3` Velocidade na Infantaria, `+15%` distância e lava `Sangramento`) e `QuintalDoCachorro` (Rex late nas rodadas pares de Dia e dorme à Noite).
-- **4 Elementos Disputáveis (`ElementoCenario`):** `CarneNoVaral`, `LixeiraDoBeco`, `ArvoreDaPraca` e `MulherQueAlimentaGatos` (*Dona Lurdes*, exclusiva do Dia).
-- **4 Efeitos de Status (`EfeitoStatus`):** `SangramentoEffect` (*Arranhado*, 10 DoT direto), `DoenteEffect` (*Adoentado*, debuff puro sem DoT), `FuriaEffect` (*Arrepiado*, +30% atk) e `EscudoPeloEffect` (*Pelo Blindado*, -35% dano direto).
-- **7 Exceções Personalizadas (`DominioError`):** `JogadorDuplicadoError`, `JogadorNaoEncontradoError`, `JogadorDerrotadoError`, `EnergiaInsuficienteError`, `BatalhaInvalidaError`, `AlvoInvalidoError` e `CombinacaoRacaClasseError`.
+### 3.3. Modos de Jogo, Minigames, Causos e Formação
+1. **Campanha da Cidade (`ModoCampanhaCidade`):** Prólogo na Varanda com *Rei Ronrom I*, recrutamento na *Taverna do Leite Morno* (*Dona Mimi*, `1 → 4` gatos), **Mapa-Múndi top-down `2560×1440`** (`WASD`/setas/clique, `Shift` corre, `Tab` Viagem Rápida, `F`/`I` Formação & Artefatos), **5 Atos**, Draft `1 de 3` de `PetiscoReliquia`, *Soneca no Muro* (`50%`), *Fuga pra Varanda* (zero Game Over punitivo), **5 Causos do Quarteirão** (incluindo a *Trégua de Chrono* na Rodada 2) e **Epílogo progressivo** com créditos do elenco real de pets.
+2. **Duelo de Muro (`ModoDuelo` — 1v1 obrigatório):** *vs IA*, *2 Jogadores Local (Hotseat)*, *Simulação IA vs IA* e *Luta Rápida Aleatória*.
+3. **Desafios Táticos (`ModoDesafiosTaticos` — 5 Provas):** *Quebra-Lata*, *Travessia do Perigo*, *Gelo e Sangue*, *A Arte da Sabotagem* e *O Despertar do Rei Demônio* (Don Bigode Fase 2 VIP), com *Time Recomendado*, *Meu Esquadrão*, preparo de **Formação & Artefatos** e **Rank S / A / B**.
+4. **Multiplayer Local (`ModoMultiplayer` + `CanalLocal` — `ADR-017`):** *Solo 1v1 (PvP)*, *Gangues 2×2 (PvP)*, *Co-op 2–4P vs IA* e *IA vs IA (Táticas)*, presets `Gangue do Beco` e `Corte Don Bigode`, **Formação & Artefatos** por equipe e **Vizinhança Interativa** (opt-in, Rodada 2+, cooldown 2 rodadas, limite 3/3, sem repetição consecutiva). *Adaptador online remoto sobre `CanalPartida` reservado para `v1.1+`.*
+5. **6 Minigames do Bairro (`src/domain/minigames/`):** *Corrida das Latas*, *Templo do Ferro do Mestre Malhado*, *Vigília da Soneca*, *Rebatida de Beco*, *Serenata do Telhado* (`32s`, 26 notas com síntese vocal felina) e *Pesca no Córrego de 20 cm* — jogáveis no Hub (`3×2`) ou na Campanha (gerando `BonusPreLuta` em slot único).
+6. **Menu Formação 2×2 & Artefatos (`ModalFormacaoArtefatos`):** reorganiza `Infantaria ↔ Retaguarda` por clique, define **👑 Líder** da filinha, mostra preview de **6 Combos Duplos** / **Pulo em Bando** e equipa/desequipa as 6 `PetiscoReliquia` com deltas ao vivo.
+7. **7 Exceções Personalizadas (`DominioError`):** `JogadorDuplicadoError`, `JogadorNaoEncontradoError`, `JogadorDerrotadoError`, `EnergiaInsuficienteError`, `BatalhaInvalidaError`, `AlvoInvalidoError` e `CombinacaoRacaClasseError` — exibidas via `ToastService` com nome de classe preservado mesmo após minificação.
 
 ---
 
 ## 4. Diferenciais Criativos
 
-1. **Paródia & Homenagem aos JRPGs (6 Raças × 6 Jobs + Jornada do Herói):** da *Sardinha Excalibur* à *Caixa de Papelão +1*, culminando na quebra épica do final da Campanha quando o dono chama os "inimigos mortais" para jantar!
-2. **Economia Discreta de *Pontos de Garra* (`0–5` / `6`) + *Pulo em Bando* + *Hora da Ração*:** ritmo ágil com ataque de apoio automático na mesma fileira (`1x`/rodada), reposicionamento tático sem gastar turno (`1 pt`) e tensão crescente impedindo empates arrastados.
-3. **Sistema Integrado de *Perspectiva do Bairro* (ADRs 008, 012 e 013):**
-   - **Ciclo Dia ↔ Noite (2 rodadas):** altera curas, gatos noturnos, Dona Lurdes e o latido do cachorro Rex.
-   - **Inversão de Flanco 180°:** habilidades viram `Infantaria ↔ Retaguarda` no meio da luta.
-   - **Lente Felina ↔ Lente Humana:** alterna entre a saga épica e o humor cotidiano — revelando a **intenção exata sabotável da IA** (PvE) ou o **Radar do Bairro + Alerta de Ameaças Públicas** (PvP).
-4. **Sustos do Bairro sem Violência (`reagirAoSusto()`):** carros/motos e latidos causam apenas sustos — evitáveis com `Furtividade`, bloqueados pela `FortalezaDeLata` ou convertidos em `Fúria` pelo gato `Bombaim (Gato Preto)`.
-5. **Engenharia Documentada com ADRs:** 16 registros formais em [docs/decisoes-tecnicas.md](docs/decisoes-tecnicas.md) + arquitetura hexagonal pronta para sala online (`CanalPartida`).
+1. **Sistema de *Perspectiva do Bairro*:** unifica **Ciclo Dia ↔ Noite** (a cada 2 rodadas), **Inversão de Flanco 180°** e **Lente Felina ↔ Humana (`L`)** (alternando narrativa épica × humor cotidiano, revelando intenção sabotável da IA no PvE e Radar do Bairro no PvP).
+2. **Sustos do Bairro sem Violência (`reagirAoSusto()`):** carros, motos e latidos de **Chrono** nunca ferem nem atropelam gatos — geram apenas sustos evitáveis por `Furtividade`, bloqueados pela `FortalezaDeLata` ou convertidos em `Fúria` pelo `Bombaim`.
+3. **Áudio 100% Procedural (Web Audio API):** zero arquivos `.mp3`/`.wav` externos — `11` BGMs com *lookahead*, `58` SFX, `19` vozes de NPCs e sintetizador de miado por **3 formantes paralelos** (`agendarVozMiadoGato`) na *Serenata do Telhado*.
+4. **Pipeline Lossless de Pixel Art (`180/180` PNGs):** otimização auditada com `pyoxipng` + prova pixel-a-pixel SHA-256 (`scripts/otimizar_pngs_lossless.py --check`, `40,16 MB`, carregamento sob demanda por cena).
+5. **Distribuição Dual Web + Windows 11 (`ADR-018`):** um único codebase alimenta o GitHub Pages (`base: "/bolas-de-pelo/"`) e o app nativo Windows 11 via Tauri v2 (`base: "/"`).
 
 ---
 
@@ -123,12 +122,6 @@ classDiagram
 
     class RacaGato {
         -_codigo: CodigoRacaGato
-        -_vidaBase: number
-        -_forcaBase: number
-        -_defesaBase: number
-        -_velocidadeBase: number
-        -_furtividadeBase: number
-        -_inteligenciaBase: number
         -_peculiaridade: PeculiaridadeRacial
         -_classesPermitidas: CodigoJobGato[]
         +permiteClasse(codigoJob)
@@ -138,12 +131,8 @@ classDiagram
     class EfeitoStatus {
         <<abstract>>
         -_id: string
-        -_tipo: TipoEfeitoStatus
         -_turnosRestantes: number
         +aoIniciarTurno(alvo: Gato)
-        +modificarAtaque(valor: number)
-        +modificarDanoRecebido(valor: number)
-        +modificarCuraRecebida(valor: number)
     }
     EfeitoStatus <|-- SangramentoEffect
     EfeitoStatus <|-- DoenteEffect
@@ -155,26 +144,19 @@ classDiagram
         -_id: number
         -_nome: string
         -_raca: RacaGato
+        -_atributosBase: Required~BonusReliquia~
         -_vida: number
         -_pontosHabilidade: number
-        -_forca: number
-        -_defesa: number
-        -_velocidade: number
-        -_furtividade: number
-        -_inteligencia: number
         -_posicao: PosicaoFormacao
         +atacar(adversario: Gato)
-        +executarApoioEmBando(alvo: Gato)
-        +afiarGarras()
-        +cochiloDaTarde(territorio)
+        +definirBonusReliquias(lista)
+        +criarSnapshotTreino()
+        +restaurarSnapshotTreino(snap)
         +reagirAoSusto(origem: string)
-        +descansarEntreAtos(percentual: number)
-        +receberDano(valor: number)
         +usarHabilidadeEspecial(alvo: Gato)*
     }
-
-    Gato --> "1" RacaGato : possui
-    Gato o-- "0..*" EfeitoStatus : sofre
+    Gato --> "1" RacaGato
+    Gato o-- "0..*" EfeitoStatus
     Gato <|-- GuerreiroDaLuzDePoste
     Gato <|-- MagoNegroDeCaldeirao
     Gato <|-- NinjaDoTelhado
@@ -186,41 +168,19 @@ classDiagram
     class Esquadrao {
         -_nome: string
         -_membros: Gato[]
-        +validarAlvoParaAtacante(atacante, alvo)
         +reposicionarGato(gato, aliado?, gratis?)
-        +obterParceiroDeLinha(gatoId)
+        +definirPosicaoMembro(id, destino)
+        +trocarOrdemMembros(idA, idB)
+        +definirLider(id)
+        +inverterFormacaoLivre()
+        +aplicarAutoFormacaoIdeal()
     }
-    Esquadrao o-- "1..4" Gato : organiza 2x2
-
-    class CicloDiaNoite {
-        -_estadoAtual: EstadoHorario
-        +avancarRodada()
-        +obterPrevisaoHumana()
-    }
-    class EstadoHorario {
-        <<abstract>>
-    }
-    EstadoHorario <|-- EstadoDia
-    EstadoHorario <|-- EstadoNoite
-    CicloDiaNoite --> "1" EstadoHorario
-
-    class ElementoCenario {
-        <<abstract>>
-        +interagir(gato, periodo, rng)
-    }
-    ElementoCenario <|-- CarneNoVaral
-    ElementoCenario <|-- LixeiraDoBeco
-    ElementoCenario <|-- ArvoreDaPraca
-    ElementoCenario <|-- MulherQueAlimentaGatos
+    Esquadrao o-- "1..4" Gato
 
     class TerrenoCidade {
         <<abstract>>
         -_ciclo: CicloDiaNoite
         -_elementos: ElementoCenario[]
-        +modificarDanoCausado(atacante, dano)
-        +modificarVelocidadeTurno(gato)
-        +aoRealizarAtaque(atacante, alvo)
-        +processarFimDeRodada(gatos, rodada)
     }
     TerrenoCidade *-- "1" CicloDiaNoite
     TerrenoCidade o-- "1..*" ElementoCenario
@@ -239,21 +199,11 @@ classDiagram
     EstrategiaIA <|-- IATatica
     EstrategiaIA <|-- IASuporte
 
-    class PetiscoReliquia {
-        -_codigo: CodigoPetiscoReliquia
-        -_bonusAtributos: BonusReliquia
-        +aplicarEmGato(gato)
-        +aplicarNoInicioDaBatalha(membros)
-    }
-
     class ModoBatalha {
         <<abstract>>
-        -_esquadraoA: Esquadrao
-        -_esquadraoB: Esquadrao
-        -_terreno: TerrenoCidade
         +executarComando(comando)
-        +executarTurnoIA()
-        +obterPainelLenteHumana(lado)
+        +obterPrevisaoTimeline(qtd)
+        +proximoReposicionarEhGratis(lado)
     }
     ModoBatalha --> "2" Esquadrao
     ModoBatalha --> "1" TerrenoCidade
@@ -263,99 +213,150 @@ classDiagram
     ModoBatalha <|-- ModoMultiplayer
     ModoBatalha <|-- ModoDesafiosTaticos
     ModoBatalha <|-- BatalhaCampanha
+    ModoBatalha <|-- BatalhaMissaoSecundaria
+
+    class MinigameBairro {
+        <<abstract>>
+        +avancar(deltaMs)
+        +processarAcao(acao)*
+        +finalizar()
+    }
+    MinigameBairro <|-- CorridaLatasMinigame
+    MinigameBairro <|-- TreinoMalhadoMinigame
+    MinigameBairro <|-- VigiliaSonecaMinigame
+    MinigameBairro <|-- RebatidaBecoMinigame
+    MinigameBairro <|-- SerenataTelhadoMinigame
+    MinigameBairro <|-- PescaCorregoMinigame
+
+    class ObjetivoMissao {
+        <<abstract>>
+        +registrarEvento(evento)*
+    }
+    ObjetivoMissao <|-- ObjetivoMinigame
+    ObjetivoMissao <|-- ObjetivoCombateTatico
+    ObjetivoMissao <|-- ObjetivoInteracaoNpc
+    MissaoSecundaria *-- "1..*" ObjetivoMissao
+    GerenciadorMissoes *-- "5" MissaoSecundaria
 
     class ModoCampanhaCidade {
         -_esquadraoJogador: Esquadrao
-        -_batalhaAtual: BatalhaCampanha
-        +concluirAtoAtual()
+        -_reliquiasAdquiridas: PetiscoReliquia[]
         +escolherReliquia(codigo)
-        +recrutarAliado(gato)
-        +avancarParaProximoAto()
+        +alternarReliquiaEquipada(codigo)
+        +definirLiderEsquadrao(id)
+        +trocarMembroNaTaverna(idSaindo, entrando)
     }
-    ModoCampanhaCidade *-- "1" BatalhaCampanha
+    ModoCampanhaCidade *-- "1" ExploracaoBairro
+    ModoCampanhaCidade *-- "1" GerenciadorMissoes
+    ExploracaoBairro --> "1" PlantaBairro
 
     class GerenciadorJogo {
         -_gatos: Map
         -_persistencia: PersistenciaService
         +cadastrarGato(dados)
-        +carregarElencoDemo()
-        +obterRanking()
-        +iniciarDuelo(id1, id2)
+        +atualizarGato(id, dados)
+        +obterTitulosDesbloqueados()
         +iniciarCampanha(ids)
-        +iniciarDesafioTatico(codigo)
-        +iniciarMultiplayer(subformato, idsA, idsB)
-    }
-    class CanalPartida {
-        <<interface>>
-        +conectar(sala, participante)
-        +enviar(mensagem)
-        +assinar(ouvinte)
+        +iniciarDesafioTatico(cod, ids?, nome?, opcoes?)
+        +iniciarMultiplayer(sub, idsA, idsB, opcoes?)
     }
     CanalPartida <|.. CanalLocal
     GerenciadorJogo --> "1" PersistenciaService
-    GerenciadorJogo ..> ModoBatalha : instancia
-    GerenciadorJogo ..> ModoCampanhaCidade : instancia
+    GerenciadorJogo ..> ModoBatalha
+    GerenciadorJogo ..> ModoCampanhaCidade
+    GerenciadorJogo ..> CatalogoCombos
+    GerenciadorJogo ..> FabricaMinigames
 ```
 
 ---
 
 ## 6. Contribuições
 
-Projeto desenvolvido individualmente com histórico progressivo no GitHub a partir da tag `baseline`:
+Projeto desenvolvido individualmente com histórico progressivo em português a partir da tag `baseline`:
 
-| Integrante | GitHub | Responsabilidade | Principais Contribuições (Arquivos / Commits) |
+| Integrante | GitHub | Responsabilidade | Principais Contribuições |
 | :--- | :--- | :--- | :--- |
-| **Daniel Leite** | `@Daniel-Leite-hub` | Arquitetura, Mecânicas, Qualidade, Documentação & Publicação | **Baseline e CI/CD:** tag `baseline` (`6abeb1b`), setup Vite + TS strict (`noImplicitOverride`) + Vitest + GitHub Pages (`d77babd`).<br>**Exceções e Domínio 6×6:** `DominioError` + 6 exceções (`d2239d1`), classe abstrata `Gato`, 4 `EfeitoStatus`, 6 `RacaGato` com trade-offs e 6 Jobs JRPG + `GatoChefe` (`36c0bae` a `8691ae8`).<br>**Motor de Batalha e 4 Modos (Fase 3):** `Esquadrao` 2×2, `CicloDiaNoite`, 4 `ElementoCenario` e 5 `TerrenoCidade` (`7c22c7b`); `PetiscoReliquia`, `EstrategiaIA` (Lente Humana), **Pulo em Bando**, **Hora da Ração** e os 4 Modos incluindo **Campanha com Epílogo do Dono** e **5 Desafios Táticos** (`aed6fc1`); camada `src/application/` (`GerenciadorJogo`, `FabricaGatos`, `PersistenciaService`, `CanalPartida`) e limpeza do legado.<br>**Documentação Técnica:** `docs/GDD.md`, `docs/decisoes-tecnicas.md` (ADRs 001–014) e `docs/diario-ia.md`. |
+| **Daniel Leite** | `@Daniel-Leite-hub` | Arquitetura POO, Game Design, Direção de Arte, Áudio, UI, QA & Release | **Baseline & Infra:** tag `baseline` (`6abeb1b`), Vite + TS strict + Vitest + GitHub Pages.<br>**Domínio & Modos (Fases 2–3):** `DominioError` (7 exceções), `Gato` + 6 `RacaGato` (13 combinações blindadas, `ADR-016` `bombaim`), 6 Jobs + `GatoChefe`, `Esquadrao` `2×2`, `CicloDiaNoite`, 5 terrenos, 4 elementos, 6 `PetiscoReliquia`, 3 `EstrategiaIA`, 4 modos, `PersistenciaService` e `CanalPartida`.<br>**Planejamento & Arte (`15` módulos / `180` PNGs):** `docs/planejamento/00–15`, `public/assets/manifest.json` e otimização lossless `pyoxipng`.<br>**Onda 4 (`11acf21`–`f6b7865`):** narrativa (`19` NPCs), combos, mapa top-down `2560×1440`, 6 minigames, 5 causos, `AssetResolver`, áudio Web Audio (`11` BGMs / `58` SFX), motor VFX, views Web completas e casca **Windows 11 Tauri v2**.<br>**Onda 5 (`124fea2`):** QA E2E ao vivo, fix `[hidden]`, balada felina por 3 formantes, limpeza de referências visíveis, menu **Formação 2×2 & Artefatos**, `ToastService` sem minificação, responsividade `960×600` e entrega `v1.0.0`. |
 
 ---
 
 ## 7. Utilização de IA
 
-Exemplos relevantes de uso incremental da IA com validação técnica (registro completo em [docs/diario-ia.md](docs/diario-ia.md)):
+Exemplos relevantes do uso incremental de IA com validação técnica (registro completo em [docs/diario-ia.md](docs/diario-ia.md)):
 
-| Integrante | Prompt utilizado | Resultado e validação |
+| Integrante | Prompt / Solicitação | Resultado e Validação |
 | :--- | :--- | :--- |
-| **Daniel Leite** | *"Configure Vite + TypeScript strict + Vitest + GitHub Pages e crie uma hierarquia de exceções personalizadas seguindo o padrão `_nomeAtributo`."* | Criada `DominioError` com `Object.setPrototypeOf` (corrigindo `instanceof` em subclasses de `Error` no TS) e 6 exceções. Validado com `tsc --noEmit`, `vitest run` e `vite build`. |
-| **Daniel Leite** | *"/grill-me: o jogo é paródia e homenagem aos JRPGs; enxugue para 6 raças reimaginadas com trade-offs únicos e 6 classes únicas adaptadas de clichês do gênero, calibrando para lutas rápidas."* | Definimos a ADR-011: 6 raças com `PeculiaridadeRacial` declarativa (bônus + fraqueza cômica estilo Sakurai), 6 Jobs JRPG renomeados 1:1 no código e calibração `55–95 HP` / Defesa `0,35×`. Validado com testes determinísticos (duelo de 3–5 turnos). |
-| **Daniel Leite** | *"/grill-me sobre os modos de jogo: manter Duelo obrigatório, Campanha dramática com clichês da Jornada do Herói terminando com o dono chamando pra comer, fases com níveis de desafio e Multiplayer solo e em equipe."* | Definimos a ADR-013: `ModoDuelo`, `ModoCampanhaCidade` (5 atos + recrutamento progressivo + **Epílogo do Dono**), `ModoDesafiosTaticos` (5 provas com Rank S/A/B) e `ModoMultiplayer` (solo/equipe/co-op + Vizinhança Interativa), validados com testes determinísticos (incluindo correção de `-0` em `pontosDelta` no reposicionamento gratuito). |
+| **Daniel Leite** | *"Configure Vite + TypeScript strict + Vitest + GitHub Pages e crie uma hierarquia de exceções personalizadas seguindo o padrão `_nomeAtributo`."* | Criada `DominioError` + 7 exceções (incluindo `CombinacaoRacaClasseError`). Validado com `tsc --noEmit`, Vitest e `ToastService` preservando nomes de classe não minificados no bundle de produção. |
+| **Daniel Leite** | *"/grill-me: enxugue para 6 raças reimaginadas com trade-offs únicos e 6 classes únicas, calibrando para lutas rápidas."* | `ADR-011` e `ADR-015`: 6 raças × 6 Jobs (13 combinações válidas, 23 bloqueadas), `55–95 HP` e Defesa `0,35×`, validados em testes determinísticos. |
+| **Daniel Leite** | *"Nos mini games mesmo apertando para começar essa tela não some" + "O mini game de musica deve ter uma musica inspirada em balada dramática em som de gatos."* | Diagnosticado e corrigido bug sistêmico de especificidade CSS em `[hidden]` (`display: none !important`) e implementada síntese vocal felina por 3 formantes paralelos (`agendarVozMiadoGato`) sincronizada às 26 notas da *Serenata do Telhado*. |
+| **Daniel Leite** | *"Quero um menu para configurar a formação e equipar os artefatos."* | Criado `ModalFormacaoArtefatos` reutilizável em Campanha (`F`/`I`, HUD e pré-chefe), Desafios e Multiplayer, com `Gato.definirBonusReliquias()` reversível sem *drift* nem *exploit* de HP e 4 novos testes unitários. |
 
 ---
 
-## 8. Execução e Publicação
+## 8. Execução, Testes e Publicação
 
 ### Pré-requisitos
-- Node.js `v20+` e npm.
-- *(Nota para Windows PowerShell caso a política de scripts bloqueie `npm.ps1`: utilize `npm.cmd` no lugar de `npm`.)*
+- **Web:** Node.js `v20+` e npm *(no Windows PowerShell, se a política de scripts bloquear `npm.ps1`, use `npm.cmd`)*.
+- **Desktop Windows 11 (opcional, para compilar localmente):** Rust stable (`cargo`) + Microsoft Edge WebView2.
+- **Auditoria de PNGs (opcional):** Python 3 + `pyoxipng` / `Pillow`.
 
-### Como executar localmente
+### Comandos principais
 ```bash
-# 1. Instalar dependências
+# Instalar dependências
 npm install
 
-# 2. Abrir o servidor de desenvolvimento web (Vite)
+# Servidor de desenvolvimento Web
 npm run dev
 
-# 3. Verificar tipagem TypeScript (strict + noImplicitOverride)
+# Checagem estrita de tipos TypeScript
 npm run typecheck
 
-# 4. Gerar build de produção
+# Build de produção Web (base: "/bolas-de-pelo/")
 npm run build
+
+# Build de produção Desktop (base: "/")
+npm run build:desktop
+
+# Empacotar instalador Windows 11 (Tauri v2 + NSIS)
+npm run desktop:build -- --bundles nsis
+
+# Validar integridade lossless dos 180/180 PNGs e manifest.json
+npm run assets:check
 ```
 
-### Como executar os testes automatizados
+### Testes automatizados (**94 testes em 15 suítes — Vitest**)
 ```bash
 npm test
 ```
 
-**Cenários automatizados atuais (39 testes em 7 suítes — Vitest):**
-- `tests/excecoes.test.ts` (6 testes): herança, encapsulamento e captura polimórfica das 7 exceções em `DominioError` (incluindo `CombinacaoRacaClasseError`).
-- `tests/gato-e-status.test.ts` (6 testes): 6 raças calibradas, todos os 6 pares de Bônus + Fraqueza Cômica racial, Defesa `0,35×`, Pontos de Garra, `reagirAoSusto`, exceções e diferenciação `Sangramento` × `Adoentado`.
-- `tests/classes-base-evoluidas.test.ts` (3 testes): `GuerreiroDaLuzDePoste` (quebra de escudo + vantagem Infantaria) e `MagoNegroDeCaldeirao` (`Sexta-Feira 13`, bônus Sphynx `+20%` Inteligência e `Mau-Olhado`).
-- `tests/classes-novas-e-chefe.test.ts` (6 testes): `NinjaDoTelhado` (incluindo imunidade *Peso Pesado* do Maine Coon), `CavaleiroSombrioDoBeco`, `SacerdoteDoSache`, `FortalezaDeLata`, simulação de ritmo rápido em duelo 1v1 e `GatoChefe` (**Don Bigode**, `165 HP` + Fase 2).
-- `tests/formacao-ciclo-terrenos.test.ts` (5 testes): `Esquadrao` 2×2 (cobertura + `REPOSICIONAR` sem perder turno), `CicloDiaNoite` (virada a cada 2 rodadas), 4 `ElementoCenario` e regras específicas dos 5 `TerrenoCidade`.
-- `tests/modos-e-ia.test.ts` (8 testes): Draft de `PetiscoReliquia`, previsão sabotável da `EstrategiaIA` na Lente Humana, **Pulo em Bando**, **Hora da Ração**, `ModoDuelo`, Campanha completa de 5 atos até o **Epílogo do Dono**, **5 Desafios Táticos** (incluindo Don Bigode Fase 2 e Rank S/A/B) e `ModoMultiplayer` Co-op + Vizinhança.
-- `tests/gerenciador-e-persistencia.test.ts` (5 testes): `FabricaGatos` + Elenco Demo 6×6, **validação exaustiva dos 36 pares Raça×Classe (13 permitidos, 23 bloqueados por `CombinacaoRacaClasseError`)**, `GerenciadorJogo`, round-trip de `PersistenciaService` e `CanalLocal` + `ContadorVotosVizinhanca`.
+| Suíte (`tests/`) | Testes | Cobertura Principal |
+| :--- | :---: | :--- |
+| `excecoes.test.ts` | 6 | Herança, encapsulamento e captura polimórfica das 7 exceções `DominioError` |
+| `gato-e-status.test.ts` | 6 | 6 raças, peculiaridades, Defesa `0,35×`, Pontos de Garra, `reagirAoSusto`, status |
+| `classes-base-evoluidas.test.ts` | 3 | `GuerreiroDaLuzDePoste` e `MagoNegroDeCaldeirao` |
+| `classes-novas-e-chefe.test.ts` | 6 | `NinjaDoTelhado`, `CavaleiroSombrioDoBeco`, `SacerdoteDoSache`, `FortalezaDeLata`, `GatoChefe` |
+| `formacao-ciclo-terrenos.test.ts` | 5 | `Esquadrao` `2×2`, `CicloDiaNoite`, 4 elementos e 5 terrenos (incl. Chrono) |
+| `formacao-e-artefatos.test.ts` | 4 | Recálculo reversível anti-exploit em `Gato`, formação fora de combate, Campanha/Desafios/Multiplayer |
+| `modos-e-ia.test.ts` | 8 | Relíquias, IA tática, *Pulo em Bando*, *Hora da Ração*, 4 modos e Vizinhança |
+| `upgrades-dominio-4-1.test.ts` | 6 | Narrativa (`19` NPCs), `CatalogoCombos`, getters polimórficos e Trégua de Chrono |
+| `mapa-bairro.test.ts` | 5 | `PlantaBairro` (`23` POIs, barreiras) e `ExploracaoBairro` (filinha 4 vias, AABB, Viagem Rápida) |
+| `minigames.test.ts` | 8 | `MinigameBairro` + 6 subclasses, Ranks `B/A/S` e invariante zero-atropelamento |
+| `missoes-e-campanha-dq3.test.ts` | 7 | Prólogo, Taverna sem duplicar relíquias, 5 Causos, *Fuga pra Varanda* e Epílogo |
+| `gerenciador-e-persistencia.test.ts` | 8 | Matriz `6×6` (`13` válidas / `23` bloqueadas), persistência `v1`, `16/16` títulos oficiais |
+| `asset-resolver-e-arena-layout.test.ts` | 8 | `AssetResolver` (`180/180` PNGs com `BASE_URL`) e `ArenaLayoutConfig` |
+| `audio-e-vfx.test.ts` | 11 | `11` BGMs (incl. balada felina `26/26` notas), `58` SFX, `19` vozes e `SequenciadorCombate` |
+| `toast-service.test.ts` | 3 | Mapeamento exaustivo `7/7` de `DominioError` no `ToastService` |
 
-### Publicação Online
-- **URL publicada (GitHub Pages):** https://daniel-leite-hub.github.io/bolas-de-pelo/
-- **Pipeline:** `.github/workflows/deploy.yml` executa automaticamente `npm test` e `npm run build` a cada push na branch `main` antes de publicar.
+### Publicação Web (GitHub Pages)
+- **URL ao vivo:** https://daniel-leite-hub.github.io/bolas-de-pelo/
+- **Pipeline:** `.github/workflows/deploy.yml` executa `npm test` e `npm run build` a cada push na branch `main`.
+
+### Download Desktop — Windows 11 (GitHub Releases)
+- **Página da Release:** https://github.com/Daniel-Leite-hub/bolas-de-pelo/releases/tag/v1.0.0
+- **Artefatos oficiais (compilados automaticamente via `.github/workflows/release-windows.yml`):**
+  - **Instalador NSIS (`.exe`):** `bolas-de-pelo-1.0.0-windows-x64-setup.exe` — instalação para o usuário atual (`currentUser`) com atalho no Menu Iniciar.
+  - **Portável (`.zip`):** `bolas-de-pelo-1.0.0-windows-x64-portavel.zip` — extraia e execute `bolas-de-pelo.exe` (sem privilégios de administrador, ideal para laboratórios do IFPI).
+  - **Verificação:** `SHA256SUMS.txt`.
+- **Atalhos:** `F11` (Tela Cheia) · `M` (Mudo) · `L` (Lente Felina ↔ Humana) · `Tab` (Mapa / Viagem Rápida) · `F` / `I` (Formação & Artefatos na Campanha) · `Esc` (Fechar modais).
+- **Onde o progresso é salvo:** `%LOCALAPPDATA%\com.danielleite.bolasdepelo\` (100% offline).
+- **Aviso do Windows SmartScreen:** por ser um projeto acadêmico aberto sem certificado digital pago, o Windows pode exibir *"O Windows protegeu o computador"* na primeira execução. Clique em **Mais informações → Executar assim mesmo**.

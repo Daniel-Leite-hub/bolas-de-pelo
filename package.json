@@ -1,6 +1,6 @@
 {
   "name": "bolas-de-pelo",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "private": true,
   "type": "module",
   "description": "Bolas de Pelo: Guerra dos Becos - Jogo web de batalha por territorio em TypeScript (POO - IFPI)",

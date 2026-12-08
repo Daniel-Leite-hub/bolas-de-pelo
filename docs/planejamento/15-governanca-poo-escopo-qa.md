@@ -1,7 +1,7 @@
 # Módulo 15 — Governança POO, Escopo (`v1.0.0`) & QA
 
 - **Núcleo:** D · Infraestrutura, Escopo & Entrega POO
-- **Status:** `EM_PROGRESSO` *(Frente `L7 ✅` concluída — Onda 3.5 `7/7` 100% fechada! Domínio e aplicação com 39 testes passando e TypeScript strict limpo; acompanhará toda a execução da Onda 4 até a tag `v1.0.0`)*
+- **Status:** `INTEGRADO` *(Entrega `v1.0.0` concluída: `94/94` testes em `15` suítes, `180/180` PNGs lossless `ba4684aff7c4147f...`, QA E2E ao vivo aprovado em `1280×720` e `960×600`, builds Web + Desktop Windows 11 Tauri v2 limpos e documentação sincronizada)*
 - **Versão Alvo:** `v1.0.0` *(Dual: Web HTML no GitHub Pages + App Desktop Windows 11 via Tauri v2 — `ADR-018`)*
 - **Depende de:** Todos os módulos (`01`–`14`)
 - **Alimenta:** Entrega Final do Trabalho POO (IFPI — ADS, Prof. Ely) + GitHub Pages + GitHub Release Windows 11 + `git tag v1.0.0`
@@ -13,16 +13,16 @@
 
 | Requisito do Edital (`Trabalho_POO_Arena_de_Batalha_Final.pdf`) | Estado Atual | Meta `v1.0.0` |
 | :--- | :---: | :--- |
-| TypeScript + HTML + CSS (web jogável publicada) | Parcial (core pronto, UI Fase 4 pendente) | App completo no GitHub Pages (`/bolas-de-pelo/`) |
-| Encapsulamento rigoroso (`_nomeAtributo`, getters/setters, sem `set vida` público) | **Atendido** | Manter em Missões (`05`), Minigames (`03`), Narrativa (`06`) e Mapa (`08`) |
-| Herança, Polimorfismo, `override`, `super`, classes abstratas | **Atendido** (`Gato`, `EfeitoStatus`, `TerrenoCidade`, `ElementoCenario`, `ModoBatalha`, `EstrategiaIA`, `DominioError`) | Ampliar com `MinigameBairro` (`03`), `ObjetivoMissao` (`05`) e classes de domínio em `narrative`/`map` (`06`/`08`) |
-| Separação rigorosa `src/domain` (zero DOM) × `src/application` × `src/ui` | **Atendido** | Blindar `src/domain/minigames`, `src/domain/quests`, `src/domain/narrative` e `src/domain/map` sem DOM |
-| Mínimo 3 exceções personalizadas exibidas com `try/catch` na UI | **7 classes prontas no domínio** | Toasts amigáveis testados na UI (`13` / `09`) |
-| Mínimo 3 novos tipos de personagens com mecânicas distintas | **6 Jobs jogáveis + Chefe + 13 combinações blindadas** | Todos jogáveis com sprites e retratos finais |
-| Mínimo 3 modos de batalha incluindo Duelo | **4 modos principais** + Missões Secundárias + Minigames | Todos navegáveis pelo Mapa-Múndi (`08`) |
-| Mínimo 5 cenários de testes automatizados TS com instruções | **39 testes em 7 suítes (Vitest)** | Ampliar com suítes de Minigames (`03`) e Missões (`05`) + E2E no navegador |
-| GitHub progressivo em português + **exatamente 2 tags** (`baseline` e `v1.0.0`) | `baseline` selada (`6abeb1b`); 39+ commits limpos na `main` | Selar `v1.0.0` **somente** após aprovação final do Daniel |
-| `README.md` com 8 seções obrigatórias + Diagrama de Classes + Registro de IA (2+ prompts) | Atualizado até ADR-015 | Sincronizar com Minigames, Missões, UI final e link live |
+| TypeScript + HTML + CSS (web jogável publicada) | **Atendido** | App completo no GitHub Pages (`/bolas-de-pelo/`) + Windows 11 (`Tauri v2`) |
+| Encapsulamento rigoroso (`_nomeAtributo`, getters/setters, sem `set vida` público) | **Atendido** | Mantido em todo `src/domain/` (incl. `definirBonusReliquias` e `SnapshotEstadoTreinoGato`) |
+| Herança, Polimorfismo, `override`, `super`, classes abstratas | **Atendido** | `Gato`, `EfeitoStatus`, `TerrenoCidade`, `ElementoCenario`, `ModoBatalha`, `EstrategiaIA`, `DominioError`, `MinigameBairro`, `ObjetivoMissao` |
+| Separação rigorosa `src/domain` (zero DOM) × `src/application` × `src/ui` | **Atendido** | Zero DOM/Audio/Tauri em `src/domain/`; casca `src-tauri/` isolada fora de `src/` |
+| Mínimo 3 exceções personalizadas exibidas com `try/catch` na UI | **Atendido** (`7/7`) | Toasts `ToastService` com nomes de classe não minificados e zero `alert()` |
+| Mínimo 3 novos tipos de personagens com mecânicas distintas | **Atendido** | 6 Jobs jogáveis + `GatoChefe` + 13 combinações blindadas com arte final |
+| Mínimo 3 modos de batalha incluindo Duelo | **Atendido** | Duelo 1v1, Campanha (`5` Atos + `5` Causos + Mapa), `5` Desafios, Multiplayer Local + `6` Minigames |
+| Mínimo 5 cenários de testes automatizados TS com instruções | **Atendido** | **94 testes em 15 suítes (Vitest)** + QA E2E ao vivo no navegador |
+| GitHub progressivo em português + **exatamente 2 tags** (`baseline` e `v1.0.0`) | **Atendido** | `baseline` (`6abeb1b`) + `v1.0.0` autorizada pelo Daniel |
+| `README.md` com 8 seções obrigatórias + Diagrama de Classes + Registro de IA (2+ prompts) | **Atendido** | Sincronizado com `v1.0.0`, download Windows 11, SmartScreen e `docs/diario-ia.md` |
 
 ---
 
@@ -93,8 +93,8 @@ Antes de qualquer commit de código na `main`:
 
 ## 4. Critério de Pronto Final (`v1.0.0`)
 
-- [ ] Todos os módulos `01`–`15` com status `INTEGRADO` no `00-INDICE-MESTRE.md` (com adaptador Online remoto do Módulo `14` plugável para `v1.1+` conforme `ADR-017`).
-- [ ] `README.md`, `docs/GDD.md`, `docs/decisoes-tecnicas.md` (`ADR-001`–`ADR-018`), `docs/diario-ia.md` e Diagrama de Classes 100% sincronizados com o código final (incluindo seção de download Windows 11 + aviso SmartScreen).
-- [ ] GitHub Actions publicando com sucesso a versão Web em `https://daniel-leite-hub.github.io/bolas-de-pelo/`.
-- [ ] Workflow `.github/workflows/release-windows.yml` validado via `workflow_dispatch` (Portável `.zip` + Instalador NSIS `.exe` em `windows-latest`) e pronto para publicar na GitHub Release ao selar a tag `v1.0.0`.
-- [ ] Aprovação explícita do Daniel para criar e enviar `git tag v1.0.0` (preservando estritamente as 2 tags `baseline` e `v1.0.0`).
+- [x] Todos os módulos `01`–`15` com status `INTEGRADO` no `00-INDICE-MESTRE.md` (com adaptador Online remoto do Módulo `14` plugável para `v1.1+` conforme `ADR-017`).
+- [x] `README.md`, `docs/GDD.md`, `docs/decisoes-tecnicas.md` (`ADR-001`–`ADR-018`), `docs/diario-ia.md` e Diagrama de Classes 100% sincronizados com o código final (incluindo seção de download Windows 11 + aviso SmartScreen).
+- [x] GitHub Actions publicando com sucesso a versão Web em `https://daniel-leite-hub.github.io/bolas-de-pelo/`.
+- [x] Workflow `.github/workflows/release-windows.yml` pronto e disparado na tag `v1.0.0` (Portável `.zip` + Instalador NSIS `.exe` + `SHA256SUMS.txt` em `windows-latest`).
+- [x] Aprovação explícita do Daniel para criar e enviar `git tag v1.0.0` e publicar o `.exe` em GitHub Releases (preservando estritamente as 2 tags `baseline` e `v1.0.0`).

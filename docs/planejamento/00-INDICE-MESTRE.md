@@ -26,21 +26,21 @@
 
 | # | Núcleo | Módulo | Arquivo | Alvo | Status | Depende de | Alimenta |
 | :-: | :--- | :--- | :--- | :-: | :---: | :--- | :--- |
-| **01** | A · Sistemas | Sistema de Batalha & Balanceamento | [01-sistema-batalha.md](./01-sistema-batalha.md) | `v1.0.0` | `CONGELADO_BASELINE` | — | Todos (`02`–`15`) |
-| **02** | A · Sistemas | Arquitetura dos Outros Modos de Jogo | [02-arquitetura-outros-modos.md](./02-arquitetura-outros-modos.md) | `v1.0.0` | `APROVADO` | `01`, `03` | `08`, `09`, `13`, `14`, `15` |
-| **03** | A · Sistemas | Design de Minigames | [03-design-minigames.md](./03-design-minigames.md) | `v1.0.0` | `APROVADO` | `01`, `08` | `02`, `04`, `05`, `06`, `08`, `12`, `13`, `15` |
-| **04** | B · Narrativa | História & Missão Principal (Campanha) | [04-historia-missao-principal.md](./04-historia-missao-principal.md) | `v1.0.0` | `APROVADO` | `01` | `05`, `06`, `08`, `11`, `12` |
-| **05** | B · Narrativa | Design das Missões Secundárias | [05-missoes-secundarias.md](./05-missoes-secundarias.md) | `v1.0.0` | `APROVADO` | `01`, `03`, `04` | `01`, `04`, `06`, `08`, `11`, `13`, `15` |
-| **06** | B · Narrativa | NPCs, Retratos & Diálogos | [06-npcs-retratos-dialogos.md](./06-npcs-retratos-dialogos.md) | `v1.0.0` | `APROVADO` | `03`, `04`, `05`, `11` | `07`, `08`, `09`, `11`, `13` |
-| **07** | C · Arte & UX | Arte, Retratos & Sprites dos Heróis | [07-arte-retratos-sprites-herois.md](./07-arte-retratos-sprites-herois.md) | `v1.0.0` | `APROVADO` | `01`, `06` | `09`, `10`, `13` |
-| **08** | C · Arte & UX | Design & Arte do Mapa-Múndi (Bairro) | [08-mapa-mundi.md](./08-mapa-mundi.md) | `v1.0.0` | `APROVADO` | `02`, `03`, `04`, `05`, `06`, `12` | `13`, `15` |
-| **09** | C · Arte & UX | Design & Arte da Tela de Batalha | [09-tela-batalha.md](./09-tela-batalha.md) | `v1.0.0` | `APROVADO` | `01`, `02`, `06`, `07`, `10`, `11`, `12`, `13` | `15` |
-| **10** | C · Arte & UX | Animações de Combos, VFX & Game Feel | [10-animacoes-combos-vfx.md](./10-animacoes-combos-vfx.md) | `v1.0.0` | `APROVADO` | `01`, `07`, `09`, `11` | `09`, `12` |
-| **11** | C · Arte & UX | Chefe Final — Don Bigode (Módulo VIP) | [11-chefe-final-don-bigode.md](./11-chefe-final-don-bigode.md) | `v1.0.0` | `APROVADO` | `01`, `04`, `05`, `06` | `01`, `09`, `10`, `12`, `15` |
-| **12** | C · Arte & UX | Direção de Áudio (BGM, SFX & Epílogo) | [12-direcao-audio.md](./12-direcao-audio.md) | `v1.0.0` | `APROVADO` | `03`, `04`, `10`, `11` | `08`, `09`, `13` |
-| **13** | C · Arte & UX | UI/UX Global, Menus & Design System | [13-ui-ux-menus-design-system.md](./13-ui-ux-menus-design-system.md) | `v1.0.0` | `APROVADO` | `01`, `02`, `03`, `05`, `06`, `07`, `08`, `12` | `09`, `15` |
-| **14** | D · Técnico | Multiplayer Online & Vizinhança Interativa | [14-multiplayer-online-vizinhanca.md](./14-multiplayer-online-vizinhanca.md) | `v1.0.0` *(Local)* / `v1.1+` *(Online)* | `APROVADO` *(v1.0.0 Local · `ADR-017`)* | `01`, `02` | `09`, `13`, `15` |
-| **15** | D · Técnico | Governança POO, Escopo & QA | [15-governanca-poo-escopo-qa.md](./15-governanca-poo-escopo-qa.md) | `v1.0.0` *(Web + W11)* | `EM_PROGRESSO` *(Frente L7 ✅ · Onda 4)* | Todos (`01`–`14`) | Entrega `v1.0.0` |
+| **01** | A · Sistemas | Sistema de Batalha & Balanceamento | [01-sistema-batalha.md](./01-sistema-batalha.md) | `v1.0.0` | `INTEGRADO` | — | Todos (`02`–`15`) |
+| **02** | A · Sistemas | Arquitetura dos Outros Modos de Jogo | [02-arquitetura-outros-modos.md](./02-arquitetura-outros-modos.md) | `v1.0.0` | `INTEGRADO` | `01`, `03` | `08`, `09`, `13`, `14`, `15` |
+| **03** | A · Sistemas | Design de Minigames | [03-design-minigames.md](./03-design-minigames.md) | `v1.0.0` | `INTEGRADO` | `01`, `08` | `02`, `04`, `05`, `06`, `08`, `12`, `13`, `15` |
+| **04** | B · Narrativa | História & Missão Principal (Campanha) | [04-historia-missao-principal.md](./04-historia-missao-principal.md) | `v1.0.0` | `INTEGRADO` | `01` | `05`, `06`, `08`, `11`, `12` |
+| **05** | B · Narrativa | Design das Missões Secundárias | [05-missoes-secundarias.md](./05-missoes-secundarias.md) | `v1.0.0` | `INTEGRADO` | `01`, `03`, `04` | `01`, `04`, `06`, `08`, `11`, `13`, `15` |
+| **06** | B · Narrativa | NPCs, Retratos & Diálogos | [06-npcs-retratos-dialogos.md](./06-npcs-retratos-dialogos.md) | `v1.0.0` | `INTEGRADO` | `03`, `04`, `05`, `11` | `07`, `08`, `09`, `11`, `13` |
+| **07** | C · Arte & UX | Arte, Retratos & Sprites dos Heróis | [07-arte-retratos-sprites-herois.md](./07-arte-retratos-sprites-herois.md) | `v1.0.0` | `INTEGRADO` | `01`, `06` | `09`, `10`, `13` |
+| **08** | C · Arte & UX | Design & Arte do Mapa-Múndi (Bairro) | [08-mapa-mundi.md](./08-mapa-mundi.md) | `v1.0.0` | `INTEGRADO` | `02`, `03`, `04`, `05`, `06`, `12` | `13`, `15` |
+| **09** | C · Arte & UX | Design & Arte da Tela de Batalha | [09-tela-batalha.md](./09-tela-batalha.md) | `v1.0.0` | `INTEGRADO` | `01`, `02`, `06`, `07`, `10`, `11`, `12`, `13` | `15` |
+| **10** | C · Arte & UX | Animações de Combos, VFX & Game Feel | [10-animacoes-combos-vfx.md](./10-animacoes-combos-vfx.md) | `v1.0.0` | `INTEGRADO` | `01`, `07`, `09`, `11` | `09`, `12` |
+| **11** | C · Arte & UX | Chefe Final — Don Bigode (Módulo VIP) | [11-chefe-final-don-bigode.md](./11-chefe-final-don-bigode.md) | `v1.0.0` | `INTEGRADO` | `01`, `04`, `05`, `06` | `01`, `09`, `10`, `12`, `15` |
+| **12** | C · Arte & UX | Direção de Áudio (BGM, SFX & Epílogo) | [12-direcao-audio.md](./12-direcao-audio.md) | `v1.0.0` | `INTEGRADO` | `03`, `04`, `10`, `11` | `08`, `09`, `13` |
+| **13** | C · Arte & UX | UI/UX Global, Menus & Design System | [13-ui-ux-menus-design-system.md](./13-ui-ux-menus-design-system.md) | `v1.0.0` | `INTEGRADO` | `01`, `02`, `03`, `05`, `06`, `07`, `08`, `12` | `09`, `15` |
+| **14** | D · Técnico | Multiplayer Online & Vizinhança Interativa | [14-multiplayer-online-vizinhanca.md](./14-multiplayer-online-vizinhanca.md) | `v1.0.0` *(Local)* / `v1.1+` *(Online)* | `INTEGRADO` *(v1.0.0 Local · Online `v1.1+` · `ADR-017`)* | `01`, `02` | `09`, `13`, `15` |
+| **15** | D · Técnico | Governança POO, Escopo & QA | [15-governanca-poo-escopo-qa.md](./15-governanca-poo-escopo-qa.md) | `v1.0.0` *(Web + W11)* | `INTEGRADO` *(Entrega `v1.0.0`)* | Todos (`01`–`14`) | Entrega `v1.0.0` |
 
 ---
 

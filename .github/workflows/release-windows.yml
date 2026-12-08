@@ -104,6 +104,7 @@ jobs:
           - M   : Silenciar / ativar áudio procedural
           - L   : Alternar Lente Felina <-> Lente Humana
           - Tab : Mapa expandido / Viagem Rápida (durante a Campanha)
+          - F/I : Formação 2x2 e Artefatos (durante a Campanha)
           - Esc : Fechar menus/modais
 
           VERSÃO WEB OFICIAL (GitHub Pages):
