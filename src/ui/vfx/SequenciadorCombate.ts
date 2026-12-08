@@ -675,7 +675,9 @@ export class SequenciadorCombate {
           );
           contexto.mostrarPopup?.(evento.alvoId, `-${evento.dano}`, "dano");
         }
-        if (evento.inverterFlancoAlvo === false) {
+        if (evento.inverterFlancoAlvo === true) {
+          contexto.mostrarPopup?.(evento.alvoId, "FLANCO INVERTIDO!", "badge");
+        } else if (evento.inverterFlancoAlvo === false) {
           contexto.mostrarPopup?.(evento.alvoId, "PESO PESADO!", "badge");
         }
         if (evento.cura && evento.cura > 0) {
@@ -719,7 +721,11 @@ export class SequenciadorCombate {
         contexto.animarSprite?.(evento.alvoId, "hurt", "vfx-susto");
         contexto.mostrarPopup?.(
           evento.alvoId,
-          evento.absorvidoPorTampa ? "BLINDADO!" : "!",
+          evento.absorvidoPorTampa
+            ? "BLINDADO!"
+            : evento.inverterFlancoAlvo
+              ? "RECUOU!"
+              : "!",
           "badge"
         );
       }
@@ -747,6 +753,9 @@ export class SequenciadorCombate {
       return;
     }
     if (evento.tipo === "REPOSICIONAR") {
+      if (evento.inverterFlancoAlvo) {
+        contexto.mostrarPopup?.(evento.alvoId ?? evento.atorId, "MUDOU DE LINHA!", "badge");
+      }
       await this.esperarEtapa(320, signalLote);
       return;
     }

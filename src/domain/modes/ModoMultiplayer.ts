@@ -337,10 +337,15 @@ export class ModoMultiplayer extends ModoBatalha {
         gerados.push(aviso);
         this.registrarEventoExterno(aviso);
 
+        const posicoesAntes = this.capturarPosicoesEsquadroes();
         for (const gato of todosVivos.filter((g) => g.posicao === "infantaria")) {
           const susto = gato.reagirAoSusto("Latido da Vizinhança", 1);
           gerados.push(susto);
           this.registrarEventoExterno(susto);
+        }
+        for (const evRebalance of this.rebalancearEsquadroesAposDeslocamento(posicoesAntes)) {
+          gerados.push(evRebalance);
+          this.registrarEventoExterno(evRebalance);
         }
         break;
       }

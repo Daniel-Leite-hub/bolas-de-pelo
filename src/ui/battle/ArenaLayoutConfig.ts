@@ -28,7 +28,7 @@ export interface SlotResolvidoArena {
   readonly gatoId: number;
   readonly lado: LadoArena;
   readonly posicao: PosicaoFormacao;
-  readonly indiceNaFileira: 0 | 1;
+  readonly indiceNaFileira: number;
   readonly ehSolo: boolean;
   readonly ehBossVip: boolean;
   readonly espelhado: boolean;
@@ -229,10 +229,24 @@ export class ArenaLayoutConfig {
 
     const resultado: SlotResolvidoArena[] = [];
     resultado.push(
-      ...this.alocarFileira(lado, infantaria, slotsBase.infantaria, slotsBase.infantariaSolo, espelhado)
+      ...this.alocarFileira(
+        lado,
+        "infantaria",
+        infantaria,
+        slotsBase.infantaria,
+        slotsBase.infantariaSolo,
+        espelhado
+      )
     );
     resultado.push(
-      ...this.alocarFileira(lado, retaguarda, slotsBase.retaguarda, slotsBase.retaguardaSolo, espelhado)
+      ...this.alocarFileira(
+        lado,
+        "retaguarda",
+        retaguarda,
+        slotsBase.retaguarda,
+        slotsBase.retaguardaSolo,
+        espelhado
+      )
     );
     return resultado;
   }
@@ -263,28 +277,35 @@ export class ArenaLayoutConfig {
     const guardasInfantaria = outros.filter((u) => u.posicao === "infantaria");
     const suportesRetaguarda = outros.filter((u) => u.posicao === "retaguarda");
 
-    // Guarda(s) de Infantaria (em 4v3 ou 4v4 há no máximo 1 guarda ao lado do Chefe)
+    // Guarda(s) de Infantaria (com rede de segurança anti-sobreposição para 2+ guardas)
     guardasInfantaria.forEach((guarda, idx) => {
       const ehBossAux = this._resolver.possuiSheetOverride(guarda.spriteVarianteId);
-      const coord =
+      const coord: CoordenadaNormalizada =
         idx === 0
           ? bossVip.guardaInfantaria
-          : { x: Math.max(0.56, bossVip.guardaInfantaria.x - 0.04), y: 0.78 };
+          : idx === 1
+            ? { x: Math.max(0.56, bossVip.guardaInfantaria.x - 0.04), y: 0.78 }
+            : {
+                x: Number(Math.max(0.56, Math.min(0.91, 0.84 - (idx - 2) * 0.05)).toFixed(3)),
+                y: idx % 2 === 0 ? 0.91 : 0.77,
+              };
+      const ancora: AncoraMicroHud =
+        ehBossAux || idx === 0 || (idx >= 2 && idx % 2 === 0) ? "abaixo" : "acima";
       resultado.push(
         this.montarSlot({
           unidade: guarda,
           lado,
-          indiceNaFileira: idx === 0 ? 1 : 0,
+          indiceNaFileira: idx === 0 ? 1 : idx === 1 ? 0 : idx,
           ehSolo: false,
           ehBossVip: ehBossAux,
           espelhado,
           coord,
-          ancoraMicroHud: idx === 0 ? "abaixo" : "acima",
+          ancoraMicroHud: ancora,
         })
       );
     });
 
-    // Suportes de Retaguarda: 1 suporte (4v3 Ato V / Desafio 5) ou 2 suportes (4v4 Corte de Don Bigode)
+    // Suportes de Retaguarda: 1 suporte (4v3 Ato V / Desafio 5), 2 (4v4 Corte) ou 3+ (rede de segurança)
     if (suportesRetaguarda.length === 1) {
       const sup = suportesRetaguarda[0]!;
       resultado.push(
@@ -301,19 +322,26 @@ export class ArenaLayoutConfig {
       );
     } else if (suportesRetaguarda.length >= 2) {
       suportesRetaguarda.forEach((sup, idx) => {
-        const slotIdx: 0 | 1 = idx === 0 ? 0 : 1;
-        const coord = BOSS_VIP_RETAGUARDA_DUPLA[slotIdx];
         const ehBossAux = this._resolver.possuiSheetOverride(sup.spriteVarianteId);
+        const coord: CoordenadaNormalizada =
+          idx < 2
+            ? BOSS_VIP_RETAGUARDA_DUPLA[idx as 0 | 1]
+            : {
+                x: Number(Math.max(0.56, Math.min(0.91, 0.91 - (idx - 2) * 0.05)).toFixed(3)),
+                y: idx % 2 === 0 ? 0.85 : 0.77,
+              };
+        const ancora: AncoraMicroHud =
+          ehBossAux ? "abaixo" : idx === 0 || (idx >= 2 && idx % 2 === 1) ? "acima" : "abaixo";
         resultado.push(
           this.montarSlot({
             unidade: sup,
             lado,
-            indiceNaFileira: slotIdx,
+            indiceNaFileira: idx,
             ehSolo: false,
             ehBossVip: ehBossAux,
             espelhado,
             coord,
-            ancoraMicroHud: slotIdx === 0 && !ehBossAux ? "acima" : "abaixo",
+            ancoraMicroHud: ancora,
           })
         );
       });
@@ -324,6 +352,7 @@ export class ArenaLayoutConfig {
 
   private alocarFileira(
     lado: LadoArena,
+    posicao: PosicaoFormacao,
     membros: readonly UnidadeLayoutArena[],
     parSlots: readonly CoordenadaNormalizada[],
     slotSolo: CoordenadaNormalizada,
@@ -348,20 +377,40 @@ export class ArenaLayoutConfig {
       ];
     }
 
+    // Direção do corredor interno livre de cada lado (evita cruzar o meio da arena ou encostar nas props laterais)
+    const direcaoGapX =
+      (lado === "A" && posicao === "retaguarda") || (lado === "B" && posicao === "infantaria")
+        ? 1
+        : -1;
+
     return membros.map((unidade, idx) => {
-      const slotIdx: 0 | 1 = idx === 0 ? 0 : 1;
+      const slotPar: 0 | 1 = idx % 2 === 0 ? 0 : 1;
       const ehBossVip = this._resolver.possuiSheetOverride(unidade.spriteVarianteId);
-      const coord = parSlots[slotIdx] ?? slotSolo;
+      const base = parSlots[slotPar] ?? slotSolo;
+      let coord: CoordenadaNormalizada = base;
+
+      if (idx >= 2) {
+        const colunaExtra = Math.floor(idx / 2);
+        const xMin = lado === "A" ? 0.06 : 0.56;
+        const xMax = lado === "A" ? 0.44 : 0.94;
+        coord = {
+          x: Number(
+            Math.max(xMin, Math.min(xMax, base.x + direcaoGapX * colunaExtra * 0.08)).toFixed(3)
+          ),
+          y: Number(Math.max(0.76, Math.min(0.93, base.y - colunaExtra * 0.02)).toFixed(3)),
+        };
+      }
+
       return this.montarSlot({
         unidade,
         lado,
-        indiceNaFileira: slotIdx,
+        indiceNaFileira: idx,
         ehSolo: false,
         ehBossVip,
         espelhado,
         coord,
-        // Slot 0 (fileira superior y≈0.79) ancora Micro-HUD acima da cabeça!
-        ancoraMicroHud: slotIdx === 0 && !ehBossVip ? "acima" : "abaixo",
+        // Fileira superior (par=0, y≈0.77..0.79) ancora Micro-HUD acima da cabeça; frontal (par=1) abaixo!
+        ancoraMicroHud: slotPar === 0 && !ehBossVip ? "acima" : "abaixo",
       });
     });
   }
@@ -369,7 +418,7 @@ export class ArenaLayoutConfig {
   private montarSlot(params: {
     readonly unidade: UnidadeLayoutArena;
     readonly lado: LadoArena;
-    readonly indiceNaFileira: 0 | 1;
+    readonly indiceNaFileira: number;
     readonly ehSolo: boolean;
     readonly ehBossVip: boolean;
     readonly espelhado: boolean;
@@ -388,7 +437,7 @@ export class ArenaLayoutConfig {
       espelhado: params.espelhado,
       x: params.coord.x,
       y: params.coord.y,
-      zIndex: params.indiceNaFileira === 1 ? zBase + 1 : zBase,
+      zIndex: zBase + params.indiceNaFileira,
       ancoraMicroHud: params.ancoraMicroHud,
       spriteCellWidth: spec.cellWidth,
       spriteCellHeight: spec.cellHeight,

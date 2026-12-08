@@ -21,6 +21,7 @@ import type {
   ControladorGato,
   EventoCombate,
   PainelLenteHumana,
+  PosicaoFormacao,
 } from "../types/CombateTypes";
 
 export type LadoEsquadrao = "A" | "B";
@@ -400,6 +401,37 @@ export abstract class ModoBatalha {
     this.verificarEAtualizarEncerramento();
   }
 
+  protected capturarPosicoesEsquadroes(): {
+    readonly a: Map<number, PosicaoFormacao>;
+    readonly b: Map<number, PosicaoFormacao>;
+  } {
+    return {
+      a: new Map(this._esquadraoA.membros.map((m) => [m.id, m.posicao])),
+      b: new Map(this._esquadraoB.membros.map((m) => [m.id, m.posicao])),
+    };
+  }
+
+  protected rebalancearEsquadroesAposDeslocamento(posicoesAntes: {
+    readonly a: ReadonlyMap<number, PosicaoFormacao>;
+    readonly b: ReadonlyMap<number, PosicaoFormacao>;
+  }): EventoCombate[] {
+    const eventos: EventoCombate[] = [];
+    const idsMovidosA = this._esquadraoA.membros
+      .filter((m) => posicoesAntes.a.get(m.id) !== m.posicao)
+      .map((m) => m.id);
+    if (idsMovidosA.length > 0) {
+      eventos.push(...this._esquadraoA.rebalancearFormacaoAposDeslocamento(idsMovidosA));
+    }
+
+    const idsMovidosB = this._esquadraoB.membros
+      .filter((m) => posicoesAntes.b.get(m.id) !== m.posicao)
+      .map((m) => m.id);
+    if (idsMovidosB.length > 0) {
+      eventos.push(...this._esquadraoB.rebalancearFormacaoAposDeslocamento(idsMovidosB));
+    }
+    return eventos;
+  }
+
   protected verificarEncerramentoPersonalizado(): {
     readonly ladoVencedor: LadoEsquadrao;
     readonly motivo: string;
@@ -566,14 +598,17 @@ export abstract class ModoBatalha {
           return eventos;
         }
 
+        const posicoesAntes = this.capturarPosicoesEsquadroes();
         const eventosFim = this._terreno.processarFimDeRodada(
           this.listarTodosOsGatos(),
           this._rodadaAtual,
           this.criarContextoTerreno()
         );
-        if (eventosFim.length > 0) {
-          eventos.push(...eventosFim);
-          this._historico.push(...eventosFim);
+        const eventosRebalance = this.rebalancearEsquadroesAposDeslocamento(posicoesAntes);
+        const todosEventosFim = [...eventosFim, ...eventosRebalance];
+        if (todosEventosFim.length > 0) {
+          eventos.push(...todosEventosFim);
+          this._historico.push(...todosEventosFim);
         }
 
         if (this.verificarEAtualizarEncerramento()) {

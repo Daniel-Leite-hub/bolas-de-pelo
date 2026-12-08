@@ -10,6 +10,7 @@ import type {
   ComandoTurno,
   EventoCombate,
   ModificadorCombateTerritorio,
+  PosicaoFormacao,
 } from "../types/CombateTypes";
 import { CatalogoCombos } from "./CatalogoCombos";
 import type { Esquadrao } from "./Esquadrao";
@@ -43,6 +44,8 @@ export class ResolvedorAcoesBatalha {
   public executar(ctx: ContextoExecucaoAcao): EventoCombate[] {
     const eventos: EventoCombate[] = [];
     const { ator, comando, esquadraoAtor, esquadraoInimigo, reliquiasAtor, modificador } = ctx;
+    const posicoesAtorAntes = this.capturarPosicoes(esquadraoAtor);
+    const posicoesInimigoAntes = this.capturarPosicoes(esquadraoInimigo);
 
     switch (comando.tipo) {
       case "ATACAR": {
@@ -122,7 +125,28 @@ export class ResolvedorAcoesBatalha {
       }
     }
 
+    this.rebalancearSeHouveDeslocamento(esquadraoInimigo, posicoesInimigoAntes, eventos);
+    this.rebalancearSeHouveDeslocamento(esquadraoAtor, posicoesAtorAntes, eventos);
+
     return eventos;
+  }
+
+  private capturarPosicoes(esquadrao: Esquadrao): Map<number, PosicaoFormacao> {
+    return new Map(esquadrao.membros.map((membro) => [membro.id, membro.posicao]));
+  }
+
+  private rebalancearSeHouveDeslocamento(
+    esquadrao: Esquadrao,
+    posicoesAntes: ReadonlyMap<number, PosicaoFormacao>,
+    eventos: EventoCombate[]
+  ): void {
+    const idsMovidos = esquadrao.membros
+      .filter((membro) => posicoesAntes.get(membro.id) !== membro.posicao)
+      .map((membro) => membro.id);
+    if (idsMovidos.length === 0) {
+      return;
+    }
+    eventos.push(...esquadrao.rebalancearFormacaoAposDeslocamento(idsMovidos));
   }
 
   private resolverAlvoInimigo(

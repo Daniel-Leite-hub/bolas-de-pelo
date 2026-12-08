@@ -294,4 +294,79 @@ describe("ArenaLayoutConfig — 5 cenários, 1v1..4v4, Slot VIP e ElementoCenari
       y: 180,
     });
   });
+
+  it("garante coordenadas (x, y) únicas sem sobreposição quando 3 ou 4 unidades caem na mesma fileira (padrão e Boss VIP)", () => {
+    const quatroRetA = [
+      heroi(1, "retaguarda"),
+      heroi(2, "retaguarda"),
+      heroi(3, "retaguarda"),
+      heroi(4, "retaguarda"),
+    ];
+    const quatroInfB = [
+      heroi(5, "infantaria"),
+      heroi(6, "infantaria"),
+      heroi(7, "infantaria"),
+      heroi(8, "infantaria"),
+    ];
+
+    for (const terreno of ["area_gramada", "rua_das_casas", "pequeno_corrego"] as const) {
+      const slots = layout.resolverFormacao(terreno, quatroRetA, quatroInfB);
+      expect(slots).toHaveLength(8);
+
+      const chavesCoord = new Set(slots.map((s) => `${s.x.toFixed(3)},${s.y.toFixed(3)}`));
+      expect(chavesCoord.size).toBe(8);
+
+      for (const s of slots) {
+        expect(s.y).toBeGreaterThanOrEqual(0.76);
+        if (s.lado === "A") {
+          expect(s.x).toBeLessThanOrEqual(0.44);
+        } else {
+          expect(s.x).toBeGreaterThanOrEqual(0.56);
+        }
+      }
+    }
+
+    // 3 na mesma fileira + 1 solo na outra fileira (ex.: 2 Maine Coons + 1 puxado)
+    const tresMaisUmA = [
+      heroi(11, "infantaria"),
+      heroi(12, "infantaria"),
+      heroi(13, "infantaria"),
+      heroi(14, "retaguarda"),
+    ];
+    const tresMaisUmB = [
+      heroi(15, "retaguarda"),
+      heroi(16, "retaguarda"),
+      heroi(17, "retaguarda"),
+      heroi(18, "infantaria"),
+    ];
+    const slots31 = layout.resolverFormacao("area_gramada", tresMaisUmA, tresMaisUmB);
+    const coords31 = new Set(slots31.map((s) => `${s.x.toFixed(3)},${s.y.toFixed(3)}`));
+    expect(coords31.size).toBe(8);
+
+    // Boss VIP com 3 suportes na Retaguarda ou 3 guardas na Infantaria também sem colisão
+    const boss3Suportes = [
+      heroi(9800, "infantaria", "don-bigode"),
+      heroi(9801, "retaguarda", "persa-sacerdote-sache"),
+      heroi(9802, "retaguarda", "sphynx-mago-caldeirao"),
+      heroi(9803, "retaguarda", "siames-ninja-telhado"),
+    ];
+    const resBossSup = layout.resolverFormacao("quintal_do_cachorro", tresMaisUmA, boss3Suportes);
+    const coordsBossSup = new Set(resBossSup.map((s) => `${s.x.toFixed(3)},${s.y.toFixed(3)}`));
+    expect(coordsBossSup.size).toBe(8);
+    for (const s of resBossSup.filter((u) => u.lado === "B")) {
+      expect(s.x).toBeLessThan(0.92);
+    }
+
+    const boss3Guardas = [
+      heroi(9800, "infantaria", "don-bigode"),
+      heroi(9801, "infantaria", "maine-coon-fortaleza-lata"),
+      heroi(9802, "infantaria", "vira-lata-guerreiro-poste"),
+      heroi(9803, "infantaria", "bombaim-cavaleiro-sombrio"),
+    ];
+    const resBossGuardas = layout.resolverFormacao("quintal_do_cachorro", tresMaisUmA, boss3Guardas);
+    const coordsBossGuardas = new Set(
+      resBossGuardas.map((s) => `${s.x.toFixed(3)},${s.y.toFixed(3)}`)
+    );
+    expect(coordsBossGuardas.size).toBe(8);
+  });
 });

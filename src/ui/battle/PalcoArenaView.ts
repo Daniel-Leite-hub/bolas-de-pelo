@@ -840,7 +840,7 @@ export class PalcoArenaView implements ContextoPalco {
       texto,
     });
     pop.style.left = `${slot.x * 100 + (Math.random() - 0.5) * 3}%`;
-    pop.style.top = `${Math.max(10, slot.y * 100 - 15)}%`;
+    pop.style.top = `${Math.max(10, slot.y * 100 - (tipo === "badge" ? 21 : 15))}%`;
     this._popupsLayer.appendChild(pop);
     setTimeout(() => pop.remove(), 800);
   }

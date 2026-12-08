@@ -804,6 +804,7 @@ export abstract class Gato {
       alvoId: this._id,
       alvoNome: this._nome,
       pontosDelta: -pontosPerdidos,
+      ...(recuou ? { inverterFlancoAlvo: true } : {}),
       mensagem: `SUSTO! ${origem} assustou ${this._nome}, que ${
         recuou ? "recuou para a Retaguarda e " : "fincou as patas no chão mas "
       }perdeu ${pontosPerdidos} pt de habilidade!`,

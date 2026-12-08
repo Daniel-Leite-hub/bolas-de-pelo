@@ -345,6 +345,21 @@ export class Esquadrao {
 
     if (aliadoEscolhido) {
       aliadoEscolhido.posicao = origem;
+    }
+
+    // Se algum membro CAÍDO ocupava slot visual na linha destino, desloca-o silenciosamente
+    // para a linha origem preservando o teto 2×2 sem impactar regras de combate.
+    while (this.contarMembrosNaLinha(destino) > Esquadrao.LIMITE_POR_LINHA) {
+      const caidoNoDestino = this._membros.find(
+        (membro) => membro.posicao === destino && !membro.estaVivo()
+      );
+      if (!caidoNoDestino) {
+        break;
+      }
+      caidoNoDestino.posicao = origem;
+    }
+
+    if (aliadoEscolhido) {
       return {
         tipo: "REPOSICIONAR",
         atorId: gato.id,
@@ -367,6 +382,76 @@ export class Esquadrao {
       mensagem: `${gato.nome} ${textoCusto} para se reposicionar da ${origem} para a ${destino} (turno livre para agir)!`,
       mensagemHumana: `${gato.nome} deu um pulo ágil mudando de posição no quintal.`,
     };
+  }
+
+  /**
+   * Restaura o invariante tático 2×2 (`<= LIMITE_POR_LINHA` membros por fileira,
+   * incluindo gatos `CAÍDO` que continuam ocupando slot visual) após deslocamentos forçados
+   * (emboscadas, sustos, empurrões ou interação com árvore).
+   *
+   * Prioridade para ceder espaço da fileira sobrecarregada para a fileira oposta
+   * (preservando os recém-movidos em `idsRecemMovidos` e a imunidade `imuneEmpurraoLinha`
+   * de membros vivos, como Maine Coon):
+   * 1. Membro `CAÍDO` (ajuste silencioso de slot visual, sem poluir o log);
+   * 2. Membro vivo não imune cuja `posicaoPreferida` coincide com a fileira oposta;
+   * 3. Primeiro membro vivo não imune restante.
+   */
+  public rebalancearFormacaoAposDeslocamento(
+    idsRecemMovidos: readonly number[] = []
+  ): EventoCombate[] {
+    const protegidos = new Set<number>(idsRecemMovidos);
+    const eventos: EventoCombate[] = [];
+    const linhas: readonly PosicaoFormacao[] = ["infantaria", "retaguarda"];
+
+    for (const linha of linhas) {
+      const linhaOposta: PosicaoFormacao =
+        linha === "infantaria" ? "retaguarda" : "infantaria";
+
+      while (this.contarMembrosNaLinha(linha) > Esquadrao.LIMITE_POR_LINHA) {
+        const candidatos = this._membros.filter(
+          (membro) => membro.posicao === linha && !protegidos.has(membro.id)
+        );
+        if (candidatos.length === 0) {
+          break;
+        }
+
+        const caido = candidatos.find((membro) => !membro.estaVivo());
+        if (caido) {
+          caido.posicao = linhaOposta;
+          continue;
+        }
+
+        const elegiveisVivos = candidatos.filter(
+          (membro) => membro.estaVivo() && !membro.raca.peculiaridade.imuneEmpurraoLinha
+        );
+        const escolhido =
+          elegiveisVivos.find((membro) => membro.posicaoPreferida === linhaOposta) ??
+          elegiveisVivos[0];
+
+        if (!escolhido) {
+          break;
+        }
+
+        const moveu = escolhido.moverPosicaoForcada(linhaOposta);
+        if (!moveu) {
+          break;
+        }
+
+        const labelDestino = linhaOposta === "infantaria" ? "Infantaria" : "Retaguarda";
+        eventos.push({
+          tipo: "REPOSICIONAR",
+          atorId: escolhido.id,
+          atorNome: escolhido.nome,
+          alvoId: escolhido.id,
+          alvoNome: escolhido.nome,
+          inverterFlancoAlvo: true,
+          mensagem: `${escolhido.nome} cedeu espaço na formação 2×2 e passou para a ${labelDestino}!`,
+          mensagemHumana: `${escolhido.nome} deu um pulinho pro lado pra não embolar no quintal.`,
+        });
+      }
+    }
+
+    return eventos;
   }
 
   /**

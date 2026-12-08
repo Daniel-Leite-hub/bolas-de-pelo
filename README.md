@@ -57,7 +57,7 @@ O design do jogo segue os pilares de **Masahiro Sakurai** (*Risk & Reward*, *Pus
 - [x] **Fase 3:** Formação `2×2` (`Esquadrao`), Ciclo `Dia ↔ Noite`, 4 `ElementoCenario`, 5 `TerrenoCidade`, 6 `PetiscoReliquia`, `EstrategiaIA`, **Pulo em Bando**, **Hora da Ração**, 4 modos base, `GerenciadorJogo`, `PersistenciaService`, `CanalPartida` e **matriz blindada de 13 combinações Raça × Classe** (`CombinacaoRacaClasseError`).
 - [x] **Ondas 1–3.5 (Planejamento & Arte):** `15/15` módulos planejados e **`180/180` PNGs pixel art 32-bit otimizados sem perdas (`40,16 MB` — `manifest.json` SHA-256 `ba4684aff7c4147f...`)**.
 - [x] **Fase 4 (Implementação Completa):** Narrativa (`19` NPCs + `6` combos duplos nomeados), Mapa-Múndi top-down `2560×1440` (`23` POIs, filinha `1→4`), **6 Minigames**, **5 Missões Secundárias**, fonte local `Silkscreen .woff2`, áudio procedural Web Audio (`11` BGMs, `58` SFX), motor VFX Canvas (`18` spritesheets), interface Web completa e empacotamento **Windows 11 Desktop (Tauri v2)**.
-- [x] **Fase 5 (QA E2E, Polimento & Entrega `v1.0.0`):** Fix global `[hidden]`, balada felina por 3 formantes paralelos na *Serenata do Telhado*, limpeza de referências externas visíveis na UI, **Menu Formação 2×2 & Artefatos** em Campanha/Desafios/Multiplayer, toasts POO com nomes de classe não minificados, responsividade `1280×720` e `960×600` verificada em E2E ao vivo (`0` erros de console/rede), eliminação total de `instanceof` no domínio/aplicação, `ValidacaoDominioError`, subcontroladores coesos, code-splitting por view (`vite build` sem alertas de chunk > 500 kB) e **96 testes em 15 suítes**.
+- [x] **Fase 5 (QA E2E, Polimento & Entrega `v1.0.0`):** Fix global `[hidden]`, balada felina por 3 formantes paralelos na *Serenata do Telhado*, limpeza de referências externas visíveis na UI, **Menu Formação 2×2 & Artefatos** em Campanha/Desafios/Multiplayer, toasts POO com nomes de classe não minificados, responsividade `1280×720` e `960×600` verificada em E2E ao vivo (`0` erros de console/rede), eliminação total de `instanceof` no domínio/aplicação, `ValidacaoDominioError`, subcontroladores coesos, code-splitting por view (`vite build` sem alertas de chunk > 500 kB) e **98 testes em 15 suítes**.
 
 ### 3.1. As 6 Raças (`RacaGato` — 7 Atributos e 13 Combinações Blindadas)
 Das 36 combinações possíveis (`6 × 6`), exatamente **13 são permitidas** no domínio; as **23 proibidas** lançam `CombinacaoRacaClasseError` (testável na própria matriz clicando nos cadeados 🔒 em *Meus Gatos*):
@@ -338,7 +338,7 @@ npm run desktop:build -- --bundles nsis
 npm run assets:check
 ```
 
-### Testes automatizados (**96 testes em 15 suítes — Vitest**)
+### Testes automatizados (**98 testes em 15 suítes — Vitest**)
 ```bash
 npm test
 ```

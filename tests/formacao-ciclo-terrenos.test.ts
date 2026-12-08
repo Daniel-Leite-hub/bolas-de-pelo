@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { Esquadrao } from "../src/domain/battle/Esquadrao";
+import { ModoMultiplayer } from "../src/domain/modes";
 import { DoenteEffect, SangramentoEffect } from "../src/domain/effects";
 import {
   CavaleiroSombrioDoBeco,
@@ -252,5 +253,195 @@ describe("Passo 3A — Formacao 2x2 (Esquadrao), Ciclo Dia/Noite, Elementos e 5 
     const fimR4 = quintal.processarFimDeRodada([frenteNormal, frenteLata], 4);
     expect(fimR4.filter((e) => e.tipo === "SUSTO")).toHaveLength(0);
     expect(quintal.periodoAtual).toBe("dia"); // amanheceu para a Rodada 5!
+  });
+
+  it("deve manter o invariante 2x2 apos Emboscada, Lata Sonica, reposicionar com CAIDO e respeitar Peso Pesado", () => {
+    // 1. reposicionarGato em linha com 1 vivo + 1 CAIDO desloca o CAIDO silenciosamente para manter <= 2 por linha
+    const a1 = new GuerreiroDaLuzDePoste({ id: 1, nome: "A1", raca: RACAS_GATO.vira_lata, posicaoInicial: "infantaria" });
+    const a2 = new NinjaDoTelhado({ id: 2, nome: "A2", raca: RACAS_GATO.siames, posicaoInicial: "infantaria" });
+    const a3 = new MagoNegroDeCaldeirao({ id: 3, nome: "A3", raca: RACAS_GATO.sphynx, posicaoInicial: "retaguarda" });
+    const a4 = new SacerdoteDoSache({ id: 4, nome: "A4", raca: RACAS_GATO.persa, posicaoInicial: "retaguarda" });
+    const esq = new Esquadrao("Teste CAIDO", [a1, a2, a3, a4]);
+
+    a4.receberDano(999, { ignorarDefesa: true, ignorarEscudo: true });
+    expect(a4.estaVivo()).toBe(false);
+
+    esq.reposicionarGato(a1);
+    expect(a1.posicao).toBe("retaguarda");
+    expect(a3.posicao).toBe("retaguarda"); // vivo nao precisou sair!
+    expect(a4.posicao).toBe("infantaria"); // CAIDO cedeu o slot visual
+    expect(esq.listarLinha("infantaria", false)).toHaveLength(2);
+    expect(esq.listarLinha("retaguarda", false)).toHaveLength(2);
+
+    // 2. Batalha real 4v4: Emboscada do Telhado e Lata Sonica nunca deixam 3+ gatos na mesma fileira
+    const ninja = new NinjaDoTelhado({
+      id: 10,
+      nome: "Kuro",
+      raca: RACAS_GATO.siames,
+      posicaoInicial: "retaguarda",
+      geradorAleatorio: () => 0.99,
+    });
+    const lataAliado = new FortalezaDeLata({
+      id: 11,
+      nome: "Sir Latão",
+      raca: RACAS_GATO.vira_lata,
+      posicaoInicial: "infantaria",
+      geradorAleatorio: () => 0.99,
+    });
+    const guerreiroAliado = new GuerreiroDaLuzDePoste({
+      id: 12,
+      nome: "Pantera",
+      raca: RACAS_GATO.vira_lata,
+      posicaoInicial: "infantaria",
+      geradorAleatorio: () => 0.99,
+    });
+    const curaAliado = new SacerdoteDoSache({
+      id: 13,
+      nome: "Bolinha",
+      raca: RACAS_GATO.persa,
+      posicaoInicial: "retaguarda",
+      geradorAleatorio: () => 0.99,
+    });
+
+    const inimigoFrente1 = new FortalezaDeLata({
+      id: 20,
+      nome: "Capitão Lata-Velha",
+      raca: RACAS_GATO.maine_coon, // imune a empurrão
+      posicaoInicial: "infantaria",
+      geradorAleatorio: () => 0.99,
+    });
+    const inimigoFrente2 = new GuerreiroDaLuzDePoste({
+      id: 21,
+      nome: "Cabo Pregador",
+      raca: RACAS_GATO.vira_lata,
+      posicaoInicial: "infantaria",
+      geradorAleatorio: () => 0.99,
+    });
+    const inimigoFundo1 = new SacerdoteDoSache({
+      id: 22,
+      nome: "Irmã Mingau",
+      raca: RACAS_GATO.persa,
+      posicaoInicial: "retaguarda",
+      geradorAleatorio: () => 0.99,
+    });
+    const inimigoFundo2 = new MagoNegroDeCaldeirao({
+      id: 23,
+      nome: "Sussurro",
+      raca: RACAS_GATO.sphynx,
+      posicaoInicial: "retaguarda",
+      geradorAleatorio: () => 0.99,
+    });
+
+    const batalha = new ModoMultiplayer({
+      subformato: "pvp_equipe",
+      esquadraoA: new Esquadrao("Heróis", [guerreiroAliado, lataAliado, ninja, curaAliado]),
+      esquadraoB: new Esquadrao("Guarda", [inimigoFrente1, inimigoFrente2, inimigoFundo1, inimigoFundo2]),
+      codigoTerreno: "area_gramada",
+      vizinhanca: { ativa: true, rodadaInicial: 1 },
+      geradorAleatorio: () => 0.99,
+    });
+
+    // Kuro (Siamês, mais rápido) age primeiro e usa Emboscada do Telhado em Irmã Mingau (retaguarda -> infantaria)
+    expect(batalha.gatoDaVez?.id).toBe(ninja.id);
+    const resEmboscada = batalha.executarComando({
+      tipo: "ESPECIAL",
+      atorId: ninja.id,
+      alvoId: inimigoFundo1.id,
+    });
+
+    expect(inimigoFundo1.posicao).toBe("infantaria");
+    expect(inimigoFrente1.posicao).toBe("infantaria"); // Maine Coon manteve posição!
+    expect(inimigoFrente2.posicao).toBe("retaguarda"); // Cabo Pregador cedeu espaço!
+    expect(batalha.esquadraoB.listarLinha("infantaria", false)).toHaveLength(2);
+    expect(batalha.esquadraoB.listarLinha("retaguarda", false)).toHaveLength(2);
+    expect(resEmboscada.eventos.some((e) => e.tipo === "REPOSICIONAR" && e.atorId === inimigoFrente2.id)).toBe(true);
+
+    // Se Irmã Mingau cair na infantaria e outro inimigo for puxado, o CAÍDO cede slot silenciosamente
+    inimigoFundo1.receberDano(999, { ignorarDefesa: true, ignorarEscudo: true });
+    inimigoFundo2.moverPosicaoForcada("infantaria");
+    const evSilencioso = batalha.esquadraoB.rebalancearFormacaoAposDeslocamento([inimigoFundo2.id]);
+    expect(evSilencioso).toHaveLength(0);
+    expect(inimigoFundo1.posicao).toBe("retaguarda");
+    expect(batalha.esquadraoB.listarLinha("infantaria", false)).toHaveLength(2);
+    expect(batalha.esquadraoB.listarLinha("retaguarda", false)).toHaveLength(2);
+
+    // 3. Vizinhança soltar_cachorro assustando toda a Infantaria de um esquadrão 2x2 mantém 2 por fileira
+    batalha.aplicarEventoVizinhanca("soltar_cachorro");
+    expect(batalha.esquadraoA.listarLinha("infantaria", false)).toHaveLength(2);
+    expect(batalha.esquadraoA.listarLinha("retaguarda", false)).toHaveLength(2);
+
+    // 4. Dois Maine Coons vivos na mesma fileira preservam Peso Pesado mesmo quando um 3o gato entra
+    const mc1 = new FortalezaDeLata({ id: 30, nome: "MC1", raca: RACAS_GATO.maine_coon, posicaoInicial: "infantaria" });
+    const mc2 = new CavaleiroSombrioDoBeco({ id: 31, nome: "MC2", raca: RACAS_GATO.maine_coon, posicaoInicial: "infantaria" });
+    const puxado = new SacerdoteDoSache({ id: 32, nome: "Puxado", raca: RACAS_GATO.persa, posicaoInicial: "retaguarda" });
+    const esqColossos = new Esquadrao("Colossos", [mc1, mc2, puxado]);
+    puxado.moverPosicaoForcada("infantaria");
+    const evColossos = esqColossos.rebalancearFormacaoAposDeslocamento([puxado.id]);
+    expect(evColossos).toHaveLength(0);
+    expect(mc1.posicao).toBe("infantaria");
+    expect(mc2.posicao).toBe("infantaria");
+    expect(puxado.posicao).toBe("infantaria");
+
+    // 5. Lata Sônica empurrando Infantaria -> Retaguarda em esquadrão 2x2 mantém 2 por fileira
+    const bLata = new ModoMultiplayer({
+      subformato: "pvp_equipe",
+      esquadraoA: new Esquadrao("LataSquad", [
+        new FortalezaDeLata({
+          id: 40,
+          nome: "Atirador",
+          raca: RACAS_GATO.vira_lata,
+          posicaoInicial: "infantaria",
+          geradorAleatorio: () => 0.99,
+        }),
+        new SacerdoteDoSache({
+          id: 41,
+          nome: "Suporte",
+          raca: RACAS_GATO.persa,
+          posicaoInicial: "retaguarda",
+          geradorAleatorio: () => 0.99,
+        }),
+      ]),
+      esquadraoB: new Esquadrao("Alvos", [
+        new GuerreiroDaLuzDePoste({
+          id: 50,
+          nome: "Frente 1",
+          raca: RACAS_GATO.vira_lata,
+          posicaoInicial: "infantaria",
+          geradorAleatorio: () => 0.99,
+        }),
+        new CavaleiroSombrioDoBeco({
+          id: 51,
+          nome: "Frente 2",
+          raca: RACAS_GATO.bombaim,
+          posicaoInicial: "infantaria",
+          geradorAleatorio: () => 0.99,
+        }),
+        new MagoNegroDeCaldeirao({
+          id: 52,
+          nome: "Fundo 1",
+          raca: RACAS_GATO.sphynx,
+          posicaoInicial: "retaguarda",
+          geradorAleatorio: () => 0.99,
+        }),
+        new SacerdoteDoSache({
+          id: 53,
+          nome: "Fundo 2",
+          raca: RACAS_GATO.persa,
+          posicaoInicial: "retaguarda",
+          geradorAleatorio: () => 0.99,
+        }),
+      ]),
+      codigoTerreno: "area_gramada",
+      geradorAleatorio: () => 0.99,
+    });
+
+    // Avança turnos até a vez da Fortaleza de Lata (#40) e dispara Lata Sônica no Frente 1 (#50)
+    while (bLata.gatoDaVez && bLata.gatoDaVez.id !== 40) {
+      bLata.executarComando({ tipo: "AFIAR_GARRAS", atorId: bLata.gatoDaVez.id });
+    }
+    const resLata = bLata.executarComando({ tipo: "ESPECIAL", atorId: 40, alvoId: 50 });
+    expect(bLata.esquadraoB.listarLinha("infantaria", false)).toHaveLength(2);
+    expect(bLata.esquadraoB.listarLinha("retaguarda", false)).toHaveLength(2);
+    expect(resLata.eventos.some((e) => e.tipo === "REPOSICIONAR")).toBe(true);
   });
 });
