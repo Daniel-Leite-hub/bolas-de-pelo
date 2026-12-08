@@ -115,6 +115,36 @@ function expandirPercussao(
   return saida;
 }
 
+function criarFaixaPorEventos(
+  totalPassos: number,
+  eventos: readonly (readonly [passo: number, notaMidi: number, duracaoPassos: number])[]
+): { readonly passos: (number | null)[]; readonly duracoes: (number | null)[] } {
+  const passos: (number | null)[] = new Array<number | null>(totalPassos).fill(null);
+  const duracoes: (number | null)[] = new Array<number | null>(totalPassos).fill(null);
+  for (const [passo, notaMidi, dur] of eventos) {
+    if (passo >= 0 && passo < totalPassos) {
+      passos[passo] = notaMidi;
+      duracoes[passo] = dur;
+    }
+  }
+  return { passos, duracoes };
+}
+
+function expandirPercussaoPorCompasso(
+  compassos: number,
+  padraoBase: readonly TipoPercussaoStep[],
+  fillsPorCompasso: Readonly<Record<number, readonly TipoPercussaoStep[]>>
+): TipoPercussaoStep[] {
+  const saida: TipoPercussaoStep[] = [];
+  for (let c = 0; c < compassos; c++) {
+    const fonte = fillsPorCompasso[c] ?? padraoBase;
+    for (let s = 0; s < PASSOS_POR_COMPASSO; s++) {
+      saida.push(fonte[s] ?? null);
+    }
+  }
+  return saida;
+}
+
 // Acordes MIDI de referência (oitava central C4 = 60)
 const C: AcordeMidi = [48, 52, 55, 60];
 const Cm7: AcordeMidi = [48, 51, 55, 58];
@@ -180,6 +210,81 @@ const PROG_SERENATA: readonly AcordeMidi[] = [
   Em7, Am7, D7, Gmaj7, Cmaj7, B7,
   Cmaj7, D7, Bm7, Em7, Am7, B7,
 ];
+
+// Balada original de karaokê felino inspirada em "Baka Mitai" (kayōkyoku em Em/G, 90 BPM × 12 = 32.0s)
+// Cada nota jogável de PARTITURA_SERENATA_MS (passos 12,18,24,32,38,44,52,58,64,72,78,86,92,
+// 100,106,112,118,124,130,136,142,148,156,162,170,178) crava em um miado vocal expressivo!
+const SERENATA_MELODIA_VOZ_GATO = criarFaixaPorEventos(12 * PASSOS_POR_COMPASSO, [
+  // 1ª metade — Verso melancólico sob a lua ("Miau da ne..." mood)
+  // Compasso 0 (Em7)
+  [0, 67, 4], [6, 66, 2], [8, 64, 4], [12, 71, 4],
+  // Compasso 1 (Am7)
+  [16, 72, 2], [18, 69, 6], [24, 76, 6], [30, 74, 2],
+  // Compasso 2 (D7)
+  [32, 72, 4], [36, 71, 2], [38, 69, 6], [44, 66, 4],
+  // Compasso 3 (Gmaj7)
+  [48, 67, 4], [52, 74, 4], [56, 72, 2], [58, 71, 6],
+  // Compasso 4 (Cmaj7 — saudade da tigela cheia)
+  [64, 67, 4], [68, 69, 4], [72, 71, 6], [78, 72, 2],
+  // Compasso 5 (B7 — crescendo dramático para o refrão)
+  [80, 71, 6], [86, 69, 4], [90, 71, 2], [92, 75, 4],
+  // 2ª metade — Refrão Royal Road (Cmaj7–D7–Bm7–Em7–Am7–B7 · Modo Paixão Felina!)
+  // Compasso 6 (Cmaj7)
+  [96, 76, 4], [100, 79, 6], [106, 76, 6],
+  // Compasso 7 (D7)
+  [112, 74, 4], [116, 76, 2], [118, 78, 6], [124, 74, 4],
+  // Compasso 8 (Bm7)
+  [128, 74, 2], [130, 71, 6], [136, 78, 6], [142, 76, 2],
+  // Compasso 9 (Em7)
+  [144, 74, 4], [148, 71, 8], [156, 76, 4],
+  // Compasso 10 (Am7)
+  [160, 74, 2], [162, 72, 6], [168, 69, 2], [170, 72, 6],
+  // Compasso 11 (B7 — grande nota sustentada de karaokê com vibrato!)
+  [176, 74, 2], [178, 75, 8], [186, 71, 6],
+]);
+
+// Coro de gatos de apoio (3ª/6ª dramáticas sustentadas no Modo Paixão Felina)
+const SERENATA_CORO_GATOS = criarFaixaPorEventos(12 * PASSOS_POR_COMPASSO, [
+  [0, 64, 8], [8, 67, 8],
+  [16, 64, 8], [24, 72, 8],
+  [32, 66, 8], [40, 69, 8],
+  [48, 62, 8], [56, 67, 8],
+  [64, 64, 8], [72, 67, 8],
+  [80, 66, 8], [88, 69, 8],
+  [96, 71, 6], [102, 72, 10],
+  [112, 69, 6], [118, 72, 10],
+  [128, 66, 6], [134, 74, 10],
+  [144, 67, 6], [150, 76, 10],
+  [160, 67, 6], [166, 69, 10],
+  [176, 66, 6], [182, 71, 10],
+]);
+
+const NOTAS_MIADO_SERENATA_POR_COMPASSO: readonly (readonly [number, number, number])[] = [
+  // [faixa 0: Miado Agudo, faixa 1: Ronrom Grave, faixa 2: Uivo Dramático]
+  [76, 59, 71], // 0: Em7
+  [76, 57, 72], // 1: Am7
+  [78, 62, 74], // 2: D7
+  [79, 59, 74], // 3: Gmaj7
+  [79, 60, 71], // 4: Cmaj7
+  [78, 59, 75], // 5: B7
+  [79, 60, 76], // 6: Cmaj7 (refrão)
+  [78, 62, 74], // 7: D7 (refrão)
+  [78, 59, 74], // 8: Bm7 (refrão)
+  [79, 64, 76], // 9: Em7 (refrão)
+  [76, 60, 72], // 10: Am7 (refrão)
+  [78, 59, 75], // 11: B7 (clímax final)
+];
+
+/**
+ * Devolve uma nota MIDI afinada no acorde atual de `bgm_serenata_telhado` (`32.000 ms`)
+ * para o miado cantado pelo jogador nas faixas `0` (agudo), `1` (grave) e `2` (uivo).
+ */
+export function obterNotaMiadoSerenata(tempoDecorridoMs: number, faixa: 0 | 1 | 2): number {
+  const durLoopMs = 32_000;
+  const pos = ((tempoDecorridoMs % durLoopMs) + durLoopMs) % durLoopMs;
+  const compasso = Math.min(11, Math.floor((pos / durLoopMs) * 12));
+  return NOTAS_MIADO_SERENATA_POR_COMPASSO[compasso]![faixa];
+}
 const PROG_MINI_PESCA: readonly AcordeMidi[] = [Am9, D9, Fmaj7, Em7, Am9, G6, Fmaj7, E7sus4];
 
 const PROG_CHEFE_F1: readonly AcordeMidi[] = [
@@ -549,53 +654,65 @@ export const CATALOGO_BGM: Readonly<Record<CodigoBgm, PartituraBgm>> = {
     bpmBase: 90,
     compassos: 12, // 90 BPM × 12 compassos (4/4) = 32.0s cravados!
     passosPorCompasso: PASSOS_POR_COMPASSO,
-    filtroBaseHz: 5200,
+    filtroBaseHz: 6200,
     canais: {
       melodia: {
-        onda: "triangle",
-        ganho: 0.18,
-        duracaoPassos: 3,
-        vibratoHz: 5.2,
-        passos: expandirMotivo(
-          PROG_SERENATA,
-          [2, null, null, 1, 0, null, null, null, 3, null, 2, null, 1, null, null, null],
-          12
-        ),
+        onda: "sawtooth",
+        timbre: "miado_gato",
+        ganho: 0.2,
+        duracaoPassos: 4,
+        duracoesPassos: SERENATA_MELODIA_VOZ_GATO.duracoes,
+        vibratoHz: 5.5,
+        passos: SERENATA_MELODIA_VOZ_GATO.passos,
       },
       harmonia: {
-        onda: "square",
-        ganho: 0.06,
-        duracaoPassos: 2,
+        onda: "sine",
+        timbre: "piano_eletrico",
+        ganho: 0.085,
+        duracaoPassos: 4.5,
         passos: expandirMotivo(
           PROG_SERENATA,
-          [0, null, 1, null, 2, null, 3, null, 2, null, 1, null, 2, null, 3, null],
+          [0, null, 1, null, 2, null, 3, null, 1, null, 2, null, 3, null, 2, null],
           0
         ),
       },
       baixo: {
         onda: "triangle",
-        ganho: 0.22,
-        duracaoPassos: 4,
+        timbre: "baixo_quente",
+        ganho: 0.21,
+        duracaoPassos: 5,
         passos: expandirBaixo(
           PROG_SERENATA,
-          ["R", null, null, null, null, null, null, null, "5", null, null, null, "R", null, null, null],
+          ["R", null, null, null, null, null, "5", null, "O", null, null, null, "5", null, "3", null],
           -12
         ),
       },
       percussao: {
-        ganho: 0.1,
-        passos: expandirPercussao(
+        ganho: 0.075,
+        passos: expandirPercussaoPorCompasso(
           12,
-          ["kick", null, "hat", null, "snare", null, "hat", null, "kick", null, "hat", "kick", "snare", null, "hat", null]
+          ["kick", null, "shaker", null, "rim", null, "shaker", null, "kick", null, "kick", null, "snare", null, "shaker", null],
+          {
+            5: ["kick", null, "shaker", null, "snare", null, "shaker", null, "kick", null, "snare", "snare", "snare", null, "snare", "kick"],
+            11: ["kick", null, "shaker", null, "snare", null, "shaker", null, "kick", "snare", null, "snare", "snare", null, "rim", null],
+          }
         ),
       },
     },
     camadaEspecial: {
-      descricao: "Modo Paixão Felina: strings agudas + contramelodia dramática",
-      padraoExtra: expandirMotivo(
-        PROG_SERENATA,
-        [4, null, null, null, 3, null, null, null, 4, null, 3, null, 2, null, 3, null],
-        12
+      descricao: "Modo Paixão Felina: coro dramático de gatos + levada de balada karaokê",
+      filtroHz: 7200,
+      timbreExtra: "coro_gatos",
+      ganhoExtra: 0.11,
+      duracoesExtra: SERENATA_CORO_GATOS.duracoes,
+      padraoExtra: SERENATA_CORO_GATOS.passos,
+      percussaoExtra: expandirPercussaoPorCompasso(
+        12,
+        ["kick", null, "hat", null, "snare", null, "hat", "shaker", "kick", null, "kick", "hat", "snare", null, "hat", "shaker"],
+        {
+          5: ["kick", null, "hat", null, "snare", null, "hat", null, "kick", null, "snare", "snare", "snare", "snare", "kick", "snare"],
+          11: ["kick", null, "hat", null, "snare", null, "hat", null, "kick", "snare", "kick", "snare", "snare", null, "clap", null],
+        }
       ),
     },
   },

@@ -81,7 +81,7 @@ export class NinjaDoTelhado extends Gato {
   }
 
   public get descricaoHabilidadeEspecial(): string {
-    return "Paródia do Ninja/Ladino: atravessa cobertura com crítico garantido (+25% se o alvo estiver na Retaguarda) e inverte a linha do alvo (Infantaria ↔ Retaguarda)!";
+    return "Atravessa cobertura com crítico garantido (+25% se o alvo estiver na Retaguarda) e inverte a linha do alvo (Infantaria ↔ Retaguarda)!";
   }
 
   public get custoPontosEspecial(): number {

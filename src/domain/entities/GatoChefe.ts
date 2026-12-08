@@ -92,7 +92,7 @@ export class GatoChefe extends Gato {
   }
 
   public get descricaoHabilidadeEspecial(): string {
-    return "Paródia do Chefão Final de 2 fases: Fase 1 causa dano alto e Adoentado. Fase 2 (<=50% vida) desperta Fúria do Rei, aplica Arranhado (10/turno) e arremessa o alvo para a outra linha!";
+    return "Chefão de 2 fases: Fase 1 causa dano alto e Adoentado. Fase 2 (<=50% vida) desperta Fúria do Rei, aplica Arranhado (10/turno) e arremessa o alvo para a outra linha!";
   }
 
   public get custoPontosEspecial(): number {

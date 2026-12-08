@@ -2,6 +2,7 @@ import type {
   GerenciadorJogo,
   PresetTimeBMultiplayer,
 } from "../../application/GerenciadorJogo";
+import type { CodigoPetiscoReliquia } from "../../domain/items/PetiscoReliquia";
 import type {
   ModoMultiplayer,
   SubformatoMultiplayer,
@@ -12,10 +13,12 @@ import type {
   ControladorGato,
   LentePercepcao,
   PeriodoDia,
+  PosicaoFormacao,
 } from "../../domain/types/CombateTypes";
 import type { IControladorAudio } from "../audio/AudioTypes";
 import { criarCardGato } from "../components/CardGato";
 import { criarBotao, criarEl, obterNomeTerreno } from "../components/DomUtils";
+import { abrirModalFormacaoLivre } from "../components/ModalFormacaoArtefatos";
 import type { ToastService } from "../components/ToastService";
 
 export interface OpcoesMultiplayerLobbyView {
@@ -30,7 +33,7 @@ const ABAS: readonly { readonly id: SubformatoMultiplayer; readonly rotulo: stri
   { id: "pvp_solo", rotulo: "⚔️ Solo 1v1 (PvP)", desc: "Jogador 1 vs Jogador 2 no mesmo teclado/mouse." },
   { id: "pvp_equipe", rotulo: "🐾 Gangues 2×2 (PvP)", desc: "Briga de Gangues até 4v4 dividindo gatos entre J1–J4." },
   { id: "coop_equipe", rotulo: "🤝 Co-op 2–4P vs IA", desc: "Esquadrão unido contra a Gangue do Beco ou Corte de Don Bigode!" },
-  { id: "simulacao_equipe", rotulo: "🤖 IA vs IA (Gambits)", desc: "Assista gangues lutando automaticamente (não infla vitórias)." },
+  { id: "simulacao_equipe", rotulo: "🤖 IA vs IA (Táticas)", desc: "Assista gangues lutando automaticamente (não infla vitórias)." },
 ];
 
 const CICLO_CTRL: readonly ControladorGato[] = [
@@ -61,6 +64,10 @@ export function criarMultiplayerLobbyView(opcoes: OpcoesMultiplayerLobbyView): {
   let vizinhancaAtiva = false;
   let iaA: CodigoEstrategiaIA = "tatica";
   let iaB: CodigoEstrategiaIA = "agressiva";
+  let posicoesA = new Map<number, PosicaoFormacao>();
+  let posicoesB = new Map<number, PosicaoFormacao>();
+  let reliquiasA: CodigoPetiscoReliquia[] = [];
+  let reliquiasB: CodigoPetiscoReliquia[] = [];
 
   const elencoInicial = jogo.listarGatos();
   let idsA: number[] = elencoInicial.slice(0, 4).map((g) => g.id);
@@ -144,50 +151,105 @@ export function criarMultiplayerLobbyView(opcoes: OpcoesMultiplayerLobbyView): {
         attrs: { style: "padding:0.85rem;display:flex;flex-direction:column;gap:0.65rem;" },
       });
 
+      const ehPresetB = lado === "B" && presetB !== "custom";
+      const posMap = lado === "A" ? posicoesA : posicoesB;
+      const relList = lado === "A" ? reliquiasA : reliquiasB;
+      const podeFormacao = !ehPresetB && subformato !== "pvp_solo" && ids.length > 0;
+      const btnConfigEquipe = criarBotao(
+        podeFormacao
+          ? `🛡️ Formação · 🍖 ${relList.length}`
+          : `🍖 Artefatos (${relList.length}/6)`,
+        "btn btn-secondary btn-sm",
+        async () => {
+          const clones = podeFormacao
+            ? ids.map((id) => {
+                const c = jogo.clonarGatoDoElenco(id);
+                const p = posMap.get(id);
+                if (p) c.posicao = p;
+                return c;
+              })
+            : [];
+          const res = await abrirModalFormacaoLivre({
+            titulo: podeFormacao
+              ? `🛡️ Formação & Artefatos — ${titulo}`
+              : `🍖 Artefatos — ${titulo}`,
+            subtitulo: podeFormacao
+              ? "Reorganize Infantaria/Retaguarda e equipe artefatos para esta equipe."
+              : "Escolha os artefatos ativos para esta equipe na partida.",
+            clonesPreview: clones,
+            reliquiasIniciais: relList,
+            lente,
+            audio,
+            toast,
+            abaInicial: podeFormacao ? "formacao" : "artefatos",
+            permitirEditarFormacao: podeFormacao,
+          });
+          if (!res.confirmado) return;
+          if (lado === "A") {
+            if (podeFormacao) {
+              setIds([...res.ordemIds]);
+              posicoesA = new Map(res.posicoes);
+            }
+            reliquiasA = [...res.reliquiasCodigos];
+          } else {
+            if (podeFormacao) {
+              setIds([...res.ordemIds]);
+              posicoesB = new Map(res.posicoes);
+            }
+            reliquiasB = [...res.reliquiasCodigos];
+          }
+          render();
+        },
+        { titulo: "Abrir menu de Formação 2×2 e Artefatos desta equipe" }
+      );
+
       box.appendChild(
         criarEl("div", {
           attrs: { style: "display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.4rem;" },
           filhos: [
             criarEl("h2", {
               classe: "font-display",
-              texto: `${titulo} (${lado === "B" && presetB !== "custom" ? "4 · Preset" : `${ids.length}/${limite}`})`,
+              texto: `${titulo} (${ehPresetB ? "4 · Preset" : `${ids.length}/${limite}`})`,
               attrs: { style: "font-size:0.9rem;color:var(--gold-jrpg);" },
             }),
-            lado === "B" && subformato !== "pvp_solo"
-              ? criarEl("div", {
-                  attrs: { style: "display:flex;gap:0.3rem;flex-wrap:wrap;" },
-                  filhos: [
-                    criarBotao(
-                      "Gangue do Beco",
-                      `btn btn-sm ${presetB === "gangue_beco" ? "btn-primary" : "btn-secondary"}`,
-                      () => {
-                        presetB = "gangue_beco";
-                        audio.tocarSfx("sfx_ui_clique");
-                        render();
-                      }
-                    ),
-                    criarBotao(
-                      "👑 Corte Don Bigode",
-                      `btn btn-sm ${presetB === "corte_don_bigode" ? "btn-primary" : "btn-secondary"}`,
-                      () => {
-                        presetB = "corte_don_bigode";
-                        terreno = "quintal_do_cachorro";
-                        audio.tocarSfx("sfx_ui_clique");
-                        render();
-                      }
-                    ),
-                    criarBotao(
-                      "Manual",
-                      `btn btn-sm ${presetB === "custom" ? "btn-primary" : "btn-secondary"}`,
-                      () => {
-                        presetB = "custom";
-                        audio.tocarSfx("sfx_ui_clique");
-                        render();
-                      }
-                    ),
-                  ],
-                })
-              : null,
+            criarEl("div", {
+              attrs: { style: "display:flex;gap:0.3rem;flex-wrap:wrap;align-items:center;" },
+              filhos: [
+                btnConfigEquipe,
+                ...(lado === "B" && subformato !== "pvp_solo"
+                  ? [
+                      criarBotao(
+                        "Gangue do Beco",
+                        `btn btn-sm ${presetB === "gangue_beco" ? "btn-primary" : "btn-secondary"}`,
+                        () => {
+                          presetB = "gangue_beco";
+                          audio.tocarSfx("sfx_ui_clique");
+                          render();
+                        }
+                      ),
+                      criarBotao(
+                        "👑 Corte Don Bigode",
+                        `btn btn-sm ${presetB === "corte_don_bigode" ? "btn-primary" : "btn-secondary"}`,
+                        () => {
+                          presetB = "corte_don_bigode";
+                          terreno = "quintal_do_cachorro";
+                          audio.tocarSfx("sfx_ui_clique");
+                          render();
+                        }
+                      ),
+                      criarBotao(
+                        "Manual",
+                        `btn btn-sm ${presetB === "custom" ? "btn-primary" : "btn-secondary"}`,
+                        () => {
+                          presetB = "custom";
+                          audio.tocarSfx("sfx_ui_clique");
+                          render();
+                        }
+                      ),
+                    ]
+                  : []),
+              ],
+            }),
           ],
         })
       );
@@ -211,9 +273,13 @@ export function criarMultiplayerLobbyView(opcoes: OpcoesMultiplayerLobbyView): {
         if (!g) continue;
         const ctrl =
           controladores.get(id) ?? (lado === "A" ? "jogador_1" : "jogador_2");
+        const posOverride = posMap.get(id);
         const card = criarCardGato(g, {
           variante: "compacto",
           controladorPill: ctrl,
+          ...(posOverride && subformato !== "pvp_solo"
+            ? { badgeExtra: posOverride === "infantaria" ? "🛡️ Frente" : "🏹 Fundo" }
+            : {}),
           onClicarControlador: () => {
             const prox = CICLO_CTRL[(CICLO_CTRL.indexOf(ctrl) + 1) % CICLO_CTRL.length]!;
             controladores.set(id, prox);
@@ -222,6 +288,7 @@ export function criarMultiplayerLobbyView(opcoes: OpcoesMultiplayerLobbyView): {
           },
           acoes: [
             criarBotao("Remover", "btn btn-ghost btn-sm", () => {
+              posMap.delete(id);
               setIds(ids.filter((x) => x !== id));
               render();
             }),
@@ -367,6 +434,12 @@ export function criarMultiplayerLobbyView(opcoes: OpcoesMultiplayerLobbyView): {
                 controladoresCustomizados: mapaCtrl,
                 estrategiaTimeA: iaA,
                 estrategiaTimeB: iaB,
+                ...(posicoesA.size > 0 ? { posicoesTimeA: posicoesA } : {}),
+                ...(presetB === "custom" && posicoesB.size > 0
+                  ? { posicoesTimeB: posicoesB }
+                  : {}),
+                ...(reliquiasA.length > 0 ? { reliquiasTimeA: reliquiasA } : {}),
+                ...(reliquiasB.length > 0 ? { reliquiasTimeB: reliquiasB } : {}),
                 vizinhanca: { ativa: vizinhancaAtiva },
               }
             );

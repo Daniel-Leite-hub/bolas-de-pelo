@@ -8,6 +8,7 @@ export type {
   CodigoBgm,
   CodigoSfx,
   EstadoAudioSnapshot,
+  EstiloMiadoSerenata,
   FormaOndaSynth,
   IControladorAudio,
   ModoDuckingBgm,
@@ -22,6 +23,7 @@ export type {
   ReceitaSfx,
   ReceitaVozNpc,
   SegmentoToneSfx,
+  TimbreCanalBgm,
   TipoPercussaoStep,
   VelocidadeAudio,
 } from "./AudioTypes";
@@ -37,6 +39,7 @@ export {
   MAPA_CLIMA_PARA_BGM,
   MAPA_VOZES_NPC,
   midiParaHz,
+  obterNotaMiadoSerenata,
   obterPerfilVozNpc,
   PASSOS_POR_COMPASSO,
   PERFIS_VOZ_RECEITA,
@@ -45,8 +48,10 @@ export {
 } from "./CatalogoAudio";
 export { SequenciadorBgm } from "./SequenciadorBgm";
 export {
+  agendarVozMiadoGato,
   DEBOUNCE_BLIP_MS,
   DEBOUNCE_SFX_MS,
   MAX_VOZES_SFX_SIMULTANEAS,
   SintetizadorSfx,
+  type OpcoesVozMiadoGato,
 } from "./SintetizadorSfx";

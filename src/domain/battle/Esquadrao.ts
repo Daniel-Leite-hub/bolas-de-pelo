@@ -88,6 +88,135 @@ export class Esquadrao {
     return saindo;
   }
 
+  /**
+   * Reorganiza a fileira (`infantaria` ↔ `retaguarda`) de um membro **fora de combate**
+   * (sem custo de turno nem Pontos de Garra), mantendo o limite de `2` gatos por linha.
+   * Se a linha destino já tiver 2 gatos, troca automaticamente com `idAliadoParaTroca`
+   * (ou com o primeiro membro daquela linha).
+   */
+  public definirPosicaoMembro(
+    gatoId: number,
+    destino: PosicaoFormacao,
+    idAliadoParaTroca?: number
+  ): void {
+    const gato = this._membros.find((membro) => membro.id === gatoId);
+    if (!gato) {
+      throw new AlvoInvalidoError(
+        `O gato #${gatoId} não faz parte do esquadrão ${this._nome}.`
+      );
+    }
+    if (gato.posicao === destino) {
+      return;
+    }
+
+    const origem = gato.posicao;
+    const naLinhaDestino = this._membros.filter((membro) => membro.posicao === destino);
+    if (naLinhaDestino.length >= Esquadrao.LIMITE_POR_LINHA) {
+      let parceiro: Gato | undefined;
+      if (idAliadoParaTroca !== undefined) {
+        parceiro = naLinhaDestino.find((membro) => membro.id === idAliadoParaTroca);
+        if (!parceiro) {
+          throw new AlvoInvalidoError(
+            `O gato #${idAliadoParaTroca} não está na ${destino} de ${this._nome} para troca.`
+          );
+        }
+      } else {
+        parceiro = naLinhaDestino[0];
+      }
+      if (parceiro) {
+        parceiro.posicao = origem;
+      }
+    }
+
+    gato.posicao = destino;
+  }
+
+  /**
+   * Troca dois integrantes de slot no esquadrão (ordem na filinha/slots da arena)
+   * e, opcionalmente, também troca suas fileiras (`Infantaria ↔ Retaguarda`).
+   */
+  public trocarOrdemMembros(
+    idA: number,
+    idB: number,
+    trocarLinhas: boolean = true
+  ): void {
+    if (idA === idB) {
+      return;
+    }
+    const idxA = this._membros.findIndex((membro) => membro.id === idA);
+    const idxB = this._membros.findIndex((membro) => membro.id === idB);
+    if (idxA < 0 || idxB < 0) {
+      throw new AlvoInvalidoError(
+        `Não foi possível trocar #${idA} e #${idB} na formação de ${this._nome}.`
+      );
+    }
+
+    const gatoA = this._membros[idxA]!;
+    const gatoB = this._membros[idxB]!;
+    this._membros[idxA] = gatoB;
+    this._membros[idxB] = gatoA;
+
+    if (trocarLinhas) {
+      const posA = gatoA.posicao;
+      gatoA.posicao = gatoB.posicao;
+      gatoB.posicao = posA;
+    }
+  }
+
+  /**
+   * Promove um integrante para o índice `0` (Líder da filinha no mapa e primeiro slot).
+   */
+  public definirLider(gatoId: number): void {
+    const idx = this._membros.findIndex((membro) => membro.id === gatoId);
+    if (idx < 0) {
+      throw new AlvoInvalidoError(
+        `O gato #${gatoId} não faz parte do esquadrão ${this._nome}.`
+      );
+    }
+    if (idx === 0) {
+      return;
+    }
+    const [novoLider] = this._membros.splice(idx, 1);
+    if (novoLider) {
+      this._membros.unshift(novoLider);
+    }
+  }
+
+  /**
+   * Inverte voluntariamente `Infantaria ↔ Retaguarda` de todo o esquadrão fora de combate
+   * (respeitando o limite de 2 gatos por fileira).
+   */
+  public inverterFormacaoLivre(): void {
+    for (const membro of this._membros) {
+      membro.posicao = membro.posicao === "infantaria" ? "retaguarda" : "infantaria";
+    }
+  }
+
+  /**
+   * Distribui automaticamente o esquadrão conforme `posicaoPreferida` de cada Job,
+   * respeitando o máximo de 2 gatos por fileira.
+   */
+  public aplicarAutoFormacaoIdeal(): void {
+    let qtdInf = 0;
+    let qtdRet = 0;
+    for (const membro of this._membros) {
+      const pref = membro.posicaoPreferida;
+      if (pref === "infantaria" && qtdInf < Esquadrao.LIMITE_POR_LINHA) {
+        membro.posicao = "infantaria";
+        qtdInf += 1;
+      } else if (pref === "retaguarda" && qtdRet < Esquadrao.LIMITE_POR_LINHA) {
+        membro.posicao = "retaguarda";
+        qtdRet += 1;
+      } else if (qtdInf < Esquadrao.LIMITE_POR_LINHA) {
+        membro.posicao = "infantaria";
+        qtdInf += 1;
+      } else {
+        membro.posicao = "retaguarda";
+        qtdRet += 1;
+      }
+    }
+  }
+
   private contarMembrosNaLinha(posicao: PosicaoFormacao): number {
     return this._membros.filter((membro) => membro.posicao === posicao).length;
   }

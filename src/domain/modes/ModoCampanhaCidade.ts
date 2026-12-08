@@ -49,6 +49,7 @@ import type {
   EventoCombate,
   GeradorAleatorio,
   PeriodoDia,
+  PosicaoFormacao,
 } from "../types/CombateTypes";
 import { ModoBatalha, type OpcoesModoBatalha } from "./ModoBatalha";
 
@@ -431,7 +432,7 @@ export class ModoCampanhaCidade {
   private readonly _exploracao: ExploracaoBairro;
   private readonly _missoes: GerenciadorMissoes;
   private readonly _reliquiasAdquiridas: PetiscoReliquia[] = [];
-  private readonly _reliquiasPorGato: WeakMap<Gato, Set<CodigoPetiscoReliquia>> = new WeakMap();
+  private readonly _codigosReliquiasEquipadas: Set<CodigoPetiscoReliquia> = new Set();
 
   private _estado: EstadoCampanha;
   private _indiceAtoAtual: number = 0;
@@ -454,7 +455,7 @@ export class ModoCampanhaCidade {
 
     if (!iniciarPrologoDQ3 && !iniciarComQuarteto) {
       throw new BatalhaInvalidaError(
-        "A Campanha DQ3 começa com 1 gato Líder (Prólogo na Varanda) ou com um quarteto completo de 4 gatos!"
+        "A Campanha começa com 1 gato Líder (Prólogo na Varanda) ou com um quarteto completo de 4 gatos!"
       );
     }
 
@@ -466,7 +467,7 @@ export class ModoCampanhaCidade {
 
     for (const gato of this._esquadraoJogador.membros) {
       gato.restaurarParaNovaBatalha();
-      this._reliquiasPorGato.set(gato, new Set());
+      this.sincronizarReliquiasNoGato(gato);
     }
 
     this._exploracao = new ExploracaoBairro({
@@ -552,6 +553,82 @@ export class ModoCampanhaCidade {
     return [...this._reliquiasAdquiridas];
   }
 
+  public get reliquiasEquipadas(): readonly PetiscoReliquia[] {
+    return this._reliquiasAdquiridas.filter((rel) =>
+      this._codigosReliquiasEquipadas.has(rel.codigo)
+    );
+  }
+
+  public estaReliquiaEquipada(codigo: CodigoPetiscoReliquia): boolean {
+    return this._codigosReliquiasEquipadas.has(codigo);
+  }
+
+  public equiparReliquia(codigo: CodigoPetiscoReliquia): void {
+    this.exigirForaDeCombate("equipar artefatos");
+    const possui = this._reliquiasAdquiridas.some((rel) => rel.codigo === codigo);
+    if (!possui) {
+      throw new BatalhaInvalidaError(
+        `O artefato "${codigo}" ainda não foi conquistado nesta Campanha.`
+      );
+    }
+    this._codigosReliquiasEquipadas.add(codigo);
+    this.sincronizarReliquiasNoEsquadrao();
+  }
+
+  public desequiparReliquia(codigo: CodigoPetiscoReliquia): void {
+    this.exigirForaDeCombate("desequipar artefatos");
+    const possui = this._reliquiasAdquiridas.some((rel) => rel.codigo === codigo);
+    if (!possui) {
+      throw new BatalhaInvalidaError(
+        `O artefato "${codigo}" ainda não foi conquistado nesta Campanha.`
+      );
+    }
+    this._codigosReliquiasEquipadas.delete(codigo);
+    this.sincronizarReliquiasNoEsquadrao();
+  }
+
+  public alternarReliquiaEquipada(codigo: CodigoPetiscoReliquia): boolean {
+    if (this._codigosReliquiasEquipadas.has(codigo)) {
+      this.desequiparReliquia(codigo);
+      return false;
+    }
+    this.equiparReliquia(codigo);
+    return true;
+  }
+
+  public definirPosicaoMembro(
+    gatoId: number,
+    destino: PosicaoFormacao,
+    idAliadoParaTroca?: number
+  ): void {
+    this.exigirForaDeCombate("ajustar a formação");
+    this._esquadraoJogador.definirPosicaoMembro(gatoId, destino, idAliadoParaTroca);
+  }
+
+  public trocarMembrosFormacao(
+    idA: number,
+    idB: number,
+    trocarLinhas: boolean = true
+  ): void {
+    this.exigirForaDeCombate("reorganizar a formação");
+    this._esquadraoJogador.trocarOrdemMembros(idA, idB, trocarLinhas);
+  }
+
+  public definirLiderEsquadrao(gatoId: number): void {
+    this.exigirForaDeCombate("trocar o líder do esquadrão");
+    this._esquadraoJogador.definirLider(gatoId);
+  }
+
+  public inverterFormacaoEsquadrao(): void {
+    this.exigirForaDeCombate("inverter a formação");
+    this._esquadraoJogador.inverterFormacaoLivre();
+  }
+
+  public aplicarAutoFormacaoIdeal(): void {
+    this.exigirForaDeCombate("ajustar a formação automática");
+    this._esquadraoJogador.aplicarAutoFormacaoIdeal();
+  }
+
   public get opcoesDraftAtual(): readonly PetiscoReliquia[] {
     return [...this._opcoesDraftAtual];
   }
@@ -627,7 +704,7 @@ export class ModoCampanhaCidade {
     }
 
     novoAliado.restaurarParaNovaBatalha();
-    this.aplicarReliquiasPendentesNoGato(novoAliado);
+    this.sincronizarReliquiasNoGato(novoAliado);
     this._esquadraoJogador.adicionarGato(novoAliado);
     this._exploracao.definirTamanhoEsquadrao(this._esquadraoJogador.membros.length);
 
@@ -666,7 +743,7 @@ export class ModoCampanhaCidade {
     }
 
     gatoEntrando.restaurarParaNovaBatalha();
-    this.aplicarReliquiasPendentesNoGato(gatoEntrando);
+    this.sincronizarReliquiasNoGato(gatoEntrando);
     return this._esquadraoJogador.substituirGato(idSaindo, gatoEntrando);
   }
 
@@ -792,9 +869,8 @@ export class ModoCampanhaCidade {
 
     const reliquia = obterPetiscoReliquiaPorCodigo(codigo);
     this._reliquiasAdquiridas.push(reliquia);
-    for (const gato of this._esquadraoJogador.membros) {
-      this.aplicarReliquiasPendentesNoGato(gato);
-    }
+    this._codigosReliquiasEquipadas.add(codigo);
+    this.sincronizarReliquiasNoEsquadrao();
     this._reliquiaEscolhidaNoAto = true;
     return reliquia;
   }
@@ -1022,7 +1098,7 @@ export class ModoCampanhaCidade {
       esquadraoA: this._esquadraoJogador,
       esquadraoB: inimigos,
       terreno,
-      reliquiasA: this._reliquiasAdquiridas,
+      reliquiasA: this.reliquiasEquipadas,
       restaurarGatosAoIniciar: false,
       rodadaInicioTensao: 8,
     });
@@ -1148,18 +1224,22 @@ export class ModoCampanhaCidade {
     }
   }
 
-  private aplicarReliquiasPendentesNoGato(gato: Gato): void {
-    let aplicadas = this._reliquiasPorGato.get(gato);
-    if (!aplicadas) {
-      aplicadas = new Set();
-      this._reliquiasPorGato.set(gato, aplicadas);
+  private exigirForaDeCombate(acao: string): void {
+    if (this._estado === "em_batalha" || this._estado === "em_batalha_missao") {
+      throw new BatalhaInvalidaError(
+        `Não é possível ${acao} durante um combate em andamento.`
+      );
     }
+  }
 
-    for (const reliquia of this._reliquiasAdquiridas) {
-      if (!aplicadas.has(reliquia.codigo)) {
-        reliquia.aplicarEmGato(gato);
-        aplicadas.add(reliquia.codigo);
-      }
+  private sincronizarReliquiasNoGato(gato: Gato): void {
+    const bonusAtivos = this.reliquiasEquipadas.map((reliquia) => reliquia.bonusAtributos);
+    gato.definirBonusReliquias(bonusAtivos);
+  }
+
+  private sincronizarReliquiasNoEsquadrao(): void {
+    for (const gato of this._esquadraoJogador.membros) {
+      this.sincronizarReliquiasNoGato(gato);
     }
   }
 
@@ -1183,7 +1263,7 @@ export class ModoCampanhaCidade {
       esquadraoA: this._esquadraoJogador,
       esquadraoB: inimigos,
       terreno,
-      reliquiasA: this._reliquiasAdquiridas,
+      reliquiasA: this.reliquiasEquipadas,
       restaurarGatosAoIniciar: false,
       rodadaInicioTensao: 8,
       ...(ato.numero === 5 ? { treguaChronoAtiva: this._missoes.treguaChronoAtiva } : {}),

@@ -77,6 +77,9 @@ export abstract class Gato {
   private _apelidoGangue: string;
   private readonly _raca: RacaGato;
   private readonly _codigoJob: CodigoJobGato | null;
+  private readonly _atributosBase: Required<BonusReliquia>;
+  private _bonusReliquiasAplicados: BonusReliquia[] = [];
+  private _excessoDanoReliquia: number = 0;
   private _vidaMaxima: number;
   private _vida: number;
   private _pontosHabilidadeIniciais: number;
@@ -133,6 +136,17 @@ export abstract class Gato {
       1,
       Math.round(this._raca.inteligenciaBase + (props.ajusteInteligencia ?? 0))
     );
+
+    this._atributosBase = {
+      vidaMaxima: this._vidaMaxima,
+      forca: this._forca,
+      defesa: this._defesa,
+      velocidade: this._velocidade,
+      furtividade: this._furtividade,
+      inteligencia: this._inteligencia,
+      pontosHabilidadeIniciais: this._pontosHabilidadeIniciais,
+      pontosHabilidadeMaximos: this._pontosHabilidadeMaximos,
+    };
 
     this._alcance = props.alcance ?? "corpo_a_corpo";
     this._posicao =
@@ -210,6 +224,14 @@ export abstract class Gato {
 
   public get inteligencia(): number {
     return this._inteligencia;
+  }
+
+  public get pontosHabilidadeIniciais(): number {
+    return this._pontosHabilidadeIniciais;
+  }
+
+  public get atributosBase(): Readonly<Required<BonusReliquia>> {
+    return { ...this._atributosBase };
   }
 
   public get efeitos(): readonly EfeitoStatus[] {
@@ -294,6 +316,7 @@ export abstract class Gato {
 
   public restaurarParaNovaBatalha(): void {
     this._vida = this._vidaMaxima;
+    this._excessoDanoReliquia = 0;
     this._pontosHabilidade = this._pontosHabilidadeIniciais;
     this._efeitos = [];
     this._jaAtacouNaBatalha = false;
@@ -341,6 +364,7 @@ export abstract class Gato {
       this._vida = Math.min(this._vidaMaxima, this._vida + Math.round(vidaPerdida * taxa));
     }
 
+    this._excessoDanoReliquia = 0;
     this._pontosHabilidade = this._pontosHabilidadeIniciais;
     this._efeitos = [];
     this._jaAtacouNaBatalha = false;
@@ -363,44 +387,75 @@ export abstract class Gato {
   }
 
   public aplicarBonusReliquia(bonus: BonusReliquia): void {
-    if (bonus.vidaMaxima) {
-      const incremento = Math.round(bonus.vidaMaxima);
-      this._vidaMaxima = Math.max(10, this._vidaMaxima + incremento);
-      if (this._vida > 0) {
-        this._vida = Math.min(this._vidaMaxima, Math.max(1, this._vida + incremento));
+    this._bonusReliquiasAplicados.push({ ...bonus });
+    this.recalcularAtributosComReliquias();
+  }
+
+  /**
+   * Substitui o conjunto ativo de bônus de relíquias e recalcula todos os atributos
+   * a partir de `_atributosBase` (100% reversível, sem drift de clamp nem cura gratuita).
+   */
+  public definirBonusReliquias(lista: readonly BonusReliquia[]): void {
+    this._bonusReliquiasAplicados = lista.map((item) => ({ ...item }));
+    this.recalcularAtributosComReliquias();
+  }
+
+  private recalcularAtributosComReliquias(): void {
+    let totalVidaMax = 0;
+    let totalForca = 0;
+    let totalDefesa = 0;
+    let totalVelocidade = 0;
+    let totalFurtividade = 0;
+    let totalInteligencia = 0;
+    let totalPtsMax = 0;
+    let totalPtsIni = 0;
+
+    for (const bonus of this._bonusReliquiasAplicados) {
+      if (bonus.vidaMaxima) totalVidaMax += Math.round(bonus.vidaMaxima);
+      if (bonus.forca) totalForca += Math.round(bonus.forca);
+      if (bonus.defesa) totalDefesa += Math.round(bonus.defesa);
+      if (bonus.velocidade) totalVelocidade += Math.round(bonus.velocidade);
+      if (bonus.furtividade) totalFurtividade += Math.round(bonus.furtividade);
+      if (bonus.inteligencia) totalInteligencia += Math.round(bonus.inteligencia);
+      if (bonus.pontosHabilidadeMaximos) totalPtsMax += Math.floor(bonus.pontosHabilidadeMaximos);
+      if (bonus.pontosHabilidadeIniciais) totalPtsIni += Math.floor(bonus.pontosHabilidadeIniciais);
+    }
+
+    const vidaMaxAntes = this._vidaMaxima;
+    const novoVidaMax = Math.max(10, this._atributosBase.vidaMaxima + totalVidaMax);
+    this._vidaMaxima = novoVidaMax;
+    if (this._vida > 0 && novoVidaMax !== vidaMaxAntes) {
+      const danoTotal = vidaMaxAntes - this._vida + this._excessoDanoReliquia;
+      const vidaAlvo = novoVidaMax - danoTotal;
+      if (vidaAlvo < 1) {
+        this._vida = 1;
+        this._excessoDanoReliquia = 1 - vidaAlvo;
+      } else {
+        this._vida = Math.min(novoVidaMax, vidaAlvo);
+        this._excessoDanoReliquia = 0;
       }
     }
-    if (bonus.forca) {
-      this._forca = Math.max(1, this._forca + Math.round(bonus.forca));
-    }
-    if (bonus.defesa) {
-      this._defesa = Math.max(0, this._defesa + Math.round(bonus.defesa));
-    }
-    if (bonus.velocidade) {
-      this._velocidade = Math.max(1, this._velocidade + Math.round(bonus.velocidade));
-    }
-    if (bonus.furtividade) {
-      this._furtividade = Math.max(1, this._furtividade + Math.round(bonus.furtividade));
-    }
-    if (bonus.inteligencia) {
-      this._inteligencia = Math.max(1, this._inteligencia + Math.round(bonus.inteligencia));
-    }
-    if (bonus.pontosHabilidadeMaximos) {
-      this._pontosHabilidadeMaximos = Math.max(
-        1,
-        this._pontosHabilidadeMaximos + Math.floor(bonus.pontosHabilidadeMaximos)
-      );
-      this._pontosHabilidade = Math.min(this._pontosHabilidade, this._pontosHabilidadeMaximos);
-    }
-    if (bonus.pontosHabilidadeIniciais) {
-      this._pontosHabilidadeIniciais = Math.min(
-        this._pontosHabilidadeMaximos,
-        Math.max(0, this._pontosHabilidadeIniciais + Math.floor(bonus.pontosHabilidadeIniciais))
-      );
-      if (bonus.pontosHabilidadeIniciais > 0) {
-        this.ganharPontosHabilidade(bonus.pontosHabilidadeIniciais);
-      }
-    }
+
+    this._forca = Math.max(1, this._atributosBase.forca + totalForca);
+    this._defesa = Math.max(0, this._atributosBase.defesa + totalDefesa);
+    this._velocidade = Math.max(1, this._atributosBase.velocidade + totalVelocidade);
+    this._furtividade = Math.max(1, this._atributosBase.furtividade + totalFurtividade);
+    this._inteligencia = Math.max(1, this._atributosBase.inteligencia + totalInteligencia);
+
+    const ptsIniAntes = this._pontosHabilidadeIniciais;
+    this._pontosHabilidadeMaximos = Math.max(
+      1,
+      this._atributosBase.pontosHabilidadeMaximos + totalPtsMax
+    );
+    this._pontosHabilidadeIniciais = Math.min(
+      this._pontosHabilidadeMaximos,
+      Math.max(0, this._atributosBase.pontosHabilidadeIniciais + totalPtsIni)
+    );
+    const deltaPtsIni = this._pontosHabilidadeIniciais - ptsIniAntes;
+    this._pontosHabilidade = Math.min(
+      this._pontosHabilidadeMaximos,
+      Math.max(0, this._pontosHabilidade + deltaPtsIni)
+    );
   }
 
   protected gerarAleatorio(): number {
@@ -747,6 +802,7 @@ export abstract class Gato {
       : Math.max(1, Math.round(valorAposStatus - this._defesa * Gato.FATOR_DEFESA_LINEAR));
 
     this._vida = Math.max(0, this._vida - danoCalculado);
+    this._excessoDanoReliquia = 0;
 
     return {
       danoBruto: valorBruto,
@@ -770,6 +826,7 @@ export abstract class Gato {
     const curaAplicavel = Math.max(1, Math.round(curaModificada));
     const vidaAntes = this._vida;
     this._vida = Math.min(this._vidaMaxima, this._vida + curaAplicavel);
+    this._excessoDanoReliquia = 0;
     return this._vida - vidaAntes;
   }
 

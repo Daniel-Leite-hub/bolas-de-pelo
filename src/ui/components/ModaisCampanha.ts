@@ -285,7 +285,7 @@ export function abrirModalTavernaMimi(opcoes: {
 
     const modal = abrirModalBase({
       titulo: modoPrologo ? "Taverna do Leite Morno — Monte seu Quarteto!" : "Taverna do Leite Morno",
-      subtitulo: "Homenagem ao Patty's Party Planning Place (Dragon Quest III)",
+      subtitulo: "Recrutamento e troca de aliados com a Dona Mimi",
       tamanho: "lg",
       fechavelPorEsc: !modoPrologo,
       fechavelPorBackdrop: !modoPrologo,
@@ -452,15 +452,23 @@ export function abrirModalSonecaMuro(opcoes: {
   });
 }
 
+export type DecisaoAvisoPreChefe = "encarar" | "voltar" | "formacao";
+
 /**
  * 4. `ModalAvisoPreChefe`: checklist amigável no Portão `Q4` antes de Don Bigode (Ato V).
  */
-export function abrirModalAvisoPreChefe(campanha: ModoCampanhaCidade): Promise<boolean> {
+export function abrirModalAvisoPreChefe(
+  campanha: ModoCampanhaCidade
+): Promise<DecisaoAvisoPreChefe> {
   return new Promise((resolve) => {
     const causos = campanha.missoes.contarConcluidas();
     const bonus = campanha.bonusPreLutaAtivo;
     const tregua = campanha.missoes.treguaChronoAtiva;
     const grupoCheio = campanha.esquadraoJogador.membros.length === 4;
+    const relEquip = campanha.reliquiasEquipadas.length;
+    const relTotal = campanha.reliquiasAdquiridas.length;
+    const inf = campanha.esquadraoJogador.listarLinha("infantaria", false).length;
+    const ret = campanha.esquadraoJogador.listarLinha("retaguarda", false).length;
 
     const item = (ok: boolean, texto: string): HTMLElement =>
       criarEl("div", {
@@ -475,7 +483,7 @@ export function abrirModalAvisoPreChefe(campanha: ModoCampanhaCidade): Promise<b
       });
 
     let decidido = false;
-    const finalizar = (v: boolean): void => {
+    const finalizar = (v: DecisaoAvisoPreChefe): void => {
       if (decidido) return;
       decidido = true;
       modal.fechar();
@@ -487,7 +495,16 @@ export function abrirModalAvisoPreChefe(campanha: ModoCampanhaCidade): Promise<b
       subtitulo: "Don Bigode aguarda em 2 Fases Épicas sob os latidos de Chrono!",
       tamanho: "md",
       conteudo: [
-        item(grupoCheio, `Esquadrão completo: ${campanha.esquadraoJogador.membros.length}/4 gatos`),
+        item(
+          grupoCheio,
+          `Esquadrão: ${campanha.esquadraoJogador.membros.length}/4 gatos (🛡️ ${inf} Infantaria · 🏹 ${ret} Retaguarda)`
+        ),
+        item(
+          relTotal === 0 || relEquip > 0,
+          relTotal > 0
+            ? `Artefatos equipados: ${relEquip}/${relTotal} conquistado(s)`
+            : "Nenhum artefato conquistado nesta jornada"
+        ),
         item(
           Boolean(bonus),
           bonus
@@ -506,13 +523,14 @@ export function abrirModalAvisoPreChefe(campanha: ModoCampanhaCidade): Promise<b
         ),
       ],
       rodape: [
-        criarBotao("Explorar mais um pouco", "btn btn-secondary", () => finalizar(false)),
-        criarBotao("⚔️ Encarar Don Bigode!", "btn btn-primary", () => finalizar(true)),
+        criarBotao("Explorar mais", "btn btn-ghost", () => finalizar("voltar")),
+        criarBotao("🛡️ Formação & Artefatos", "btn btn-secondary", () => finalizar("formacao")),
+        criarBotao("⚔️ Encarar Don Bigode!", "btn btn-primary", () => finalizar("encarar")),
       ],
       onFechar: () => {
         if (!decidido) {
           decidido = true;
-          resolve(false);
+          resolve("voltar");
         }
       },
     });
@@ -957,13 +975,17 @@ export function abrirModalMapaExpandido(opcoes: {
         }
       }
     );
+    const pctX = (pt.x / 2560) * 100;
+    const pctY = (pt.y / 1440) * 100;
+    const shiftX = pctX > 76 ? "-94%" : pctX < 18 ? "-6%" : "-50%";
     pin.style.position = "absolute";
-    pin.style.left = `${(pt.x / 2560) * 100}%`;
-    pin.style.top = `${(pt.y / 1440) * 100}%`;
-    pin.style.transform = "translate(-50%, -50%)";
-    pin.style.fontSize = "0.7rem";
-    pin.style.padding = "0.2rem 0.48rem";
-    pin.style.maxWidth = "210px";
+    pin.style.left = `${pctX}%`;
+    pin.style.top = `${pctY}%`;
+    pin.style.transform = `translate(${shiftX}, -50%)`;
+    pin.style.fontSize = "0.68rem";
+    pin.style.padding = "0.2rem 0.45rem";
+    pin.style.maxWidth = "250px";
+    pin.style.whiteSpace = "nowrap";
     pin.style.overflow = "hidden";
     pin.style.textOverflow = "ellipsis";
     imgWrap.appendChild(pin);

@@ -3,6 +3,7 @@ import { Esquadrao } from "../battle/Esquadrao";
 import { FuriaEffect } from "../effects";
 import type { Gato } from "../entities/Gato";
 import { BatalhaInvalidaError } from "../exceptions";
+import type { PetiscoReliquia } from "../items/PetiscoReliquia";
 import { criarTerrenoPorCodigo, type CodigoTerreno, type TerrenoCidade } from "../territories";
 import type {
   CodigoEstrategiaIA,
@@ -55,6 +56,8 @@ export interface OpcoesModoMultiplayer {
   readonly controladoresCustomizados?: ReadonlyMap<number, ControladorGato>;
   readonly estrategiaTimeA?: CodigoEstrategiaIA;
   readonly estrategiaTimeB?: CodigoEstrategiaIA;
+  readonly reliquiasA?: readonly PetiscoReliquia[];
+  readonly reliquiasB?: readonly PetiscoReliquia[];
   readonly vizinhanca?: OpcoesVizinhanca;
   readonly geradorAleatorio?: GeradorAleatorio;
 }
@@ -114,10 +117,31 @@ export class ModoMultiplayer extends ModoBatalha {
       }
     }
 
+    const reliquiasA = Array.from(
+      new Map((opcoes.reliquiasA ?? []).map((rel) => [rel.codigo, rel])).values()
+    );
+    const reliquiasB = Array.from(
+      new Map((opcoes.reliquiasB ?? []).map((rel) => [rel.codigo, rel])).values()
+    );
+    if (reliquiasA.length > 0) {
+      const bonusA = reliquiasA.map((rel) => rel.bonusAtributos);
+      for (const gato of opcoes.esquadraoA.membros) {
+        gato.definirBonusReliquias(bonusA);
+      }
+    }
+    if (reliquiasB.length > 0) {
+      const bonusB = reliquiasB.map((rel) => rel.bonusAtributos);
+      for (const gato of opcoes.esquadraoB.membros) {
+        gato.definirBonusReliquias(bonusB);
+      }
+    }
+
     super({
       esquadraoA: opcoes.esquadraoA,
       esquadraoB: opcoes.esquadraoB,
       terreno,
+      ...(reliquiasA.length > 0 ? { reliquiasA } : {}),
+      ...(reliquiasB.length > 0 ? { reliquiasB } : {}),
       controladoresPorGato: controladores,
       estrategiasPorGato: estrategias,
       rodadaInicioTensao: opcoes.subformato === "pvp_solo" ? 6 : 8,
@@ -169,7 +193,7 @@ export class ModoMultiplayer extends ModoBatalha {
       case "coop_equipe":
         return "De 2 a 4 jogadores assumem cada um o seu gato no mesmo Esquadrão 2×2 para vencer a gangue inimiga em equipe!";
       case "simulacao_equipe":
-        return "Assista gangues completas se enfrentando com estratégias de IA configuráveis estilo FFXII.";
+        return "Assista gangues completas se enfrentando com estratégias de IA configuráveis.";
     }
   }
 

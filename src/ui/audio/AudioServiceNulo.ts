@@ -9,6 +9,7 @@ import type {
   CodigoBgm,
   CodigoSfx,
   EstadoAudioSnapshot,
+  EstiloMiadoSerenata,
   IControladorAudio,
   ModoDuckingBgm,
   ModoParadaBgm,
@@ -37,6 +38,11 @@ export class AudioServiceNulo implements IControladorAudio {
     readonly npcId?: CodigoNpc;
     readonly expressao?: ExpressaoRetrato;
   }> = [];
+  private readonly _miadosRegistrados: Array<{
+    readonly notaMidi: number;
+    readonly estilo: EstiloMiadoSerenata;
+    readonly perfeito: boolean;
+  }> = [];
 
   public get sfxRegistrados(): readonly CodigoSfx[] {
     return [...this._sfxRegistrados];
@@ -47,6 +53,14 @@ export class AudioServiceNulo implements IControladorAudio {
     readonly expressao?: ExpressaoRetrato;
   }[] {
     return [...this._blipsRegistrados];
+  }
+
+  public get miadosRegistrados(): readonly {
+    readonly notaMidi: number;
+    readonly estilo: EstiloMiadoSerenata;
+    readonly perfeito: boolean;
+  }[] {
+    return [...this._miadosRegistrados];
   }
 
   public desbloquearComGesto(): boolean {
@@ -112,6 +126,18 @@ export class AudioServiceNulo implements IControladorAudio {
       ...(npcId ? { npcId } : {}),
       ...(expressao ? { expressao } : {}),
     });
+    return true;
+  }
+
+  public tocarMiadoSerenata(
+    notaMidi: number,
+    estilo: EstiloMiadoSerenata,
+    perfeito: boolean = false
+  ): boolean {
+    if (this._mudo) {
+      return false;
+    }
+    this._miadosRegistrados.push({ notaMidi, estilo, perfeito });
     return true;
   }
 

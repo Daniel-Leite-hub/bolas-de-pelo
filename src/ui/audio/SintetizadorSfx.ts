@@ -1,6 +1,7 @@
 import type { CodigoNpc, ExpressaoRetrato } from "../../domain/narrative/DialogoTypes";
 import type {
   CodigoSfx,
+  EstiloMiadoSerenata,
   FormaOndaSynth,
   PrioridadeSfx,
   ReceitaSfx,
@@ -8,6 +9,7 @@ import type {
 } from "./AudioTypes";
 import {
   CATALOGO_SFX,
+  midiParaHz,
   obterPerfilVozNpc,
   PERFIS_VOZ_RECEITA,
   PESO_PRIORIDADE_SFX,
@@ -85,6 +87,184 @@ export function aplicarFormaOnda(
     return;
   }
   osc.type = onda === "pulse25" || onda === "pulse12" ? "square" : onda;
+}
+
+export interface OpcoesVozMiadoGato {
+  readonly notaMidi: number;
+  readonly ganho: number;
+  readonly inicioCtx: number;
+  readonly duracaoSeg: number;
+  readonly vibratoHz?: number;
+  readonly coro?: boolean;
+  readonly scoopSemitons?: number;
+  readonly quedaFinalSemitons?: number;
+  readonly brilhoFormante?: number;
+}
+
+/**
+ * Síntese vocal felina por **formantes paralelos** (`F1 + F2 + F3` varrendo `"m → i → a → o → u"`),
+ * *portamento* dramático de ataque (*scoop*), vibrato lírico atrasado e suspiro descendente no final.
+ * Compartilhada entre `bgm_serenata_telhado` (balada inspirada em *Baka Mitai* em voz de gatos)
+ * e os miados cantados ao vivo pelo jogador na **Serenata do Telhado**.
+ */
+export function agendarVozMiadoGato(
+  ctx: AudioContext,
+  destino: AudioNode,
+  opcoes: OpcoesVozMiadoGato
+): GainNode {
+  const dur = Math.max(0.08, opcoes.duracaoSeg);
+  const t0 = opcoes.inicioCtx;
+  const t1 = t0 + dur;
+  const freq = Math.max(80, midiParaHz(opcoes.notaMidi));
+  const vibratoHz = opcoes.vibratoHz ?? (opcoes.coro ? 6.1 : 5.4);
+  const brilho = opcoes.brilhoFormante ?? 1;
+
+  // Envelope vocal: ataque macio ("m"), barriga expressiva ("aaa"), desvanecimento choroso ("uuu~")
+  const env = ctx.createGain();
+  const tAtaque = Math.min(0.06, Math.max(0.018, dur * 0.14));
+  const tPico = Math.min(dur * 0.42, tAtaque + 0.12);
+  const tSustain = Math.max(tPico + 0.01, dur * 0.78);
+  env.gain.setValueAtTime(0.0001, t0);
+  env.gain.linearRampToValueAtTime(Math.max(0.001, opcoes.ganho * 0.72), t0 + tAtaque);
+  env.gain.linearRampToValueAtTime(Math.max(0.001, opcoes.ganho), t0 + tPico);
+  env.gain.linearRampToValueAtTime(Math.max(0.001, opcoes.ganho * 0.76), t0 + tSustain);
+  env.gain.exponentialRampToValueAtTime(0.0001, t1);
+  env.connect(destino);
+
+  // Barramento das cordas vocais -> banco de formantes felinos ("m-i-a-o-u")
+  let entradaCordas: AudioNode = env;
+  if (typeof ctx.createBiquadFilter === "function") {
+    const bus = ctx.createGain();
+    bus.gain.setValueAtTime(1, t0);
+
+    const tI = t0 + Math.min(0.11, dur * 0.16);
+    const tA = t0 + Math.min(0.32, dur * 0.4);
+    const tU = t0 + dur * 0.84;
+
+    // F1 (abertura da boca: "m" 330 -> "i" 430 -> "aa" ~820 -> "uu" 400 Hz)
+    const f1 = ctx.createBiquadFilter();
+    f1.type = "bandpass";
+    if (f1.Q) f1.Q.setValueAtTime(opcoes.coro ? 2.8 : 3.4, t0);
+    const f1Aberto = Math.min(1060, Math.max(690, freq * 1.65)) * brilho;
+    f1.frequency.setValueAtTime(330 * brilho, t0);
+    f1.frequency.exponentialRampToValueAtTime(440 * brilho, tI);
+    f1.frequency.exponentialRampToValueAtTime(Math.max(300, f1Aberto), tA);
+    f1.frequency.exponentialRampToValueAtTime(390 * brilho, tU);
+    const g1 = ctx.createGain();
+    g1.gain.setValueAtTime(1.55, t0);
+    bus.connect(f1);
+    f1.connect(g1);
+    g1.connect(env);
+
+    // F2 (assinatura nasal felina: "m" 1150 -> "ii" 2480 -> "aa" 1440 -> "oou" 820 Hz)
+    const f2 = ctx.createBiquadFilter();
+    f2.type = "bandpass";
+    if (f2.Q) f2.Q.setValueAtTime(opcoes.coro ? 3.8 : 4.6, t0);
+    f2.frequency.setValueAtTime(Math.min(3400, 1180 * brilho), t0);
+    f2.frequency.exponentialRampToValueAtTime(Math.min(3600, 2480 * brilho), tI);
+    f2.frequency.exponentialRampToValueAtTime(Math.min(3200, 1440 * brilho), tA);
+    f2.frequency.exponentialRampToValueAtTime(Math.max(480, 820 * brilho), tU);
+    const g2 = ctx.createGain();
+    g2.gain.setValueAtTime(1.22, t0);
+    bus.connect(f2);
+    f2.connect(g2);
+    g2.connect(env);
+
+    // F3 (brilho sutil de garganta/focinho felino)
+    const f3 = ctx.createBiquadFilter();
+    f3.type = "bandpass";
+    if (f3.Q) f3.Q.setValueAtTime(5.5, t0);
+    f3.frequency.setValueAtTime(Math.min(4400, 2980 * brilho), t0);
+    f3.frequency.exponentialRampToValueAtTime(Math.min(4000, 2460 * brilho), tU);
+    const g3 = ctx.createGain();
+    g3.gain.setValueAtTime(opcoes.coro ? 0.28 : 0.36, t0);
+    bus.connect(f3);
+    f3.connect(g3);
+    g3.connect(env);
+
+    // Base quente na fundamental para preservar afinação clara da melodia
+    const corpo = ctx.createBiquadFilter();
+    corpo.type = "lowpass";
+    corpo.frequency.setValueAtTime(Math.min(1150, freq * 1.95), t0);
+    const gCorpo = ctx.createGain();
+    gCorpo.gain.setValueAtTime(0.34, t0);
+    bus.connect(corpo);
+    corpo.connect(gCorpo);
+    gCorpo.connect(env);
+
+    entradaCordas = bus;
+  }
+
+  // Contorno de pitch: scoop dramático de miado ("m-ii-aa") + suspiro final ("-uu~")
+  const scoopSemitons = opcoes.scoopSemitons ?? (dur >= 0.65 ? -2.6 : -1.65);
+  const quedaSemitons = opcoes.quedaFinalSemitons ?? (dur >= 0.45 ? -0.75 : -0.2);
+  const freqInicio = Math.max(40, freq * Math.pow(2, scoopSemitons / 12));
+  const freqOvershoot = freq * (scoopSemitons < 0 ? 1.014 : 0.99);
+  const freqFinal = Math.max(40, freq * Math.pow(2, quedaSemitons / 12));
+  const tScoop = t0 + Math.min(0.145, Math.max(0.045, dur * 0.2));
+  const tAssento = Math.min(t1 - 0.02, tScoop + 0.045);
+  const tInicioQueda = Math.max(tAssento, t0 + dur * 0.8);
+
+  const vozes: Array<{ readonly tipo: OscillatorType; readonly detune: number; readonly mix: number }> =
+    opcoes.coro
+      ? [
+          { tipo: "sawtooth", detune: -9, mix: 0.56 },
+          { tipo: "sawtooth", detune: 9, mix: 0.52 },
+          { tipo: "triangle", detune: 2, mix: 0.34 },
+        ]
+      : [
+          { tipo: "sawtooth", detune: 0, mix: 0.86 },
+          { tipo: "triangle", detune: 5, mix: 0.32 },
+        ];
+
+  const osciladores: OscillatorNode[] = [];
+  for (const voz of vozes) {
+    const osc = ctx.createOscillator();
+    osc.type = voz.tipo;
+    if (osc.detune) {
+      osc.detune.setValueAtTime(voz.detune, t0);
+    }
+    osc.frequency.setValueAtTime(freqInicio, t0);
+    osc.frequency.exponentialRampToValueAtTime(Math.max(40, freqOvershoot), tScoop);
+    if (tAssento > tScoop) {
+      osc.frequency.exponentialRampToValueAtTime(freq, tAssento);
+    }
+    if (dur >= 0.35 && t1 > tInicioQueda) {
+      osc.frequency.setValueAtTime(freq, tInicioQueda);
+      osc.frequency.exponentialRampToValueAtTime(freqFinal, t1);
+    }
+
+    const mixGain = ctx.createGain();
+    mixGain.gain.setValueAtTime(voz.mix, t0);
+    osc.connect(mixGain);
+    mixGain.connect(entradaCordas);
+    osc.start(t0);
+    osc.stop(t1 + 0.03);
+    osciladores.push(osc);
+  }
+
+  // Vibrato lírico atrasado (estilo crooner de karaokê / balada dramática)
+  if (vibratoHz > 0 && dur >= 0.26) {
+    const lfo = ctx.createOscillator();
+    lfo.type = "sine";
+    lfo.frequency.setValueAtTime(vibratoHz, t0);
+    const vibGain = ctx.createGain();
+    const profRazao = opcoes.coro ? 0.021 : dur >= 0.8 ? 0.02 : 0.015;
+    vibGain.gain.setValueAtTime(0.0001, t0);
+    vibGain.gain.setValueAtTime(0.0001, tScoop);
+    vibGain.gain.linearRampToValueAtTime(
+      freq * profRazao,
+      Math.min(t1, tScoop + Math.min(0.22, dur * 0.34))
+    );
+    lfo.connect(vibGain);
+    for (const osc of osciladores) {
+      vibGain.connect(osc.frequency);
+    }
+    lfo.start(t0);
+    lfo.stop(t1 + 0.03);
+  }
+
+  return env;
 }
 
 interface VozSfxAtiva {
@@ -217,6 +397,62 @@ export class SintetizadorSfx {
           } catch {
             // ignorar nós já finalizados
           }
+        }
+      },
+    });
+
+    return true;
+  }
+
+  public tocarMiadoSerenata(
+    notaMidi: number,
+    estilo: EstiloMiadoSerenata,
+    perfeito: boolean = false
+  ): boolean {
+    const agora = this._agoraMs();
+    if (!this.reservarSlotPolifonia("combate", agora)) {
+      return false;
+    }
+
+    const inicioCtx = this._ctx.currentTime + 0.004;
+    const duracaoSeg =
+      estilo === "uivo"
+        ? perfeito
+          ? 0.56
+          : 0.44
+        : estilo === "grave"
+          ? perfeito
+            ? 0.42
+            : 0.34
+          : estilo === "desafinado"
+            ? 0.2
+            : perfeito
+              ? 0.36
+              : 0.28;
+
+    const env = agendarVozMiadoGato(this._ctx, this._sfxBus, {
+      notaMidi: estilo === "desafinado" ? notaMidi - 1.5 : notaMidi,
+      ganho: estilo === "desafinado" ? 0.14 : perfeito ? 0.2 : 0.16,
+      inicioCtx,
+      duracaoSeg,
+      vibratoHz: estilo === "uivo" ? 6.2 : estilo === "grave" ? 4.8 : estilo === "desafinado" ? 9.5 : 5.6,
+      coro: perfeito && estilo === "uivo",
+      scoopSemitons:
+        estilo === "desafinado" ? 1.8 : estilo === "uivo" ? -3.2 : estilo === "grave" ? -1.4 : -2.1,
+      quedaFinalSemitons: estilo === "desafinado" ? -3.4 : estilo === "uivo" ? -1.1 : -0.45,
+      brilhoFormante: estilo === "agudo" ? 1.16 : estilo === "grave" ? 0.82 : estilo === "desafinado" ? 1.24 : 1.04,
+    });
+
+    this._vozesAtivas.push({
+      prioridade: "combate",
+      expiraEmMs: agora + Math.ceil(duracaoSeg * 1000) + 40,
+      encerrar: () => {
+        const now = this._ctx.currentTime;
+        try {
+          env.gain.cancelScheduledValues(now);
+          env.gain.setValueAtTime(0.0001, now);
+        } catch {
+          // noop
         }
       },
     });

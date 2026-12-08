@@ -63,7 +63,7 @@ export class GuerreiroDaLuzDePoste extends Gato {
   }
 
   public get descricaoHabilidadeEspecial(): string {
-    return "Paródia do Limit Break heroico: brande uma espinha de peixe gigante, quebra Pelo Blindado do alvo, causa golpe bruto com 2x o bônus de ataque e ativa Arrepiado (+30% ataque) em si.";
+    return "Brande uma espinha de peixe gigante, quebra Pelo Blindado do alvo, causa golpe bruto com 2x o bônus de ataque e ativa Arrepiado (+30% ataque) em si.";
   }
 
   public get custoPontosEspecial(): number {

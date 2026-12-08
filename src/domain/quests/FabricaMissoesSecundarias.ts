@@ -59,6 +59,14 @@ function formatarListaAliadosPortugues(nomes: readonly string[]): string {
  * dos 6 títulos derivados (5 individuais + ***Lenda do Quarteirão***) e das falas bônus do Epílogo.
  */
 export class FabricaMissoesSecundarias {
+  public static readonly NOMES_CAUSOS: Readonly<Record<CodigoMissaoSecundaria, string>> = {
+    side_rua_templo_ferro: "Provação do Templo do Ferro",
+    side_grama_desforra_varal: "Desforra Sagrada do Varal",
+    side_baldio_opera_rival: "Ópera da Tigela Vazia",
+    side_corrego_leviata_sardinha: "O Retorno do General e o Leviatã",
+    side_quintal_tregua_cerbero: "A Trégua do Cérbero",
+  };
+
   public static ehCodigoValido(valor: string): valor is CodigoMissaoSecundaria {
     return (CODIGOS_MISSOES_SECUNDARIAS as readonly string[]).includes(valor);
   }

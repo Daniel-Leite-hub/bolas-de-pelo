@@ -77,7 +77,7 @@ export class FortalezaDeLata extends Gato {
   }
 
   public get descricaoHabilidadeEspecial(): string {
-    return "Paródia do Cavaleiro de Armadura Pesada (dentro de uma lixeira!): Tampa de Lata absorve 50% de golpes por carga e ignora sustos. Revirar a Lixeira joga Lata Sônica que ASSUSTA o rival — ou acha sardinha e conserta a tampa quando ferido!";
+    return "Tampa de Lata absorve 50% de golpes por carga e ignora sustos. Revirar a Lixeira joga Lata Sônica que ASSUSTA o rival — ou acha sardinha e conserta a tampa quando ferido!";
   }
 
   public get custoPontosEspecial(): number {

@@ -19,6 +19,7 @@ import type { IControladorAudio } from "../audio/AudioTypes";
 import { ehFocoEmCampoEditavel } from "../components/DomUtils";
 import { HudExploracaoMapa } from "../components/HudExploracaoMapa";
 import { haModalAberto } from "../components/ModalBase";
+import type { AbaFormacaoArtefatos } from "../components/ModalFormacaoArtefatos";
 import type { ToastService } from "../components/ToastService";
 import { ControladorSpritesheet } from "../vfx/ControladorSpritesheet";
 
@@ -30,6 +31,7 @@ export interface OpcoesMapaBairroView {
   readonly onInteragir: (interacao: InteracaoDisponivel) => void;
   readonly onAbrirMapaExpandido: () => void;
   readonly onAbrirTaverna: () => void;
+  readonly onAbrirFormacao: (aba?: AbaFormacaoArtefatos) => void;
 }
 
 interface EntidadeDesenho {
@@ -126,6 +128,7 @@ export class MapaBairroView {
     this._hud = new HudExploracaoMapa({
       onAbrirMapaExpandido: () => this._opcoes.onAbrirMapaExpandido(),
       onAbrirTavernaRapida: () => this._opcoes.onAbrirTaverna(),
+      onAbrirFormacao: (aba) => this._opcoes.onAbrirFormacao(aba),
       onInteragirProximo: () => this.tentarInteragirProximo(),
     });
     this._hud.montar(this._root);

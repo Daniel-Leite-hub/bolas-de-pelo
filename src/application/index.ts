@@ -45,6 +45,7 @@ export {
   type DadosAtualizacaoGato,
   type DefinicaoTituloOficial,
   type OpcoesCampanhaPorId,
+  type OpcoesDesafioPorId,
   type OpcoesDueloPorId,
   type OpcoesGerenciadorJogo,
   type OpcoesMultiplayerPorId,

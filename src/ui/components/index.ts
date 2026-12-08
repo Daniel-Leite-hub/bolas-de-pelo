@@ -6,3 +6,4 @@ export * from "./CardGato";
 export * from "./CaixaDialogoView";
 export * from "./HudExploracaoMapa";
 export * from "./ModaisCampanha";
+export * from "./ModalFormacaoArtefatos";

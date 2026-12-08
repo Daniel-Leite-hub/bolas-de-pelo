@@ -242,7 +242,7 @@ export class BarraGlobal {
 
     this._badgePausa.hidden = !(estado.campanhaAtiva && estado.campanhaPausada);
 
-    this._btnLente.textContent = estado.lente === "felina" ? "✨ Lente Felina" : "🏠 Lente Humana";
+    this._btnLente.textContent = estado.lente === "felina" ? "✨ Felina" : "🏠 Humana";
     this._btnLente.setAttribute("aria-pressed", String(estado.lente === "humana"));
 
     this._btnMudo.textContent = estado.audio.mudo ? "🔇 Mudo" : "🔊 Som";

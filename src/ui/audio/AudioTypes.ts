@@ -116,6 +116,15 @@ export type FormaOndaSynth =
   | "pulse12"
   | "noise";
 
+export type TimbreCanalBgm =
+  | "padrao"
+  | "miado_gato"
+  | "coro_gatos"
+  | "piano_eletrico"
+  | "baixo_quente";
+
+export type EstiloMiadoSerenata = "agudo" | "grave" | "uivo" | "desafinado";
+
 export type TipoPercussaoStep =
   | "kick"
   | "snare"
@@ -128,8 +137,10 @@ export type TipoPercussaoStep =
 
 export interface CanalMelodicoBgm {
   readonly onda: Exclude<FormaOndaSynth, "noise">;
+  readonly timbre?: TimbreCanalBgm;
   readonly ganho: number;
   readonly duracaoPassos: number;
+  readonly duracoesPassos?: readonly (number | null)[];
   readonly vibratoHz?: number;
   readonly passos: readonly (number | null)[];
 }
@@ -149,6 +160,9 @@ export interface CamadaEspecialBgm {
   readonly descricao: string;
   readonly deltaBpmPercent?: number;
   readonly filtroHz?: number;
+  readonly timbreExtra?: TimbreCanalBgm;
+  readonly ganhoExtra?: number;
+  readonly duracoesExtra?: readonly (number | null)[];
   readonly padraoExtra?: readonly (number | null)[];
   readonly percussaoExtra?: readonly TipoPercussaoStep[];
 }
@@ -201,6 +215,7 @@ export interface ReceitaVozNpc {
 
 export interface OpcoesTocarBgm {
   readonly imediato?: boolean;
+  readonly reiniciar?: boolean;
 }
 
 export interface OpcoesTocarSfx {
@@ -244,6 +259,7 @@ export interface IControladorAudio {
   tocarSfx(id: CodigoSfx, opcoes?: OpcoesTocarSfx): boolean;
   tocarLoteInstantaneo(ids: readonly CodigoSfx[]): CodigoSfx | null;
   tocarBlipNpc(npcId?: CodigoNpc, expressao?: ExpressaoRetrato): boolean;
+  tocarMiadoSerenata(notaMidi: number, estilo: EstiloMiadoSerenata, perfeito?: boolean): boolean;
   alternarMudo(): boolean;
   definirMudo(mudo: boolean): void;
   definirVolumeMusica(volume: number): void;

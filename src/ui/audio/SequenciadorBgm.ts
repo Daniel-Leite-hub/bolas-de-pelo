@@ -4,6 +4,7 @@ import type {
   FormaOndaSynth,
   ModoParadaBgm,
   PartituraBgm,
+  TimbreCanalBgm,
   TipoPercussaoStep,
 } from "./AudioTypes";
 import {
@@ -12,7 +13,11 @@ import {
   midiParaHz,
   PASSOS_POR_COMPASSO,
 } from "./CatalogoAudio";
-import { aplicarFormaOnda, type RecursosSynthCompartilhados } from "./SintetizadorSfx";
+import {
+  agendarVozMiadoGato,
+  aplicarFormaOnda,
+  type RecursosSynthCompartilhados,
+} from "./SintetizadorSfx";
 
 const INTERVALO_SCHEDULER_MS = 25;
 const JANELA_LOOKAHEAD_SEG = 0.1;
@@ -107,13 +112,13 @@ export class SequenciadorBgm {
     return this._partituraAtual.filtroBaseHz;
   }
 
-  public tocar(id: CodigoBgm, imediato: boolean = false): void {
+  public tocar(id: CodigoBgm, imediato: boolean = false, reiniciar: boolean = false): void {
     const partitura = CATALOGO_BGM[id];
     if (!partitura) {
       return;
     }
 
-    if (this._partituraAtual?.id === id && this._timerId !== null) {
+    if (!reiniciar && this._partituraAtual?.id === id && this._timerId !== null) {
       return;
     }
 
@@ -247,12 +252,15 @@ export class SequenciadorBgm {
 
     const notaMelodia = melodia.passos[passo] ?? null;
     if (notaMelodia !== null) {
-      this.agendarNota(
+      const durPassosMel = melodia.duracoesPassos?.[passo] ?? melodia.duracaoPassos;
+      this.agendarNotaComTimbre(
         notaMelodia,
         melodia.onda,
+        melodia.timbre ?? "padrao",
         melodia.ganho,
         quandoCtx,
-        segPorPasso * melodia.duracaoPassos * 0.92
+        segPorPasso * durPassosMel * 0.94,
+        melodia.vibratoHz
       );
     }
 
@@ -263,12 +271,15 @@ export class SequenciadorBgm {
       : harmonia.passos;
     const notaHarmonia = passosHarmonia[passo] ?? null;
     if (notaHarmonia !== null) {
-      this.agendarNota(
+      const durPassosHarm = harmonia.duracoesPassos?.[passo] ?? harmonia.duracaoPassos;
+      this.agendarNotaComTimbre(
         notaHarmonia,
         harmonia.onda,
+        harmonia.timbre ?? "padrao",
         harmonia.ganho,
         quandoCtx,
-        segPorPasso * harmonia.duracaoPassos * 0.85
+        segPorPasso * durPassosHarm * 0.9,
+        harmonia.vibratoHz
       );
     }
 
@@ -276,18 +287,32 @@ export class SequenciadorBgm {
     if (this._camadaEspecialAtiva && partitura.camadaEspecial?.padraoExtra) {
       const notaExtra = partitura.camadaEspecial.padraoExtra[passo] ?? null;
       if (notaExtra !== null) {
-        this.agendarNota(notaExtra, "pulse25", 0.065, quandoCtx, segPorPasso * 0.82);
+        const timbreExtra = partitura.camadaEspecial.timbreExtra ?? "padrao";
+        const ganhoExtra = partitura.camadaEspecial.ganhoExtra ?? 0.065;
+        const durPassosExtra = partitura.camadaEspecial.duracoesExtra?.[passo] ?? 1;
+        this.agendarNotaComTimbre(
+          notaExtra,
+          "pulse25",
+          timbreExtra,
+          ganhoExtra,
+          quandoCtx,
+          segPorPasso * durPassosExtra * (timbreExtra === "padrao" ? 0.82 : 0.96),
+          timbreExtra === "coro_gatos" ? 6.1 : undefined
+        );
       }
     }
 
     const notaBaixo = baixo.passos[passo] ?? null;
     if (notaBaixo !== null) {
-      this.agendarNota(
+      const durPassosBaixo = baixo.duracoesPassos?.[passo] ?? baixo.duracaoPassos;
+      this.agendarNotaComTimbre(
         notaBaixo,
         baixo.onda,
+        baixo.timbre ?? "padrao",
         baixo.ganho,
         quandoCtx,
-        segPorPasso * baixo.duracaoPassos * 0.9
+        segPorPasso * durPassosBaixo * 0.92,
+        baixo.vibratoHz
       );
     }
 
@@ -301,15 +326,128 @@ export class SequenciadorBgm {
     }
   }
 
+  private agendarNotaComTimbre(
+    notaMidi: number,
+    onda: Exclude<FormaOndaSynth, "noise">,
+    timbre: TimbreCanalBgm,
+    ganho: number,
+    t0: number,
+    duracaoSeg: number,
+    vibratoHz?: number
+  ): void {
+    if (timbre === "miado_gato" || timbre === "coro_gatos") {
+      agendarVozMiadoGato(this._ctx, this._trackGain, {
+        notaMidi,
+        ganho,
+        inicioCtx: t0,
+        duracaoSeg,
+        coro: timbre === "coro_gatos",
+        ...(vibratoHz !== undefined ? { vibratoHz } : {}),
+      });
+      return;
+    }
+
+    if (timbre === "piano_eletrico") {
+      this.agendarPianoEletrico(notaMidi, ganho, t0, duracaoSeg);
+      return;
+    }
+
+    if (timbre === "baixo_quente") {
+      this.agendarBaixoQuente(notaMidi, ganho, t0, duracaoSeg);
+      return;
+    }
+
+    this.agendarNota(notaMidi, onda, ganho, t0, duracaoSeg, vibratoHz);
+  }
+
+  private agendarPianoEletrico(
+    notaMidi: number,
+    ganho: number,
+    t0: number,
+    duracaoSeg: number
+  ): void {
+    const dur = Math.max(0.08, duracaoSeg);
+    const t1 = t0 + dur;
+    const freq = midiParaHz(notaMidi);
+
+    // Corpo quente estilo Rhodes/karaokê anos 80
+    const env = this._ctx.createGain();
+    env.gain.setValueAtTime(0.0001, t0);
+    env.gain.linearRampToValueAtTime(ganho, t0 + 0.012);
+    env.gain.exponentialRampToValueAtTime(Math.max(0.0002, ganho * 0.42), t0 + dur * 0.45);
+    env.gain.exponentialRampToValueAtTime(0.0001, t1);
+    env.connect(this._trackGain);
+
+    const corpo = this._ctx.createOscillator();
+    corpo.type = "sine";
+    corpo.frequency.setValueAtTime(freq, t0);
+    corpo.connect(env);
+    corpo.start(t0);
+    corpo.stop(t1 + 0.02);
+
+    // Brilho metálico suave (tine no 2º harmônico com decaimento curto)
+    const envTine = this._ctx.createGain();
+    const durTine = Math.min(dur, 0.24);
+    envTine.gain.setValueAtTime(0.0001, t0);
+    envTine.gain.linearRampToValueAtTime(ganho * 0.28, t0 + 0.006);
+    envTine.gain.exponentialRampToValueAtTime(0.0001, t0 + durTine);
+    envTine.connect(this._trackGain);
+
+    const tine = this._ctx.createOscillator();
+    tine.type = "triangle";
+    tine.frequency.setValueAtTime(freq * 2, t0);
+    if (tine.detune) tine.detune.setValueAtTime(3, t0);
+    tine.connect(envTine);
+    tine.start(t0);
+    tine.stop(t0 + durTine + 0.02);
+  }
+
+  private agendarBaixoQuente(
+    notaMidi: number,
+    ganho: number,
+    t0: number,
+    duracaoSeg: number
+  ): void {
+    const dur = Math.max(0.06, duracaoSeg);
+    const t1 = t0 + dur;
+    const freq = midiParaHz(notaMidi);
+
+    const env = this._ctx.createGain();
+    env.gain.setValueAtTime(0.0001, t0);
+    env.gain.linearRampToValueAtTime(ganho, t0 + 0.018);
+    env.gain.exponentialRampToValueAtTime(Math.max(0.0002, ganho * 0.55), t0 + dur * 0.6);
+    env.gain.exponentialRampToValueAtTime(0.0001, t1);
+    env.connect(this._trackGain);
+
+    const osc = this._ctx.createOscillator();
+    osc.type = "triangle";
+    osc.frequency.setValueAtTime(freq, t0);
+    osc.connect(env);
+    osc.start(t0);
+    osc.stop(t1 + 0.02);
+
+    const sub = this._ctx.createOscillator();
+    sub.type = "sine";
+    sub.frequency.setValueAtTime(freq, t0);
+    const subGain = this._ctx.createGain();
+    subGain.gain.setValueAtTime(0.45, t0);
+    sub.connect(subGain);
+    subGain.connect(env);
+    sub.start(t0);
+    sub.stop(t1 + 0.02);
+  }
+
   private agendarNota(
     notaMidi: number,
     onda: Exclude<FormaOndaSynth, "noise">,
     ganho: number,
     t0: number,
-    duracaoSeg: number
+    duracaoSeg: number,
+    vibratoHz?: number
   ): void {
     const dur = Math.max(0.025, duracaoSeg);
     const t1 = t0 + dur;
+    const freq = midiParaHz(notaMidi);
     const env = this._ctx.createGain();
     env.gain.setValueAtTime(0.0001, t0);
     env.gain.linearRampToValueAtTime(ganho, t0 + Math.min(0.01, dur * 0.2));
@@ -318,7 +456,18 @@ export class SequenciadorBgm {
 
     const osc = this._ctx.createOscillator();
     aplicarFormaOnda(osc, onda, this._recursos);
-    osc.frequency.setValueAtTime(midiParaHz(notaMidi), t0);
+    osc.frequency.setValueAtTime(freq, t0);
+    if (vibratoHz && dur >= 0.25) {
+      const lfo = this._ctx.createOscillator();
+      lfo.type = "sine";
+      lfo.frequency.setValueAtTime(vibratoHz, t0);
+      const vibGain = this._ctx.createGain();
+      vibGain.gain.setValueAtTime(freq * 0.008, t0);
+      lfo.connect(vibGain);
+      vibGain.connect(osc.frequency);
+      lfo.start(t0);
+      lfo.stop(t1 + 0.01);
+    }
     osc.connect(env);
     osc.start(t0);
     osc.stop(t1 + 0.01);

@@ -76,7 +76,7 @@ export class SacerdoteDoSache extends Gato {
   }
 
   public get descricaoHabilidadeEspecial(): string {
-    return "Paródia do Mago Branco: em aliados (ou em si) abre 1 dos 3 sachês da vovó para curar (escala com Inteligência) e limpar debuffs; contra inimigos usa Miar Sagrado (dano + auto-cura + 1 pt de retorno).";
+    return "Em aliados (ou em si) abre 1 dos 3 sachês da vovó para curar (escala com Inteligência) e limpar debuffs; contra inimigos usa Miar Sagrado (dano + auto-cura + 1 pt de retorno).";
   }
 
   public get custoPontosEspecial(): number {

@@ -67,7 +67,7 @@ export class MagoNegroDeCaldeirao extends Gato {
   }
 
   public get descricaoHabilidadeEspecial(): string {
-    return "Paródia do Mago Negro de chapéu pontudo: lança agouro à distância escalando com Inteligência, ignora Defesa física e cobertura de Infantaria, aplicando Adoentado por 3 turnos.";
+    return "Lança agouro à distância escalando com Inteligência, ignora Defesa física e cobertura de Infantaria e aplica Adoentado por 3 turnos.";
   }
 
   public get custoPontosEspecial(): number {

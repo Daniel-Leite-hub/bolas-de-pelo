@@ -12,11 +12,13 @@ import {
   SacerdoteDoSache,
 } from "../entities";
 import { BatalhaInvalidaError } from "../exceptions";
+import type { PetiscoReliquia } from "../items/PetiscoReliquia";
 import { criarTerrenoPorCodigo, type CodigoTerreno } from "../territories";
 import type {
   CodigoEstrategiaIA,
   GeradorAleatorio,
   PeriodoDia,
+  PosicaoFormacao,
 } from "../types/CombateTypes";
 import { ModoBatalha, type LadoEsquadrao } from "./ModoBatalha";
 
@@ -68,6 +70,8 @@ export interface OpcoesModoDesafioTatico {
   readonly codigoDesafio: CodigoDesafioTatico;
   readonly gatosJogador?: readonly Gato[];
   readonly nomeEsquadrao?: string;
+  readonly posicoesPorGato?: ReadonlyMap<number, PosicaoFormacao>;
+  readonly reliquiasJogador?: readonly PetiscoReliquia[];
   readonly geradorAleatorio?: GeradorAleatorio;
 }
 
@@ -425,6 +429,25 @@ export class ModoDesafiosTaticos extends ModoBatalha {
       );
     }
 
+    if (opcoes.posicoesPorGato) {
+      for (const gato of gatosJogador) {
+        const pos = opcoes.posicoesPorGato.get(gato.id);
+        if (pos) {
+          gato.posicao = pos;
+        }
+      }
+    }
+
+    const reliquiasUnicas = Array.from(
+      new Map((opcoes.reliquiasJogador ?? []).map((rel) => [rel.codigo, rel])).values()
+    );
+    if (reliquiasUnicas.length > 0) {
+      const bonus = reliquiasUnicas.map((rel) => rel.bonusAtributos);
+      for (const gato of gatosJogador) {
+        gato.definirBonusReliquias(bonus);
+      }
+    }
+
     const esquadraoA = new Esquadrao(
       opcoes.nomeEsquadrao?.trim() || "Desafiantes do Beco",
       gatosJogador
@@ -444,6 +467,7 @@ export class ModoDesafiosTaticos extends ModoBatalha {
       esquadraoA,
       esquadraoB,
       terreno,
+      ...(reliquiasUnicas.length > 0 ? { reliquiasA: reliquiasUnicas } : {}),
       estrategiasPorGato: estrategias,
       rodadaInicioTensao: definicao.limiteRodadas ? definicao.limiteRodadas + 1 : 8,
     });

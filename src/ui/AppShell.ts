@@ -24,6 +24,7 @@ import {
   abrirModalAvisoPreChefe,
   abrirModalBase,
   abrirModalDraftReliquia,
+  abrirModalFormacaoCampanha,
   abrirModalMapaExpandido,
   abrirModalResultado,
   abrirModalSonecaMuro,
@@ -39,6 +40,7 @@ import {
   exibirCaixaDialogo,
   haModalAberto,
   ToastService,
+  type AbaFormacaoArtefatos,
   type RotaApp,
 } from "./components";
 import { MapaBairroView } from "./map/MapaBairroView";
@@ -113,11 +115,11 @@ export class AppShell {
     });
 
     this._main = criarEl("main", {
-      attrs: { style: "flex:1;display:flex;flex-direction:column;min-height:0;" },
+      attrs: { style: "flex:1;display:flex;flex-direction:column;min-height:0;min-width:0;width:100%;max-width:100%;" },
     });
 
     const appWrap = criarEl("div", {
-      attrs: { style: "min-height:100vh;display:flex;flex-direction:column;" },
+      attrs: { style: "min-height:100vh;width:100%;max-width:100%;min-width:0;display:flex;flex-direction:column;" },
       filhos: [this._barra.elemento, this._main],
     });
 
@@ -427,7 +429,7 @@ export class AppShell {
 
     const modal = abrirModalBase({
       titulo: "🗺️ Nova Campanha da Cidade",
-      subtitulo: "Escolha o Líder silencioso da jornada (estilo Dragon Quest III)!",
+      subtitulo: "Escolha o Líder silencioso da sua jornada pelo quarteirão!",
       tamanho: "lg",
       conteudo: [
         criarEl("label", {
@@ -437,7 +439,7 @@ export class AppShell {
         }),
         criarEl("p", {
           texto:
-            "Prólogo DQ3 clássico: você começa com 1 Líder na Varanda do Rei Ronrom I e recruta 3 aliados na Taverna do Leite Morno (Dona Mimi).",
+            "Prólogo clássico: você começa com 1 Líder na Varanda do Rei Ronrom I e recruta 3 aliados na Taverna do Leite Morno (Dona Mimi).",
           attrs: { style: "font-size:0.82rem;color:var(--text-secondary);" },
         }),
         grid,
@@ -445,7 +447,7 @@ export class AppShell {
       rodape: [
         criarBotao("Cancelar", "btn btn-ghost", () => modal.fechar()),
         criarBotao("⚡ Pular Prólogo (4 gatos)", "btn btn-secondary", () => iniciar(true)),
-        criarBotao("👑 Começar Prólogo DQ3!", "btn btn-primary", () => iniciar(false)),
+        criarBotao("👑 Começar Prólogo!", "btn btn-primary", () => iniciar(false)),
       ],
       onFechar: () => {
         while (cleanups.length > 0) cleanups.pop()?.();
@@ -469,6 +471,7 @@ export class AppShell {
       onInteragir: (interacao) => void this.lidarInteracaoMapa(campanha, interacao),
       onAbrirMapaExpandido: () => this.abrirMapaExpandido(campanha),
       onAbrirTaverna: () => void this.abrirTaverna(campanha),
+      onAbrirFormacao: (aba) => void this.abrirFormacaoCampanha(campanha, aba),
     });
     mapa.montar(this._main);
     this._mapaAtual = mapa;
@@ -543,6 +546,31 @@ export class AppShell {
     this._mapaAtual?.retomar();
   }
 
+  private async abrirFormacaoCampanha(
+    campanha: ModoCampanhaCidade,
+    abaInicial: AbaFormacaoArtefatos = "formacao"
+  ): Promise<void> {
+    this._mapaAtual?.pausar();
+    let irTaverna = false;
+    await abrirModalFormacaoCampanha({
+      campanha,
+      lente: this.obterLente(),
+      audio: this._audio,
+      toast: this._toast,
+      abaInicial,
+      onAbrirTaverna: () => {
+        irTaverna = true;
+      },
+      onAlterado: () => this._mapaAtual?.sincronizarHud(),
+    });
+    if (irTaverna) {
+      await this.abrirTaverna(campanha);
+      return;
+    }
+    this._mapaAtual?.sincronizarHud();
+    this._mapaAtual?.retomar();
+  }
+
   private async lidarInteracaoMapa(
     campanha: ModoCampanhaCidade,
     interacao: InteracaoDisponivel
@@ -568,8 +596,18 @@ export class AppShell {
         campanha.estado === "exploracao_bairro"
       ) {
         if (interacao.atoNumero === 5) {
-          const encarar = await abrirModalAvisoPreChefe(campanha);
-          if (!encarar) {
+          let decisao = await abrirModalAvisoPreChefe(campanha);
+          while (decisao === "formacao") {
+            await abrirModalFormacaoCampanha({
+              campanha,
+              lente: this.obterLente(),
+              audio: this._audio,
+              toast: this._toast,
+              onAlterado: () => this._mapaAtual?.sincronizarHud(),
+            });
+            decisao = await abrirModalAvisoPreChefe(campanha);
+          }
+          if (decisao !== "encarar") {
             this._mapaAtual?.retomar();
             return;
           }
@@ -1329,6 +1367,22 @@ export class AppShell {
     ) {
       ev.preventDefault();
       this.abrirMapaExpandido(this._campanhaAtiva);
+      return;
+    }
+
+    if (
+      (ev.key === "f" || ev.key === "F" || ev.key === "i" || ev.key === "I") &&
+      this._rotaAtual === "campanha" &&
+      this._subtela === "mapa" &&
+      this._campanhaAtiva &&
+      !haModalAberto() &&
+      !temDialogo
+    ) {
+      ev.preventDefault();
+      void this.abrirFormacaoCampanha(
+        this._campanhaAtiva,
+        ev.key === "i" || ev.key === "I" ? "artefatos" : "formacao"
+      );
     }
   }
 

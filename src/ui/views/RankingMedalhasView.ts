@@ -4,6 +4,7 @@ import { LISTA_MINIGAMES } from "../../domain/minigames";
 import { CATALOGO_DESAFIOS } from "../../domain/modes/ModoDesafiosTaticos";
 import {
   CODIGOS_MISSOES_SECUNDARIAS,
+  FabricaMissoesSecundarias,
   TITULOS_MISSOES_SECUNDARIAS,
 } from "../../domain/quests";
 import type { LentePercepcao } from "../../domain/types/CombateTypes";
@@ -242,7 +243,9 @@ export function criarRankingMedalhasView(opcoes: OpcoesRankingMedalhasView): {
                     "display:flex;justify-content:space-between;align-items:center;padding:0.35rem 0.55rem;background:var(--surface-muted);border-radius:4px;",
                 },
                 filhos: [
-                  criarEl("span", { texto: `${TITULOS_MISSOES_SECUNDARIAS[id]} (${id})` }),
+                  criarEl("span", {
+                    texto: `${FabricaMissoesSecundarias.NOMES_CAUSOS[id]} · 🏅 ${TITULOS_MISSOES_SECUNDARIAS[id]}`,
+                  }),
                   criarEl("span", {
                     classe: `badge-pill ${concluidas.has(id) ? "badge-pill--heal" : ""}`,
                     texto: concluidas.has(id) ? "✓ Concluído" : "Não concluído",

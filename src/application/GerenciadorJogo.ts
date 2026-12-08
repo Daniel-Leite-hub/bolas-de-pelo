@@ -13,6 +13,10 @@ import {
   JogadorNaoEncontradoError,
 } from "../domain/exceptions";
 import {
+  obterPetiscoReliquiaPorCodigo,
+  type CodigoPetiscoReliquia,
+} from "../domain/items";
+import {
   CODIGOS_MINIGAMES,
   FabricaMinigames,
   LISTA_MINIGAMES,
@@ -86,6 +90,11 @@ export interface OpcoesCampanhaPorId {
   readonly pularPrologo?: boolean;
 }
 
+export interface OpcoesDesafioPorId {
+  readonly posicoesPorGato?: ReadonlyMap<number, PosicaoFormacao>;
+  readonly reliquiasCodigos?: readonly CodigoPetiscoReliquia[];
+}
+
 export type PresetTimeBMultiplayer = "gangue_beco" | "corte_don_bigode";
 
 export interface OpcoesMultiplayerPorId {
@@ -97,6 +106,10 @@ export interface OpcoesMultiplayerPorId {
   readonly controladoresCustomizados?: ReadonlyMap<number, ControladorGato>;
   readonly estrategiaTimeA?: CodigoEstrategiaIA;
   readonly estrategiaTimeB?: CodigoEstrategiaIA;
+  readonly posicoesTimeA?: ReadonlyMap<number, PosicaoFormacao>;
+  readonly posicoesTimeB?: ReadonlyMap<number, PosicaoFormacao>;
+  readonly reliquiasTimeA?: readonly CodigoPetiscoReliquia[];
+  readonly reliquiasTimeB?: readonly CodigoPetiscoReliquia[];
   readonly vizinhanca?: OpcoesVizinhanca;
 }
 
@@ -175,7 +188,7 @@ export const CATALOGO_TITULOS_OFICIAIS: readonly DefinicaoTituloOficial[] = [
     titulo: TITULOS_MISSOES_SECUNDARIAS[codigo],
     categoria: "causo",
     supremo: false,
-    regra: `Concluir a missão secundária ${codigo} na Campanha.`,
+    regra: `Concluir o causo "${FabricaMissoesSecundarias.NOMES_CAUSOS[codigo]}" na Campanha.`,
   })),
   {
     titulo: META_TITULO_MISSOES,
@@ -505,11 +518,18 @@ export class GerenciadorJogo {
   public iniciarDesafioTatico(
     codigoDesafio: CodigoDesafioTatico,
     idsGatosJogador?: readonly number[],
-    nomeEsquadrao?: string
+    nomeEsquadrao?: string,
+    opcoes: OpcoesDesafioPorId = {}
   ): ModoDesafiosTaticos {
     const gatosJogador =
       idsGatosJogador && idsGatosJogador.length > 0
         ? idsGatosJogador.map((id) => this.clonarGato(this.consultarGato(id)))
+        : undefined;
+    const reliquiasJogador =
+      opcoes.reliquiasCodigos && opcoes.reliquiasCodigos.length > 0
+        ? Array.from(new Set(opcoes.reliquiasCodigos)).map((cod) =>
+            obterPetiscoReliquiaPorCodigo(cod)
+          )
         : undefined;
 
     return new ModoDesafiosTaticos({
@@ -517,6 +537,8 @@ export class GerenciadorJogo {
       geradorAleatorio: this._geradorAleatorio,
       ...(gatosJogador ? { gatosJogador } : {}),
       ...(nomeEsquadrao ? { nomeEsquadrao } : {}),
+      ...(opcoes.posicoesPorGato ? { posicoesPorGato: opcoes.posicoesPorGato } : {}),
+      ...(reliquiasJogador ? { reliquiasJogador } : {}),
     });
   }
 
@@ -533,13 +555,35 @@ export class GerenciadorJogo {
       throw new BatalhaInvalidaError("Selecione gatos para ambos os lados da partida.");
     }
 
-    const gatosA = idsTimeA.map((id) => this.clonarGato(this.consultarGato(id)));
+    const gatosA = idsTimeA.map((id) => {
+      const clone = this.clonarGato(this.consultarGato(id));
+      const pos = opcoes.posicoesTimeA?.get(id);
+      if (pos) clone.posicao = pos;
+      return clone;
+    });
     const presetInfo = opcoes.presetTimeB
       ? this.criarPresetTimeB(opcoes.presetTimeB)
       : null;
     const gatosB = presetInfo
       ? presetInfo.membros
-      : idsTimeB.map((id) => this.clonarGato(this.consultarGato(id)));
+      : idsTimeB.map((id) => {
+          const clone = this.clonarGato(this.consultarGato(id));
+          const pos = opcoes.posicoesTimeB?.get(id);
+          if (pos) clone.posicao = pos;
+          return clone;
+        });
+    const reliquiasA =
+      opcoes.reliquiasTimeA && opcoes.reliquiasTimeA.length > 0
+        ? Array.from(new Set(opcoes.reliquiasTimeA)).map((cod) =>
+            obterPetiscoReliquiaPorCodigo(cod)
+          )
+        : undefined;
+    const reliquiasB =
+      opcoes.reliquiasTimeB && opcoes.reliquiasTimeB.length > 0
+        ? Array.from(new Set(opcoes.reliquiasTimeB)).map((cod) =>
+            obterPetiscoReliquiaPorCodigo(cod)
+          )
+        : undefined;
 
     return new ModoMultiplayer({
       subformato,
@@ -553,6 +597,8 @@ export class GerenciadorJogo {
         : {}),
       ...(opcoes.estrategiaTimeA ? { estrategiaTimeA: opcoes.estrategiaTimeA } : {}),
       ...(opcoes.estrategiaTimeB ? { estrategiaTimeB: opcoes.estrategiaTimeB } : {}),
+      ...(reliquiasA ? { reliquiasA } : {}),
+      ...(reliquiasB ? { reliquiasB } : {}),
       ...(opcoes.vizinhanca ? { vizinhanca: opcoes.vizinhanca } : {}),
     });
   }

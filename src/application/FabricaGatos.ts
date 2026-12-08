@@ -92,7 +92,7 @@ export const JOBS_GATO: Readonly<Record<CodigoJobGato, MetadadosJobGato>> = {
     nomeEspecial: "Emboscada do Telhado",
     custoEspecial: 2,
     resumoMecanica:
-      "Atravessa cobertura com esquiva, crítico (+1 pt Press Turn) e inverte Infantaria ↔ Retaguarda do alvo.",
+      "Atravessa cobertura com esquiva, crítico (+1 pt bônus de ritmo) e inverte Infantaria ↔ Retaguarda do alvo.",
     spriteId: "ninja-telhado",
   },
   cavaleiro_sombrio_beco: {

@@ -142,13 +142,12 @@ export function ehErroDeDominio(erro: unknown): erro is DominioError {
 export function montarPayloadToastErro(erro: unknown): PayloadToast {
   if (ehErroDeDominio(erro)) {
     const cfg = obterConfigToastDominio(erro);
-    const nomeClasse = erro.name || erro.constructor?.name || cfg.classeErro;
     return {
       titulo: erro.titulo || cfg.tituloPadrao,
       mensagem: erro.message,
       icone: cfg.icone,
       variante: cfg.variante,
-      tagPoo: `${nomeClasse} · ${erro.codigo}`,
+      tagPoo: `${cfg.classeErro} · ${erro.codigo}`,
     };
   }
   if (erro instanceof Error) {

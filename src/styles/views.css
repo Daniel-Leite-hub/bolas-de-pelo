@@ -7,6 +7,8 @@
 
 .view-container {
   width: min(1260px, 100%);
+  max-width: 100%;
+  min-width: 0;
   margin: 0 auto;
   padding: 1.15rem 1.25rem 2rem;
   display: flex;
@@ -216,6 +218,21 @@
   background-color: #14121f;
 }
 
+.minigame-overlay-inicio {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.7rem;
+  padding: 1.5rem;
+  background: rgba(14, 10, 22, 0.74);
+  color: #f9f3e8;
+  text-align: center;
+  z-index: 4;
+}
+
 /* Scroll horizontal contínuo com espelhamento alternado (bg-corrida-latas.png) */
 .minigame-scroll-tile {
   position: absolute;
@@ -349,6 +366,38 @@
   max-width: min(460px, calc(100vw - 28px));
 }
 
+.mapa-hud-rodape .badge-pill {
+  background-color: rgba(18, 13, 24, 0.9);
+  color: #fff8eb;
+  border-color: rgba(245, 185, 66, 0.45);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+}
+
+.mapa-hud-rodape .badge-pill--gold {
+  border-color: var(--gold-jrpg-dark-bg);
+  color: #fde68a;
+}
+
+.mapa-hud-rodape .badge-pill--shield {
+  border-color: #60a5fa;
+  color: #dbeafe;
+}
+
+.mapa-hud-rodape .badge-pill--debuff {
+  border-color: #c084fc;
+  color: #f3e8ff;
+}
+
+.mapa-hud-rodape .badge-pill--heal {
+  border-color: #4ade80;
+  color: #dcfce7;
+}
+
+.mapa-hud-rodape .badge-pill--fury {
+  border-color: #fb923c;
+  color: #ffedd5;
+}
+
 .mapa-hud-quarteto {
   display: flex;
   gap: 0.4rem;
@@ -369,6 +418,154 @@
   box-shadow: var(--shadow-elevated);
 }
 
+/* --- Modal Formação 2×2 & Artefatos --- */
+.formacao-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+}
+
+.formacao-arena-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.85rem;
+}
+
+.formacao-coluna {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  padding: 0.7rem;
+  border-radius: var(--radius-janela);
+  border: 2px dashed var(--border-subtle);
+  background-color: var(--surface-muted);
+}
+
+.formacao-coluna--infantaria {
+  border-color: rgba(217, 138, 28, 0.55);
+}
+
+.formacao-slot {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  padding: 0.6rem 0.68rem;
+  cursor: pointer;
+  transition: transform 120ms ease, border-color 120ms ease, box-shadow 120ms ease;
+}
+
+.formacao-slot:hover {
+  border-color: var(--gold-jrpg);
+}
+
+.formacao-slot--selecionado {
+  border-color: var(--gold-jrpg) !important;
+  box-shadow: 0 0 0 2px rgba(245, 185, 66, 0.45);
+  transform: translateY(-1px);
+}
+
+.formacao-slot--destino {
+  border-style: dashed;
+  border-color: var(--gold-jrpg);
+}
+
+.formacao-slot--vazio {
+  min-height: 98px;
+  align-items: center;
+  justify-content: center;
+  border: 2px dashed var(--border-subtle);
+  border-radius: var(--radius-janela);
+  background: rgba(128, 128, 128, 0.08);
+  color: var(--text-secondary);
+}
+
+.formacao-slot__retrato {
+  width: 48px;
+  height: 48px;
+  border-radius: 5px;
+  border: 2px solid var(--border-jrpg);
+  background-color: #1c1626;
+  object-fit: contain;
+  flex-shrink: 0;
+}
+
+.formacao-stats-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+}
+
+.formacao-stat-chip {
+  font-size: 0.66rem;
+  font-weight: 700;
+  padding: 0.08rem 0.32rem;
+  border-radius: 4px;
+  background-color: var(--surface-muted);
+  border: 1px solid var(--border-subtle);
+}
+
+.stat-delta--pos {
+  color: var(--heal);
+}
+
+.stat-delta--neg {
+  color: var(--danger);
+}
+
+.formacao-sinergia {
+  margin-top: auto;
+  padding: 0.35rem 0.5rem;
+  border-radius: 5px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-align: center;
+  background-color: rgba(0, 0, 0, 0.08);
+  color: var(--text-secondary);
+}
+
+.formacao-sinergia--combo {
+  background-color: rgba(245, 185, 66, 0.2);
+  border: 1px solid var(--gold-jrpg);
+  color: var(--gold-jrpg);
+}
+
+.artefatos-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.65rem;
+}
+
+.artefato-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.68rem 0.6rem;
+  transition: border-color 120ms ease, box-shadow 120ms ease, opacity 120ms ease;
+}
+
+.artefato-card--equipado {
+  border-color: var(--gold-jrpg) !important;
+  box-shadow: 0 0 0 2px rgba(245, 185, 66, 0.35);
+}
+
+.artefato-card--bloqueado {
+  opacity: 0.56;
+  filter: grayscale(0.55);
+}
+
+.mapa-hud-quarteto--interativo {
+  cursor: pointer;
+  transition: border-color 120ms ease, transform 120ms ease;
+}
+
+.mapa-hud-quarteto--interativo:hover {
+  border-color: var(--gold-jrpg-dark-bg);
+  transform: translateY(-1px);
+}
+
 /* --- Breakpoint Notebook / Tablet (768px–1279px) --- */
 @media (max-width: 1279px) {
   .barra-global__link {
@@ -378,6 +575,31 @@
 
   .minigames-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .artefatos-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 1180px) {
+  .barra-global {
+    flex-wrap: wrap;
+    row-gap: 0.28rem;
+    padding: 0.32rem 0.65rem;
+  }
+
+  .barra-global__nav {
+    order: 3;
+    flex-basis: 100%;
+    flex-wrap: wrap;
+    justify-content: center;
+    padding-top: 0.15rem;
+    border-top: 1px solid rgba(245, 185, 66, 0.22);
+  }
+
+  .mapa-shell {
+    min-height: calc(100vh - 92px);
   }
 }
 
@@ -406,8 +628,13 @@
 
   .minigames-grid,
   .matriz-selecao,
-  .formacao-2x2 {
+  .formacao-2x2,
+  .formacao-arena-grid {
     grid-template-columns: 1fr;
+  }
+
+  .artefatos-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
   .barra-global {

@@ -4,10 +4,12 @@ import type { CodigoTerreno } from "../../domain/territories/TerrenoCidade";
 import type { LentePercepcao } from "../../domain/types/CombateTypes";
 import { assetResolver } from "../AssetResolver";
 import { criarBotao, criarEl } from "./DomUtils";
+import type { AbaFormacaoArtefatos } from "./ModalFormacaoArtefatos";
 
 export interface OpcoesHudExploracaoMapa {
   readonly onAbrirMapaExpandido: () => void;
   readonly onAbrirTavernaRapida: () => void;
+  readonly onAbrirFormacao: (aba?: AbaFormacaoArtefatos) => void;
   readonly onInteragirProximo: () => void;
 }
 
@@ -32,10 +34,13 @@ export class HudExploracaoMapa {
   private readonly _minimapCtx: CanvasRenderingContext2D | null;
   private readonly _minimapImg: HTMLImageElement;
 
+  private readonly _onAbrirFormacao: (aba?: AbaFormacaoArtefatos) => void;
+
   private _ultimoSetor: CodigoTerreno | null = null;
   private _timerBanner: ReturnType<typeof setTimeout> | null = null;
 
   constructor(opcoes: OpcoesHudExploracaoMapa) {
+    this._onAbrirFormacao = opcoes.onAbrirFormacao;
     this._bannerTitulo = criarEl("div", {
       classe: "font-display",
       attrs: { style: "font-size:0.9rem;color:var(--gold-jrpg-dark-bg);" },
@@ -50,7 +55,16 @@ export class HudExploracaoMapa {
     });
 
     this._quartetoEl = criarEl("div", {
-      classe: "jrpg-panel--hud mapa-hud-quarteto",
+      classe: "jrpg-panel--hud mapa-hud-quarteto mapa-hud-quarteto--interativo",
+      titulo: "Clique para ajustar a Formação 2×2 e equipar Artefatos (atalho: F)",
+      attrs: { role: "button", tabindex: "0", "aria-label": "Abrir Formação e Artefatos" },
+    });
+    this._quartetoEl.addEventListener("click", () => this._onAbrirFormacao("formacao"));
+    this._quartetoEl.addEventListener("keydown", (ev) => {
+      if (ev.key === "Enter" || ev.key === " ") {
+        ev.preventDefault();
+        this._onAbrirFormacao("formacao");
+      }
     });
 
     this._badgesEl = criarEl("div", {
@@ -76,11 +90,20 @@ export class HudExploracaoMapa {
     const btnMapa = criarBotao("🗺️ Mapa (Tab)", "btn btn-secondary btn-sm", () =>
       opcoes.onAbrirMapaExpandido()
     );
-    const btnTaverna = criarBotao("🥛 Taverna", "btn btn-secondary btn-sm", () =>
-      opcoes.onAbrirTavernaRapida(),
-      { titulo: "Abrir atalho informativo ou ir à Taverna da Dona Mimi (R2)" }
+    const btnEquipe = criarBotao(
+      "🛡️ Equipe (F)",
+      "btn btn-secondary btn-sm",
+      () => opcoes.onAbrirFormacao("formacao"),
+      { titulo: "Configurar Formação 2×2, Líder e Artefatos (atalho: F)" }
+    );
+    const btnTaverna = criarBotao(
+      "🥛 Taverna",
+      "btn btn-secondary btn-sm",
+      () => opcoes.onAbrirTavernaRapida(),
+      { titulo: "Abrir a Taverna da Dona Mimi (R2) para trocar gatos" }
     );
     btnMapa.style.fontSize = "0.74rem";
+    btnEquipe.style.fontSize = "0.74rem";
     btnTaverna.style.fontSize = "0.74rem";
 
     this._rodape = criarEl("div", {
@@ -91,7 +114,7 @@ export class HudExploracaoMapa {
         this._objetivoEl,
         criarEl("div", {
           attrs: { style: "display:flex;gap:0.35rem;flex-wrap:wrap;" },
-          filhos: [btnMapa, btnTaverna],
+          filhos: [btnMapa, btnEquipe, btnTaverna],
         }),
       ],
     });
@@ -178,9 +201,10 @@ export class HudExploracaoMapa {
       });
       fill.style.width = `${pct}%`;
 
+      const iconeLinha = gato.posicao === "infantaria" ? "🛡️" : "🏹";
       this._quartetoEl.appendChild(
         criarEl("div", {
-          titulo: `${gato.nome} — ${gato.vida}/${gato.vidaMaxima} HP (${gato.classeNome})`,
+          titulo: `${gato.nome} — ${gato.vida}/${gato.vidaMaxima} HP · ${gato.posicao === "infantaria" ? "Infantaria" : "Retaguarda"} (${gato.classeNome})`,
           attrs: { style: "width:46px;display:flex;flex-direction:column;align-items:center;gap:2px;" },
           filhos: [
             img,
@@ -191,8 +215,8 @@ export class HudExploracaoMapa {
             }),
             criarEl("span", {
               classe: "font-mono tabular-nums",
-              texto: `${gato.vida}`,
-              attrs: { style: "font-size:0.62rem;color:#f8f3e8;" },
+              texto: `${iconeLinha}${gato.vida}`,
+              attrs: { style: "font-size:0.6rem;color:#f8f3e8;" },
             }),
           ],
         })
@@ -214,14 +238,14 @@ export class HudExploracaoMapa {
         texto: `📜 Causos ${causos}/5`,
       })
     );
-    if (campanha.reliquiasAdquiridas.length > 0) {
-      this._badgesEl.appendChild(
-        criarEl("span", {
-          classe: "badge-pill badge-pill--debuff",
-          texto: `🍖 ${campanha.reliquiasAdquiridas.length} Relíquia(s)`,
-        })
-      );
-    }
+    const btnArtefatos = criarBotao(
+      `🍖 Artefatos ${campanha.reliquiasEquipadas.length}/${campanha.reliquiasAdquiridas.length}`,
+      `badge-pill ${campanha.reliquiasEquipadas.length > 0 ? "badge-pill--debuff" : ""}`,
+      () => this._onAbrirFormacao("artefatos"),
+      { titulo: "Clique para equipar ou desequipar artefatos do esquadrão" }
+    );
+    btnArtefatos.style.cursor = "pointer";
+    this._badgesEl.appendChild(btnArtefatos);
     if (campanha.missoes.treguaChronoAtiva) {
       this._badgesEl.appendChild(
         criarEl("span", {

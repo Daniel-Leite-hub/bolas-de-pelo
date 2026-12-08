@@ -1,6 +1,10 @@
 import { describe, expect, it, vi } from "vitest";
 import manifestJson from "../public/assets/manifest.json";
-import { CATALOGO_MINIGAMES, type CodigoMinigame } from "../src/domain/minigames";
+import {
+  CATALOGO_MINIGAMES,
+  SerenataTelhadoMinigame,
+  type CodigoMinigame,
+} from "../src/domain/minigames";
 import { CATALOGO_NPCS, type CodigoNpc } from "../src/domain/narrative";
 import type { EventoCombate } from "../src/domain/types/CombateTypes";
 import { AssetResolver } from "../src/ui/AssetResolver";
@@ -15,6 +19,7 @@ import {
   DEBOUNCE_BLIP_MS,
   DEBOUNCE_SFX_MS,
   MAPA_VOZES_NPC,
+  obterNotaMiadoSerenata,
   PASSOS_POR_COMPASSO,
   PERFIS_VOZ_RECEITA,
   resolverBgmPorClimaMinigame,
@@ -153,11 +158,23 @@ describe("CatalogoAudio — 11 BGMs, 58 SFX e 19 perfis vocais", () => {
       expect(p.canais.harmonia.passos).toHaveLength(esperado);
       expect(p.canais.baixo.passos).toHaveLength(esperado);
       expect(p.canais.percussao.passos).toHaveLength(esperado);
+      if (p.canais.melodia.duracoesPassos) {
+        expect(p.canais.melodia.duracoesPassos).toHaveLength(esperado);
+      }
+      if (p.canais.harmonia.duracoesPassos) {
+        expect(p.canais.harmonia.duracoesPassos).toHaveLength(esperado);
+      }
+      if (p.canais.baixo.duracoesPassos) {
+        expect(p.canais.baixo.duracoesPassos).toHaveLength(esperado);
+      }
       if (p.modulacaoPeriodo) {
         expect(p.modulacaoPeriodo.harmoniaNoitePassos).toHaveLength(esperado);
       }
       if (p.camadaEspecial?.padraoExtra) {
         expect(p.camadaEspecial.padraoExtra).toHaveLength(esperado);
+      }
+      if (p.camadaEspecial?.duracoesExtra) {
+        expect(p.camadaEspecial.duracoesExtra).toHaveLength(esperado);
       }
       if (p.camadaEspecial?.percussaoExtra) {
         expect(p.camadaEspecial.percussaoExtra).toHaveLength(esperado);
@@ -176,6 +193,21 @@ describe("CatalogoAudio — 11 BGMs, 58 SFX e 19 perfis vocais", () => {
     // Apenas bgm_batalha_comum modula Dia/Noite; bgm_mapa_bairro NÃO modula
     expect(CATALOGO_BGM.bgm_batalha_comum.modulacaoPeriodo).toBeDefined();
     expect(CATALOGO_BGM.bgm_mapa_bairro.modulacaoPeriodo).toBeUndefined();
+
+    // Serenata do Telhado: balada inspirada em Baka Mitai em voz de gatos cravada nas 26 notas
+    const serenata = CATALOGO_BGM.bgm_serenata_telhado;
+    expect(serenata.canais.melodia.timbre).toBe("miado_gato");
+    expect(serenata.canais.harmonia.timbre).toBe("piano_eletrico");
+    expect(serenata.canais.baixo.timbre).toBe("baixo_quente");
+    expect(serenata.camadaEspecial?.timbreExtra).toBe("coro_gatos");
+    const msPorPasso = (60 / serenata.bpmBase / 4) * 1000;
+    for (const nota of SerenataTelhadoMinigame.obterPartitura()) {
+      const passo = Math.round(nota.tempoAlvoMs / msPorPasso);
+      expect(serenata.canais.melodia.passos[passo]).not.toBeNull();
+      expect(serenata.canais.melodia.duracoesPassos?.[passo]).toBeGreaterThanOrEqual(2);
+    }
+    expect(obterNotaMiadoSerenata(0, 0)).toBeGreaterThan(obterNotaMiadoSerenata(0, 1));
+    expect(obterNotaMiadoSerenata(17_000, 2)).toBeGreaterThanOrEqual(71);
   });
 
   it("mapeia 1:1 os 6 climas de manifest.json['minigames']['stageLayouts'] e exige camadaEspecial em todos", () => {
@@ -267,6 +299,16 @@ describe("AudioService & AudioServiceNulo — execução em Node/mock", () => {
     expect(audio.obterEstado().camadaEspecialAtiva).toBe(true);
     expect(mock.filtros[0]?.frequency.value).toBe(1400);
 
+    // Serenata em voz de gatos (com reiniciar + camada especial coro_gatos + miado interativo)
+    expect(() => {
+      audio.tocarBgm("bgm_serenata_telhado", { imediato: true, reiniciar: true });
+      audio.definirCamadaEspecial(true);
+      audio.tocarBgm("bgm_serenata_telhado", { imediato: true, reiniciar: true });
+    }).not.toThrow();
+    expect(audio.tocarMiadoSerenata(76, "uivo", true)).toBe(true);
+    expect(audio.tocarMiadoSerenata(60, "desafinado", false)).toBe(true);
+    audio.definirCamadaEspecial(false);
+
     // Acorde suspenso -> corte seco
     audio.tocarBgm("bgm_chefe_fase2", { imediato: true });
     audio.pararBgm("acorde_suspenso");
@@ -325,8 +367,11 @@ describe("AudioService & AudioServiceNulo — execução em Node/mock", () => {
     expect(nulo.sfxRegistrados).toEqual(["sfx_combo_cutin"]);
     nulo.tocarBlipNpc("npc_chrono", "feliz");
     expect(nulo.blipsRegistrados).toHaveLength(1);
+    expect(nulo.tocarMiadoSerenata(79, "agudo", true)).toBe(true);
+    expect(nulo.miadosRegistrados).toEqual([{ notaMidi: 79, estilo: "agudo", perfeito: true }]);
     nulo.alternarMudo();
     expect(nulo.tocarSfx("sfx_ui_confirmar")).toBe(false);
+    expect(nulo.tocarMiadoSerenata(71, "uivo", false)).toBe(false);
   });
 });
 

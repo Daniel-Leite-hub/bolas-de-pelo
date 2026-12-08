@@ -7,7 +7,7 @@ import {
 import type { LentePercepcao } from "../../domain/types/CombateTypes";
 import { assetResolver } from "../AssetResolver";
 import type { IControladorAudio } from "../audio/AudioTypes";
-import { criarBotao, criarEl, criarIconePixel } from "../components/DomUtils";
+import { criarBotao, criarEl, criarIconePixel, obterNomeTerreno } from "../components/DomUtils";
 
 export interface OpcoesMinigamesHubView {
   readonly jogo: GerenciadorJogo;
@@ -75,7 +75,7 @@ export function criarMinigamesHubView(opcoes: OpcoesMinigamesHubView): {
                     filhos: [
                       criarEl("span", {
                         classe: "badge-pill badge-pill--shield",
-                        texto: def.inspiracaoYakuza,
+                        texto: `📍 ${obterNomeTerreno(def.terreno, lente)}`,
                       }),
                       criarEl("h2", {
                         classe: "font-display",

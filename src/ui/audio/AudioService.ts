@@ -9,6 +9,7 @@ import type {
   CodigoBgm,
   CodigoSfx,
   EstadoAudioSnapshot,
+  EstiloMiadoSerenata,
   IControladorAudio,
   ModoDuckingBgm,
   ModoParadaBgm,
@@ -158,6 +159,7 @@ export class AudioService implements IControladorAudio {
     }
 
     const imediato = Boolean(opcoes.imediato);
+    const reiniciar = Boolean(opcoes.reiniciar);
     this._acordeSuspensoAtivo = false;
 
     if (!this._desbloqueado || !this._sequenciador) {
@@ -169,7 +171,7 @@ export class AudioService implements IControladorAudio {
 
     this._bgmPendente = null;
     this._bgmPendenteImediato = false;
-    this.iniciarBgmNoSequenciador(id, imediato);
+    this.iniciarBgmNoSequenciador(id, imediato, reiniciar);
   }
 
   public pararBgm(modo: ModoParadaBgm = "fade"): void {
@@ -243,6 +245,20 @@ export class AudioService implements IControladorAudio {
     }
     this.tocarSfx(escolhido, { velocidade: "instantaneo" });
     return escolhido;
+  }
+
+  public tocarMiadoSerenata(
+    notaMidi: number,
+    estilo: EstiloMiadoSerenata,
+    perfeito: boolean = false
+  ): boolean {
+    if (this._destruido || this._mudo || this._suspensoPorAba) {
+      return false;
+    }
+    if (!this._desbloqueado || !this._sintetizador) {
+      return false;
+    }
+    return this._sintetizador.tocarMiadoSerenata(notaMidi, estilo, perfeito);
   }
 
   public tocarBlipNpc(npcId?: CodigoNpc, expressao?: ExpressaoRetrato): boolean {
@@ -385,12 +401,16 @@ export class AudioService implements IControladorAudio {
     this._sequenciador.definirCamadaEspecial(this._camadaEspecialAtiva);
   }
 
-  private iniciarBgmNoSequenciador(id: CodigoBgm, imediato: boolean): void {
+  private iniciarBgmNoSequenciador(
+    id: CodigoBgm,
+    imediato: boolean,
+    reiniciar: boolean = false
+  ): void {
     if (!this._sequenciador) {
       return;
     }
     this._bgmAtual = id;
-    this._sequenciador.tocar(id, imediato);
+    this._sequenciador.tocar(id, imediato, reiniciar);
     this._sequenciador.definirHoraDaRacao(this._horaDaRacaoAtiva);
     this._sequenciador.definirCamadaEspecial(this._camadaEspecialAtiva);
     this._sequenciador.definirPeriodo(this._periodo);

@@ -65,7 +65,7 @@ export class CavaleiroSombrioDoBeco extends Gato {
   }
 
   public get descricaoHabilidadeEspecial(): string {
-    return "Paródia do Dark Knight/Berserker: fica até +55% mais forte ao perder vida, drena vida em todo ataque e crava Arranhado (10 de sangramento direto ignorando defesa)!";
+    return "Fica até +55% mais forte ao perder vida, drena vida em todo ataque e crava Arranhado (10 de sangramento direto ignorando defesa)!";
   }
 
   public get custoPontosEspecial(): number {

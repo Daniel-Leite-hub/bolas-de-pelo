@@ -17,7 +17,8 @@ import {
 } from "../../domain/minigames";
 import type { LentePercepcao } from "../../domain/types/CombateTypes";
 import { assetResolver, type ChaveMinigameProp } from "../AssetResolver";
-import type { IControladorAudio } from "../audio/AudioTypes";
+import type { EstiloMiadoSerenata, IControladorAudio } from "../audio/AudioTypes";
+import { obterNotaMiadoSerenata } from "../audio/CatalogoAudio";
 import {
   criarBotao,
   criarEl,
@@ -68,6 +69,7 @@ export class MinigameStageView {
   private readonly _hudRankWrap: HTMLElement;
   private readonly _feedbackEl: HTMLElement;
   private readonly _overlayInicio: HTMLElement;
+  private readonly _overlayTitulo: HTMLElement;
   private readonly _btnLente: HTMLButtonElement;
   private readonly _vinhetaSerenata: HTMLImageElement;
 
@@ -196,24 +198,22 @@ export class MinigameStageView {
     const btnIniciar = criarBotao("▶ COMEÇAR MINIGAME!", "btn btn-primary btn-lg", () =>
       this.iniciarPartida()
     );
+    this._overlayTitulo = criarEl("h2", {
+      classe: "font-display",
+      texto:
+        this._opcoes.obterLente() === "felina"
+          ? this._definicao.nomeFelino
+          : this._definicao.nomeHumano,
+      attrs: { style: "font-size:1.35rem;color:#fff3c4;" },
+    });
     this._overlayInicio = criarEl("div", {
-      attrs: {
-        style:
-          "position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0.7rem;padding:1.5rem;background:rgba(14,10,22,0.74);color:#f9f3e8;text-align:center;",
-      },
+      classe: "minigame-overlay-inicio",
       filhos: [
         criarEl("div", {
           classe: "badge-pill badge-pill--gold",
-          texto: `Inspiração: ${this._definicao.inspiracaoYakuza}`,
+          texto: this._definicao.generoMecanico,
         }),
-        criarEl("h2", {
-          classe: "font-display",
-          texto:
-            this._opcoes.obterLente() === "felina"
-              ? this._definicao.nomeFelino
-              : this._definicao.nomeHumano,
-          attrs: { style: "font-size:1.35rem;color:#fff3c4;" },
-        }),
+        this._overlayTitulo,
         criarEl("p", {
           texto: `Protagonista: ${this._opcoes.protagonista.nome} (${this._opcoes.protagonista.classeNome})`,
           attrs: { style: "font-size:0.88rem;color:#fde68a;" },
@@ -316,8 +316,15 @@ export class MinigameStageView {
     if (this._instancia.status !== "aguardando") {
       return;
     }
+    if (document.activeElement instanceof HTMLElement && this._overlayInicio.contains(document.activeElement)) {
+      document.activeElement.blur();
+    }
     this._overlayInicio.hidden = true;
     this._opcoes.audio.desbloquearComGesto();
+    // Na Serenata do Telhado, reinicia a balada felina no compasso 1 para cravar nas 26 notas (32.0s)
+    if (this._opcoes.minigameId === "mini_serenata_telhado") {
+      this._opcoes.audio.tocarBgm("bgm_serenata_telhado", { imediato: true, reiniciar: true });
+    }
     const eventos = this._instancia.iniciar();
     this.processarEventos(eventos);
     this.atualizarHud(this._instancia.obterEstado());
@@ -328,14 +335,44 @@ export class MinigameStageView {
       return;
     }
     const eventos = this._instancia.processarComando(cmd);
-    this.processarEventos(eventos);
+    const faixaSerenata: 0 | 1 | 2 | null =
+      this._opcoes.minigameId === "mini_serenata_telhado"
+        ? cmd === "faixa_0"
+          ? 0
+          : cmd === "faixa_1"
+            ? 1
+            : cmd === "faixa_2"
+              ? 2
+              : null
+        : null;
+    this.processarEventos(eventos, faixaSerenata);
     this.verificarConclusao();
   }
 
-  private processarEventos(eventos: readonly EventoMinigame[]): void {
+  private processarEventos(
+    eventos: readonly EventoMinigame[],
+    faixaSerenata: 0 | 1 | 2 | null = null
+  ): void {
     const lente = this._opcoes.obterLente();
+    const tempoSerenataMs =
+      faixaSerenata !== null ? this._instancia.obterEstado().tempoDecorridoMs : 0;
+
     for (const ev of eventos) {
-      if (ehCodigoSfxValido(ev.sfxId)) {
+      if (faixaSerenata !== null) {
+        const estiloBase: EstiloMiadoSerenata =
+          faixaSerenata === 0 ? "agudo" : faixaSerenata === 1 ? "grave" : "uivo";
+        const notaMidi = obterNotaMiadoSerenata(tempoSerenataMs, faixaSerenata);
+        if (ev.tipo === "acerto_perfeito" || ev.tipo === "acerto_bom") {
+          this._opcoes.audio.tocarMiadoSerenata(notaMidi, estiloBase, ev.tipo === "acerto_perfeito");
+        } else if (ev.tipo === "erro") {
+          this._opcoes.audio.tocarMiadoSerenata(notaMidi, "desafinado", false);
+          if (ehCodigoSfxValido(ev.sfxId)) {
+            this._opcoes.audio.tocarSfx(ev.sfxId);
+          }
+        } else if (ehCodigoSfxValido(ev.sfxId)) {
+          this._opcoes.audio.tocarSfx(ev.sfxId);
+        }
+      } else if (ehCodigoSfxValido(ev.sfxId)) {
         this._opcoes.audio.tocarSfx(ev.sfxId);
       }
       this._feedbackEl.textContent = lente === "felina" ? ev.mensagemFelina : ev.mensagemHumana;
@@ -368,8 +405,9 @@ export class MinigameStageView {
 
   private atualizarTextosLente(): void {
     const lente = this._opcoes.obterLente();
-    this._hudTitulo.textContent =
-      lente === "felina" ? this._definicao.nomeFelino : this._definicao.nomeHumano;
+    const titulo = lente === "felina" ? this._definicao.nomeFelino : this._definicao.nomeHumano;
+    this._hudTitulo.textContent = titulo;
+    this._overlayTitulo.textContent = titulo;
     this._btnLente.textContent = lente === "felina" ? "✨ Felina" : "🏠 Humana";
   }
 
