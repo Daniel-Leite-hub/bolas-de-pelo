@@ -27,13 +27,13 @@ O design do jogo segue os pilares de **Masahiro Sakurai** (*Risk & Reward*, *Pus
 ### Arquitetura e Princípios de POO
 - **Separação rigorosa em camadas:**
   - `src/domain/`: regras de negócio puras (**zero DOM, zero Audio, zero Tauri**) — entidades, efeitos, formação, combos, territórios, narrativa, mapa top-down, minigames, missões e modos de batalha.
-  - `src/application/`: orquestração (`GerenciadorJogo`), fábrica (`FabricaGatos`), persistência versionada (`PersistenciaService`) e porta hexagonal de multiplayer (`CanalPartida` / `CanalLocal`).
-  - `src/ui/`: interface Web tipada sem `innerHTML` e sem `alert()`/`confirm()`/`prompt()`, zero `instanceof` em `src/ui/battle/` e `src/ui/vfx/`, motor VFX Canvas (`18` spritesheets RGBA) e áudio 100% procedural Web Audio API (`11` BGMs, `58` SFX, `19` perfis de voz).
+  - `src/application/`: orquestração (`GerenciadorJogo`, `ControladorProgressoJogo`), fábrica (`FabricaGatos`), persistência versionada (`PersistenciaService`) e porta hexagonal de multiplayer (`CanalPartida` / `CanalLocal`) — **zero `instanceof` em `src/domain/` e `src/application/`**.
+  - `src/ui/`: interface Web tipada sem `innerHTML` e sem `alert()`/`confirm()`/`prompt()`, code-splitting por view via `dynamic import()`, zero `instanceof` em `src/ui/battle/` e `src/ui/vfx/`, motor VFX Canvas (`18` spritesheets RGBA) e áudio 100% procedural Web Audio API (`11` BGMs, `58` SFX, `19` perfis de voz).
   - `src-tauri/`: casca desktop **Tauri v2 + WebView2** completamente isolada fora de `src/` (`ADR-018`).
 - **Encapsulamento estrito:** todos os atributos privados seguem `_nomeAtributo`; **não existe `set vida` público** (alterações ocorrem apenas via `receberDano()`, `recuperarVida()`, `descansarEntreAtos()` e `definirBonusReliquias()` com proteção contra *drift* de atributos e cura gratuita).
 - **Composição × Herança + Padrões de Projeto:**
   - **Composição (`RacaGato`):** 6 raças definem os 7 atributos iniciais + **Peculiaridade Racial** (1 bônus real + 1 fraqueza cômica) + lista blindada de classes permitidas.
-  - **Herança & Polimorfismo:** `Gato` (6 Jobs + `GatoChefe`), `EfeitoStatus` (4 status), `TerrenoCidade` (5 terrenos), `ElementoCenario` (4 elementos), `ModoBatalha` (5 modos), `EstrategiaIA` (3 IAs), `MinigameBairro` (6 minigames), `ObjetivoMissao` (3 objetivos) e `DominioError` (7 exceções).
+  - **Herança & Polimorfismo:** `Gato` (6 Jobs + `GatoChefe`), `EfeitoStatus` (4 status), `TerrenoCidade` (5 terrenos), `ElementoCenario` (4 elementos), `ModoBatalha` (5 modos), `EstrategiaIA` (3 IAs), `MinigameBairro` (6 minigames), `ObjetivoMissao` (3 objetivos) e `DominioError` (8 exceções).
   - **State Pattern:** `CicloDiaNoite` (`EstadoDia` ↔ `EstadoNoite`).
   - **Template Method:** `ElementoCenario` e `MinigameBairro`.
   - **Strategy Pattern:** `EstrategiaIA` (`IAAgressiva`, `IATatica`, `IASuporte`) com previsão sabotável.
@@ -57,7 +57,7 @@ O design do jogo segue os pilares de **Masahiro Sakurai** (*Risk & Reward*, *Pus
 - [x] **Fase 3:** Formação `2×2` (`Esquadrao`), Ciclo `Dia ↔ Noite`, 4 `ElementoCenario`, 5 `TerrenoCidade`, 6 `PetiscoReliquia`, `EstrategiaIA`, **Pulo em Bando**, **Hora da Ração**, 4 modos base, `GerenciadorJogo`, `PersistenciaService`, `CanalPartida` e **matriz blindada de 13 combinações Raça × Classe** (`CombinacaoRacaClasseError`).
 - [x] **Ondas 1–3.5 (Planejamento & Arte):** `15/15` módulos planejados e **`180/180` PNGs pixel art 32-bit otimizados sem perdas (`40,16 MB` — `manifest.json` SHA-256 `ba4684aff7c4147f...`)**.
 - [x] **Fase 4 (Implementação Completa):** Narrativa (`19` NPCs + `6` combos duplos nomeados), Mapa-Múndi top-down `2560×1440` (`23` POIs, filinha `1→4`), **6 Minigames**, **5 Missões Secundárias**, fonte local `Silkscreen .woff2`, áudio procedural Web Audio (`11` BGMs, `58` SFX), motor VFX Canvas (`18` spritesheets), interface Web completa e empacotamento **Windows 11 Desktop (Tauri v2)**.
-- [x] **Fase 5 (QA E2E, Polimento & Entrega `v1.0.0`):** Fix global `[hidden]`, balada felina por 3 formantes paralelos na *Serenata do Telhado*, limpeza de referências externas visíveis na UI, **Menu Formação 2×2 & Artefatos** em Campanha/Desafios/Multiplayer, toasts POO com nomes de classe não minificados, responsividade `1280×720` e `960×600` verificada em E2E ao vivo (`0` erros de console/rede), **94 testes em 15 suítes** e release `v1.0.0`.
+- [x] **Fase 5 (QA E2E, Polimento & Entrega `v1.0.0`):** Fix global `[hidden]`, balada felina por 3 formantes paralelos na *Serenata do Telhado*, limpeza de referências externas visíveis na UI, **Menu Formação 2×2 & Artefatos** em Campanha/Desafios/Multiplayer, toasts POO com nomes de classe não minificados, responsividade `1280×720` e `960×600` verificada em E2E ao vivo (`0` erros de console/rede), eliminação total de `instanceof` no domínio/aplicação, `ValidacaoDominioError`, subcontroladores coesos, code-splitting por view (`vite build` sem alertas de chunk > 500 kB) e **96 testes em 15 suítes**.
 
 ### 3.1. As 6 Raças (`RacaGato` — 7 Atributos e 13 Combinações Blindadas)
 Das 36 combinações possíveis (`6 × 6`), exatamente **13 são permitidas** no domínio; as **23 proibidas** lançam `CombinacaoRacaClasseError` (testável na própria matriz clicando nos cadeados 🔒 em *Meus Gatos*):
@@ -89,7 +89,7 @@ Das 36 combinações possíveis (`6 × 6`), exatamente **13 são permitidas** no
 4. **Multiplayer Local (`ModoMultiplayer` + `CanalLocal` — `ADR-017`):** *Solo 1v1 (PvP)*, *Gangues 2×2 (PvP)*, *Co-op 2–4P vs IA* e *IA vs IA (Táticas)*, presets `Gangue do Beco` e `Corte Don Bigode`, **Formação & Artefatos** por equipe e **Vizinhança Interativa** (opt-in, Rodada 2+, cooldown 2 rodadas, limite 3/3, sem repetição consecutiva). *Adaptador online remoto sobre `CanalPartida` reservado para `v1.1+`.*
 5. **6 Minigames do Bairro (`src/domain/minigames/`):** *Corrida das Latas*, *Templo do Ferro do Mestre Malhado*, *Vigília da Soneca*, *Rebatida de Beco*, *Serenata do Telhado* (`32s`, 26 notas com síntese vocal felina) e *Pesca no Córrego de 20 cm* — jogáveis no Hub (`3×2`) ou na Campanha (gerando `BonusPreLuta` em slot único).
 6. **Menu Formação 2×2 & Artefatos (`ModalFormacaoArtefatos`):** reorganiza `Infantaria ↔ Retaguarda` por clique, define **👑 Líder** da filinha, mostra preview de **6 Combos Duplos** / **Pulo em Bando** e equipa/desequipa as 6 `PetiscoReliquia` com deltas ao vivo.
-7. **7 Exceções Personalizadas (`DominioError`):** `JogadorDuplicadoError`, `JogadorNaoEncontradoError`, `JogadorDerrotadoError`, `EnergiaInsuficienteError`, `BatalhaInvalidaError`, `AlvoInvalidoError` e `CombinacaoRacaClasseError` — exibidas via `ToastService` com nome de classe preservado mesmo após minificação.
+7. **8 Exceções Personalizadas (`DominioError`):** `JogadorDuplicadoError`, `JogadorNaoEncontradoError`, `JogadorDerrotadoError`, `EnergiaInsuficienteError`, `BatalhaInvalidaError`, `ValidacaoDominioError`, `AlvoInvalidoError` e `CombinacaoRacaClasseError` — exibidas via `ToastService` (`8/8`) com nome de classe preservado mesmo após minificação.
 
 ---
 
@@ -117,6 +117,7 @@ classDiagram
     DominioError <|-- JogadorDerrotadoError
     DominioError <|-- EnergiaInsuficienteError
     DominioError <|-- BatalhaInvalidaError
+    DominioError <|-- ValidacaoDominioError
     DominioError <|-- AlvoInvalidoError
     DominioError <|-- CombinacaoRacaClasseError
 
@@ -148,11 +149,14 @@ classDiagram
         -_vida: number
         -_pontosHabilidade: number
         -_posicao: PosicaoFormacao
+        -_npcId: CodigoNpc
         +atacar(adversario: Gato)
         +definirBonusReliquias(lista)
         +criarSnapshotTreino()
         +restaurarSnapshotTreino(snap)
         +reagirAoSusto(origem: string)
+        +selecionarAlvoPreferencialEspecial(alvos)
+        +consumirEventoPosDano()
         +usarHabilidadeEspecial(alvo: Gato)*
     }
     Gato --> "1" RacaGato
@@ -205,6 +209,8 @@ classDiagram
         +obterPrevisaoTimeline(qtd)
         +proximoReposicionarEhGratis(lado)
     }
+    ModoBatalha *-- "1" ResolvedorAcoesBatalha
+    ModoBatalha *-- "1" AnalisadorLenteHumana
     ModoBatalha --> "2" Esquadrao
     ModoBatalha --> "1" TerrenoCidade
     ModoBatalha --> "0..*" EstrategiaIA
@@ -217,9 +223,10 @@ classDiagram
 
     class MinigameBairro {
         <<abstract>>
-        +avancar(deltaMs)
-        +processarAcao(acao)*
-        +finalizar()
+        +iniciar()
+        +avancarTempo(deltaMs)
+        +processarComando(comando)
+        +obterResultado()
     }
     MinigameBairro <|-- CorridaLatasMinigame
     MinigameBairro <|-- TreinoMalhadoMinigame
@@ -230,7 +237,7 @@ classDiagram
 
     class ObjetivoMissao {
         <<abstract>>
-        +registrarEvento(evento)*
+        +avaliarEvento(evento)*
     }
     ObjetivoMissao <|-- ObjetivoMinigame
     ObjetivoMissao <|-- ObjetivoCombateTatico
@@ -240,7 +247,9 @@ classDiagram
 
     class ModoCampanhaCidade {
         -_esquadraoJogador: Esquadrao
-        -_reliquiasAdquiridas: PetiscoReliquia[]
+        -_reliquias: GerenciadorReliquiasCampanha
+        -_bonusPreLuta: ControladorBonusPreLuta
+        -_controladorMissoes: ControladorMissoesCampanha
         +escolherReliquia(codigo)
         +alternarReliquiaEquipada(codigo)
         +definirLiderEsquadrao(id)
@@ -248,11 +257,15 @@ classDiagram
     }
     ModoCampanhaCidade *-- "1" ExploracaoBairro
     ModoCampanhaCidade *-- "1" GerenciadorMissoes
+    ModoCampanhaCidade *-- "1" GerenciadorReliquiasCampanha
+    ModoCampanhaCidade *-- "1" ControladorBonusPreLuta
+    ModoCampanhaCidade *-- "1" ControladorMissoesCampanha
     ExploracaoBairro --> "1" PlantaBairro
 
     class GerenciadorJogo {
         -_gatos: Map
         -_persistencia: PersistenciaService
+        -_progresso: ControladorProgressoJogo
         +cadastrarGato(dados)
         +atualizarGato(id, dados)
         +obterTitulosDesbloqueados()
@@ -261,6 +274,7 @@ classDiagram
         +iniciarMultiplayer(sub, idsA, idsB, opcoes?)
     }
     CanalPartida <|.. CanalLocal
+    GerenciadorJogo *-- "1" ControladorProgressoJogo
     GerenciadorJogo --> "1" PersistenciaService
     GerenciadorJogo ..> ModoBatalha
     GerenciadorJogo ..> ModoCampanhaCidade
@@ -324,28 +338,28 @@ npm run desktop:build -- --bundles nsis
 npm run assets:check
 ```
 
-### Testes automatizados (**94 testes em 15 suítes — Vitest**)
+### Testes automatizados (**96 testes em 15 suítes — Vitest**)
 ```bash
 npm test
 ```
 
 | Suíte (`tests/`) | Testes | Cobertura Principal |
 | :--- | :---: | :--- |
-| `excecoes.test.ts` | 6 | Herança, encapsulamento e captura polimórfica das 7 exceções `DominioError` |
+| `excecoes.test.ts` | 7 | Herança, encapsulamento e captura polimórfica das 8 exceções `DominioError` (incl. `ValidacaoDominioError`) |
 | `gato-e-status.test.ts` | 6 | 6 raças, peculiaridades, Defesa `0,35×`, Pontos de Garra, `reagirAoSusto`, status |
 | `classes-base-evoluidas.test.ts` | 3 | `GuerreiroDaLuzDePoste` e `MagoNegroDeCaldeirao` |
 | `classes-novas-e-chefe.test.ts` | 6 | `NinjaDoTelhado`, `CavaleiroSombrioDoBeco`, `SacerdoteDoSache`, `FortalezaDeLata`, `GatoChefe` |
 | `formacao-ciclo-terrenos.test.ts` | 5 | `Esquadrao` `2×2`, `CicloDiaNoite`, 4 elementos e 5 terrenos (incl. Chrono) |
 | `formacao-e-artefatos.test.ts` | 4 | Recálculo reversível anti-exploit em `Gato`, formação fora de combate, Campanha/Desafios/Multiplayer |
 | `modos-e-ia.test.ts` | 8 | Relíquias, IA tática, *Pulo em Bando*, *Hora da Ração*, 4 modos e Vizinhança |
-| `upgrades-dominio-4-1.test.ts` | 6 | Narrativa (`19` NPCs), `CatalogoCombos`, getters polimórficos e Trégua de Chrono |
+| `upgrades-dominio-4-1.test.ts` | 7 | Narrativa (`19` NPCs), `CatalogoCombos`, `npcId` no domínio, ganchos polimórficos de IA/pós-dano e Trégua de Chrono |
 | `mapa-bairro.test.ts` | 5 | `PlantaBairro` (`23` POIs, barreiras) e `ExploracaoBairro` (filinha 4 vias, AABB, Viagem Rápida) |
 | `minigames.test.ts` | 8 | `MinigameBairro` + 6 subclasses, Ranks `B/A/S` e invariante zero-atropelamento |
 | `missoes-e-campanha-dq3.test.ts` | 7 | Prólogo, Taverna sem duplicar relíquias, 5 Causos, *Fuga pra Varanda* e Epílogo |
 | `gerenciador-e-persistencia.test.ts` | 8 | Matriz `6×6` (`13` válidas / `23` bloqueadas), persistência `v1`, `16/16` títulos oficiais |
 | `asset-resolver-e-arena-layout.test.ts` | 8 | `AssetResolver` (`180/180` PNGs com `BASE_URL`) e `ArenaLayoutConfig` |
 | `audio-e-vfx.test.ts` | 11 | `11` BGMs (incl. balada felina `26/26` notas), `58` SFX, `19` vozes e `SequenciadorCombate` |
-| `toast-service.test.ts` | 3 | Mapeamento exaustivo `7/7` de `DominioError` no `ToastService` |
+| `toast-service.test.ts` | 3 | Mapeamento exaustivo `8/8` de `DominioError` no `ToastService` |
 
 ### Publicação Web (GitHub Pages)
 - **URL ao vivo:** https://daniel-leite-hub.github.io/bolas-de-pelo/
