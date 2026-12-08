@@ -10,7 +10,8 @@ import {
   SacerdoteDoSache,
   type CodigoRacaGato,
 } from "../domain/entities";
-import { BatalhaInvalidaError } from "../domain/exceptions";
+import { ValidacaoDominioError } from "../domain/exceptions";
+import type { CodigoNpc } from "../domain/narrative/DialogoTypes";
 import type {
   AlcanceAtaque,
   CodigoJobGato,
@@ -49,6 +50,7 @@ export interface DadosCadastroGato {
   readonly codigoJob: CodigoJobGato;
   readonly apelidoGangue?: string;
   readonly posicaoInicial?: PosicaoFormacao;
+  readonly npcId?: CodigoNpc;
 }
 
 export interface DadosGatoPersistido extends DadosCadastroGato {
@@ -170,12 +172,12 @@ export function criarGato(
   geradorAleatorio?: GeradorAleatorio
 ): Gato {
   if (!Number.isInteger(dados.id) || dados.id <= 0) {
-    throw new BatalhaInvalidaError("O ID do gato deve ser um número inteiro positivo.");
+    throw new ValidacaoDominioError("O ID do gato deve ser um número inteiro positivo.");
   }
 
   const nomeLimpo = dados.nome.trim();
   if (nomeLimpo.length === 0) {
-    throw new BatalhaInvalidaError("O nome do gato não pode estar vazio.");
+    throw new ValidacaoDominioError("O nome do gato não pode estar vazio.");
   }
 
   const raca = obterRacaPorCodigo(dados.codigoRaca);
@@ -186,6 +188,7 @@ export function criarGato(
     raca,
     ...(dados.apelidoGangue ? { apelidoGangue: dados.apelidoGangue } : {}),
     ...(dados.posicaoInicial ? { posicaoInicial: dados.posicaoInicial } : {}),
+    ...(dados.npcId ? { npcId: dados.npcId } : {}),
     ...(geradorAleatorio ? { geradorAleatorio } : {}),
   };
 
@@ -206,25 +209,10 @@ export function criarGato(
 }
 
 export function obterCodigoJobDoGato(gato: Gato): CodigoJobGato {
-  if (gato instanceof GuerreiroDaLuzDePoste) {
-    return "guerreiro_luz_poste";
+  if (gato.codigoJob !== null) {
+    return gato.codigoJob;
   }
-  if (gato instanceof MagoNegroDeCaldeirao) {
-    return "mago_negro_caldeirao";
-  }
-  if (gato instanceof NinjaDoTelhado) {
-    return "ninja_telhado";
-  }
-  if (gato instanceof CavaleiroSombrioDoBeco) {
-    return "cavaleiro_sombrio_beco";
-  }
-  if (gato instanceof SacerdoteDoSache) {
-    return "sacerdote_sache";
-  }
-  if (gato instanceof FortalezaDeLata) {
-    return "fortaleza_lata";
-  }
-  throw new BatalhaInvalidaError(
+  throw new ValidacaoDominioError(
     `A classe "${gato.classeNome}" não faz parte dos 6 Jobs jogáveis serializáveis.`
   );
 }

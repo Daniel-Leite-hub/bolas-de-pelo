@@ -9,7 +9,11 @@ import {
   RACAS_GATO,
   SacerdoteDoSache,
 } from "../src/domain/entities";
-import { AlvoInvalidoError, BatalhaInvalidaError } from "../src/domain/exceptions";
+import {
+  AlvoInvalidoError,
+  BatalhaInvalidaError,
+  ValidacaoDominioError,
+} from "../src/domain/exceptions";
 import { PETISCOS_RELIQUIA } from "../src/domain/items";
 import { ModoCampanhaCidade } from "../src/domain/modes";
 
@@ -115,7 +119,7 @@ describe("Formação 2×2 & Equipamento de Artefatos", () => {
     });
 
     // Não pode equipar relíquia ainda não conquistada
-    expect(() => campanha.equiparReliquia("sardinha_excalibur")).toThrow(BatalhaInvalidaError);
+    expect(() => campanha.equiparReliquia("sardinha_excalibur")).toThrow(ValidacaoDominioError);
 
     // Vence Ato I e escolhe 1ª relíquia do Draft (auto-equipada)
     const b1 = campanha.iniciarAto(1);

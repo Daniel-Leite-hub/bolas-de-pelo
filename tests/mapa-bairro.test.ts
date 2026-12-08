@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import manifestJson from "../public/assets/manifest.json";
-import { BatalhaInvalidaError } from "../src/domain/exceptions";
+import { ValidacaoDominioError } from "../src/domain/exceptions";
 import {
   ExploracaoBairro,
   PLANTA_BAIRRO_PADRAO,
@@ -211,7 +211,7 @@ describe("Domínio do Mapa-Múndi — PlantaBairro & ExploracaoBairro (Passo 4.2
 
     // Viagem Rápida bloqueada para setor ainda trancado (pequeno_corrego exige Ato III)
     expect(() => exploracao.teletransportarViagemRapida("pequeno_corrego", progresso)).toThrow(
-      BatalhaInvalidaError
+      ValidacaoDominioError
     );
 
     // Viagem Rápida permitida para setor liberado (terreno_baldio)

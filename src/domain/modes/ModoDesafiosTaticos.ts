@@ -11,7 +11,7 @@ import {
   RACAS_GATO,
   SacerdoteDoSache,
 } from "../entities";
-import { BatalhaInvalidaError } from "../exceptions";
+import { BatalhaInvalidaError, ValidacaoDominioError } from "../exceptions";
 import type { PetiscoReliquia } from "../items/PetiscoReliquia";
 import { criarTerrenoPorCodigo, type CodigoTerreno } from "../territories";
 import type {
@@ -400,7 +400,7 @@ export const CATALOGO_DESAFIOS: readonly DefinicaoDesafioTatico[] = [
 export function obterDefinicaoDesafio(codigo: CodigoDesafioTatico): DefinicaoDesafioTatico {
   const encontrado = CATALOGO_DESAFIOS.find((d) => d.codigo === codigo);
   if (!encontrado) {
-    throw new BatalhaInvalidaError(`Desafio tático "${codigo}" não encontrado.`);
+    throw new ValidacaoDominioError(`Desafio tático "${codigo}" não encontrado.`);
   }
   return encontrado;
 }

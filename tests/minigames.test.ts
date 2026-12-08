@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import manifestJson from "../public/assets/manifest.json";
-import { BatalhaInvalidaError } from "../src/domain/exceptions";
+import { ValidacaoDominioError } from "../src/domain/exceptions";
 import {
   AvaliadorJanelaTiming,
   CATALOGO_MINIGAMES,
@@ -42,7 +42,7 @@ describe("Domínio dos 6 Minigames — POO, Ranks B/A/S, Títulos & Segurança (
     expect(avaliador.avaliar(0.15)).toBe("bom");
     expect(avaliador.avaliar(0.25)).toBe("erro");
     expect(avaliador.estaNaJanela(0.55, 0.5)).toBe(true);
-    expect(() => new AvaliadorJanelaTiming(0.3, 0.1)).toThrow(BatalhaInvalidaError);
+    expect(() => new AvaliadorJanelaTiming(0.3, 0.1)).toThrow(ValidacaoDominioError);
 
     expect(CODIGOS_MINIGAMES).toHaveLength(6);
     const titulosManifest = manifestJson.icones.titulosMapa;
@@ -73,12 +73,12 @@ describe("Domínio dos 6 Minigames — POO, Ranks B/A/S, Títulos & Segurança (
     expect(titulos).toContain(META_TITULO_MINIGAMES);
   });
 
-  it("impõe validações de ciclo de vida com BatalhaInvalidaError", () => {
+  it("impõe validações de ciclo de vida com ValidacaoDominioError", () => {
     const mini = FabricaMinigames.criar("mini_corrida_latas", { geradorAleatorio: rngFixo });
-    expect(() => mini.obterResultado()).toThrow(BatalhaInvalidaError);
+    expect(() => mini.obterResultado()).toThrow(ValidacaoDominioError);
     mini.iniciar();
-    expect(() => mini.iniciar()).toThrow(BatalhaInvalidaError);
-    expect(() => mini.avancarTempo(-10)).toThrow(BatalhaInvalidaError);
+    expect(() => mini.iniciar()).toThrow(ValidacaoDominioError);
+    expect(() => mini.avancarTempo(-10)).toThrow(ValidacaoDominioError);
   });
 
   it("1) CorridaLatasMinigame: invariante zero atropelamento (reagirAoSusto -> Muro Seguro) + Ranks B, A e S", () => {

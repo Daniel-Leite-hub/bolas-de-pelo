@@ -728,6 +728,7 @@ export class FabricaMissoesSecundarias {
         nome: "Capitão Lata-Velha",
         raca: RACAS_GATO.maine_coon,
         posicaoInicial: "infantaria",
+        npcId: "npc_capitao_lata",
         geradorAleatorio: rng,
       }),
       new NinjaDoTelhado({

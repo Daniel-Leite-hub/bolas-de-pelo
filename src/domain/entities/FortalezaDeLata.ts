@@ -1,3 +1,4 @@
+import type { CodigoNpc } from "../narrative/DialogoTypes";
 import type {
   EventoCombate,
   GeradorAleatorio,
@@ -17,6 +18,7 @@ export interface OpcoesFortalezaDeLata {
   readonly cargasTampaIniciais?: number;
   readonly apelidoGangue?: string;
   readonly posicaoInicial?: PosicaoFormacao;
+  readonly npcId?: CodigoNpc;
   readonly geradorAleatorio?: GeradorAleatorio;
 }
 
@@ -46,6 +48,7 @@ export class FortalezaDeLata extends Gato {
       spriteId: "fortaleza-lata",
       ...(opcoes.apelidoGangue ? { apelidoGangue: opcoes.apelidoGangue } : {}),
       ...(opcoes.posicaoInicial ? { posicaoInicial: opcoes.posicaoInicial } : {}),
+      ...(opcoes.npcId ? { npcId: opcoes.npcId } : {}),
       ...(opcoes.geradorAleatorio ? { geradorAleatorio: opcoes.geradorAleatorio } : {}),
     });
     const cargas = Math.min(
@@ -66,6 +69,14 @@ export class FortalezaDeLata extends Gato {
       atual: this._cargasTampa,
       maximo: FortalezaDeLata.CARGAS_TAMPA_MAX,
     };
+  }
+
+  public override get estrategiaIASugerida() {
+    return "suporte" as const;
+  }
+
+  public override precisaReforcarDefesa(limiarCargas: number = 0): boolean {
+    return this._cargasTampa <= limiarCargas;
   }
 
   public get classeNome(): string {

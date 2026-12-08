@@ -29,6 +29,7 @@ import {
   CombinacaoRacaClasseError,
   JogadorDuplicadoError,
   JogadorNaoEncontradoError,
+  ValidacaoDominioError,
 } from "../src/domain/exceptions";
 import { CODIGOS_MINIGAMES, FabricaMinigames } from "../src/domain/minigames";
 import { CATALOGO_DESAFIOS } from "../src/domain/modes";
@@ -56,10 +57,10 @@ describe("Camada de Aplicação — GerenciadorJogo, FabricaGatos, PersistenciaS
     // Valida dados inválidos na fábrica
     expect(() =>
       criarGato({ id: 0, nome: "Inválido", codigoRaca: "vira_lata", codigoJob: "ninja_telhado" })
-    ).toThrow(BatalhaInvalidaError);
+    ).toThrow(ValidacaoDominioError);
     expect(() =>
       criarGato({ id: 99, nome: "   ", codigoRaca: "vira_lata", codigoJob: "ninja_telhado" })
-    ).toThrow(BatalhaInvalidaError);
+    ).toThrow(ValidacaoDominioError);
   });
 
   it("valida cadastro/consulta/exclusão com JogadorDuplicadoError e JogadorNaoEncontradoError e gera Ranking", () => {
@@ -490,8 +491,8 @@ describe("Camada de Aplicação — GerenciadorJogo, FabricaGatos, PersistenciaS
     expect(editado.vitorias).toBe(5);
 
     expect(() => g1.atualizarGato(999, { nome: "Fantasma" })).toThrow(JogadorNaoEncontradoError);
-    expect(() => g1.atualizarGato(101, { nome: "   " })).toThrow(BatalhaInvalidaError);
-    expect(() => g1.atualizarGato(101, { apelidoGangue: "" })).toThrow(BatalhaInvalidaError);
+    expect(() => g1.atualizarGato(101, { nome: "   " })).toThrow(ValidacaoDominioError);
+    expect(() => g1.atualizarGato(101, { apelidoGangue: "" })).toThrow(ValidacaoDominioError);
 
     // Clamping [0, 1] em volumeMusica e volumeSfx
     g1.volumeMusica = 2.5;

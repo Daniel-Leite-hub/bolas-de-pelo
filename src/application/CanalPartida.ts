@@ -1,4 +1,4 @@
-import { BatalhaInvalidaError } from "../domain/exceptions";
+import { ValidacaoDominioError } from "../domain/exceptions";
 import type {
   ComandoTurno,
   ControladorGato,
@@ -73,7 +73,7 @@ export class ContadorVotosVizinhanca {
   public registrarVoto(espectadorId: string, evento: EventoVizinhanca): void {
     const idLimpo = espectadorId.trim();
     if (idLimpo.length === 0) {
-      throw new BatalhaInvalidaError("O identificador do espectador não pode estar vazio.");
+      throw new ValidacaoDominioError("O identificador do espectador não pode estar vazio.");
     }
     this._votosPorEspectador.set(idLimpo, evento);
   }
@@ -157,7 +157,7 @@ export class CanalLocal implements CanalPartida {
   public async conectar(codigoSala: string, participante: ParticipanteSala): Promise<void> {
     const salaLimpa = codigoSala.trim().toUpperCase();
     if (salaLimpa.length === 0) {
-      throw new BatalhaInvalidaError("O código da sala não pode estar vazio.");
+      throw new ValidacaoDominioError("O código da sala não pode estar vazio.");
     }
 
     this._codigoSala = salaLimpa;
@@ -187,7 +187,7 @@ export class CanalLocal implements CanalPartida {
 
   public async enviar(mensagem: MensagemCanalPartida): Promise<void> {
     if (!this._conectado) {
-      throw new BatalhaInvalidaError("O canal da partida precisa estar conectado antes de enviar mensagens.");
+      throw new ValidacaoDominioError("O canal da partida precisa estar conectado antes de enviar mensagens.");
     }
 
     if (mensagem.tipo === "ENTRAR_SALA") {

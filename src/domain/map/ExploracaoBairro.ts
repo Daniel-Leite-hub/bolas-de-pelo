@@ -1,4 +1,4 @@
-import { BatalhaInvalidaError } from "../exceptions";
+import { ValidacaoDominioError } from "../exceptions";
 import type { CodigoTerreno } from "../territories/TerrenoCidade";
 import type { LentePercepcao } from "../types/CombateTypes";
 import type { BarreiraProgressao } from "./BarreiraProgressao";
@@ -281,14 +281,14 @@ export class ExploracaoBairro {
 
   /**
    * Teletransporta a filinha para o ponto de chegada de Viagem Rápida (`Tab`) de um setor
-   * **já desbloqueado** pelo progresso atual, lançando `BatalhaInvalidaError` caso bloqueado.
+   * **já desbloqueado** pelo progresso atual, lançando `ValidacaoDominioError` caso bloqueado.
    */
   public teletransportarViagemRapida(
     terreno: CodigoTerreno,
     progresso: ProgressoMapaBairro
   ): Vetor2D {
     if (!this._planta.setorEstaDesbloqueado(terreno, progresso)) {
-      throw new BatalhaInvalidaError(
+      throw new ValidacaoDominioError(
         `O setor "${this._planta.obterNomeSetor(terreno, "humana")}" ainda não foi desbloqueado para Viagem Rápida.`
       );
     }

@@ -1,4 +1,4 @@
-import { BatalhaInvalidaError } from "../exceptions";
+import { ValidacaoDominioError } from "../exceptions";
 import { FabricaMinigames } from "../minigames/FabricaMinigames";
 import type { CodigoMinigame, RankMinigame } from "../minigames/MinigameTypes";
 import type { FalaDialogo } from "../narrative/DialogoTypes";
@@ -43,7 +43,7 @@ export class GerenciadorMissoes {
   public obterMissao(id: CodigoMissaoSecundaria): MissaoSecundaria {
     const encontrada = this._missoes.get(id);
     if (!encontrada) {
-      throw new BatalhaInvalidaError(`Missão secundária desconhecida: "${id}".`);
+      throw new ValidacaoDominioError(`Missão secundária desconhecida: "${id}".`);
     }
     return encontrada;
   }

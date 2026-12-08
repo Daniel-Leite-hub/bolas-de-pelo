@@ -17,6 +17,9 @@ export {
   type StatusVizinhanca,
   type SubformatoMultiplayer,
 } from "./ModoMultiplayer";
+export { ControladorBonusPreLuta } from "./ControladorBonusPreLuta";
+export { ControladorMissoesCampanha } from "./ControladorMissoesCampanha";
+export { GerenciadorReliquiasCampanha } from "./GerenciadorReliquiasCampanha";
 export {
   ModoCampanhaCidade,
   BatalhaCampanha,

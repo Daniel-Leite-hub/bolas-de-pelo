@@ -11,7 +11,11 @@ import {
   RACAS_GATO,
   SacerdoteDoSache,
 } from "../src/domain/entities";
-import { AlvoInvalidoError, BatalhaInvalidaError } from "../src/domain/exceptions";
+import {
+  AlvoInvalidoError,
+  BatalhaInvalidaError,
+  ValidacaoDominioError,
+} from "../src/domain/exceptions";
 import { PETISCOS_RELIQUIA, sortearOpcoesDraft } from "../src/domain/items";
 import {
   ATOS_CAMPANHA,
@@ -313,7 +317,7 @@ describe("Petiscos/Relíquias, IA Tática (Lente Humana) e 4 Modos de Batalha", 
     // Exige 1 líder (Prólogo DQ3) ou 4 gatos (quarteto pronto)
     expect(
       () => new ModoCampanhaCidade({ gatosIniciais: [heroi1, heroi2], geradorAleatorio: () => 0.5 })
-    ).toThrow(BatalhaInvalidaError);
+    ).toThrow(ValidacaoDominioError);
 
     const campanha = new ModoCampanhaCidade({
       nomeEsquadrao: "Guardiões da Tigela",

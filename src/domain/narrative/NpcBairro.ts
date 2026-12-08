@@ -1,5 +1,5 @@
 import type { CodigoRacaGato } from "../entities/RacaGato";
-import { BatalhaInvalidaError } from "../exceptions";
+import { ValidacaoDominioError } from "../exceptions";
 import type { CodigoTerreno } from "../territories/TerrenoCidade";
 import type { CodigoJobGato, LentePercepcao } from "../types/CombateTypes";
 import type {
@@ -37,12 +37,12 @@ export class NpcBairro {
 
   constructor(props: PropsNpcBairro) {
     if (props.expressoesDisponiveis.length === 0) {
-      throw new BatalhaInvalidaError(
+      throw new ValidacaoDominioError(
         `O NPC "${props.id}" precisa ter ao menos uma expressão de retrato cadastrada.`
       );
     }
     if (!props.expressoesDisponiveis.includes(props.expressaoPadrao)) {
-      throw new BatalhaInvalidaError(
+      throw new ValidacaoDominioError(
         `A expressão padrão "${props.expressaoPadrao}" do NPC "${props.id}" não consta em expressoesDisponiveis.`
       );
     }

@@ -1,8 +1,3 @@
-import { FortalezaDeLata } from "../entities/FortalezaDeLata";
-import { GuerreiroDaLuzDePoste } from "../entities/GuerreiroDaLuzDePoste";
-import { MagoNegroDeCaldeirao } from "../entities/MagoNegroDeCaldeirao";
-import { NinjaDoTelhado } from "../entities/NinjaDoTelhado";
-import { SacerdoteDoSache } from "../entities/SacerdoteDoSache";
 import type { ComandoTurno } from "../types/CombateTypes";
 import { EstrategiaIA, type ContextoDecisaoIA } from "./EstrategiaIA";
 
@@ -28,8 +23,8 @@ export class IATatica extends EstrategiaIA {
     const { ator, aliados, inimigos, terreno } = contexto;
     const alvosValidos = inimigos.listarAlvosValidos(ator);
 
-    // 1. Sacerdote do Sachê cura aliado ferido antes de atacar
-    if (ator instanceof SacerdoteDoSache && this.podeUsarEspecial(ator)) {
+    // 1. Classes com especial de suporte curam aliado ferido antes de atacar
+    if (ator.especialAceitaAliado && this.podeUsarEspecial(ator)) {
       const aliadoFerido = this.escolherAliadoFerido(aliados, 0.68);
       if (aliadoFerido) {
         return { tipo: "ESPECIAL", atorId: ator.id, alvoId: aliadoFerido.id };
@@ -53,12 +48,8 @@ export class IATatica extends EstrategiaIA {
       }
     }
 
-    // 4. Fortaleza de Lata sem tampa reforça a tampa com Afiar Garras se não puder usar Especial
-    if (
-      ator instanceof FortalezaDeLata &&
-      ator.cargasTampa === 0 &&
-      !this.podeUsarEspecial(ator)
-    ) {
+    // 4. Tanques sem cargas defensivas reforçam a proteção com Afiar Garras se não puderem usar Especial
+    if (ator.precisaReforcarDefesa(0) && !this.podeUsarEspecial(ator)) {
       return { tipo: "AFIAR_GARRAS", atorId: ator.id };
     }
 
@@ -66,36 +57,14 @@ export class IATatica extends EstrategiaIA {
       return { tipo: "AFIAR_GARRAS", atorId: ator.id };
     }
 
-    // 5. Escolhe alvo de acordo com a identidade do Job
+    // 5. Escolhe alvo polimorficamente de acordo com a identidade do Job (Open/Closed Principle)
     let alvoEscolhido = this.escolherAlvoPrioritario(alvosValidos) ?? alvosValidos[0]!;
 
-    if (ator instanceof GuerreiroDaLuzDePoste && this.podeUsarEspecial(ator)) {
-      const alvoComEscudo = this.escolherAlvoComEscudo(alvosValidos);
-      if (alvoComEscudo) {
-        alvoEscolhido = alvoComEscudo;
-      }
-      return { tipo: "ESPECIAL", atorId: ator.id, alvoId: alvoEscolhido.id };
-    }
-
-    if (ator instanceof NinjaDoTelhado && this.podeUsarEspecial(ator)) {
-      const alvoRetaguarda = alvosValidos.find((inimigo) => inimigo.posicao === "retaguarda");
-      if (alvoRetaguarda) {
-        alvoEscolhido = alvoRetaguarda;
-      }
-      return { tipo: "ESPECIAL", atorId: ator.id, alvoId: alvoEscolhido.id };
-    }
-
-    if (ator instanceof MagoNegroDeCaldeirao && this.podeUsarEspecial(ator)) {
-      const semDoente = alvosValidos.find(
-        (inimigo) => !inimigo.efeitos.some((efeito) => efeito.id === "doente")
-      );
-      if (semDoente) {
-        alvoEscolhido = semDoente;
-      }
-      return { tipo: "ESPECIAL", atorId: ator.id, alvoId: alvoEscolhido.id };
-    }
-
     if (this.podeUsarEspecial(ator)) {
+      const alvoPreferencial = ator.selecionarAlvoPreferencialEspecial(alvosValidos);
+      if (alvoPreferencial) {
+        alvoEscolhido = alvoPreferencial;
+      }
       return { tipo: "ESPECIAL", atorId: ator.id, alvoId: alvoEscolhido.id };
     }
 

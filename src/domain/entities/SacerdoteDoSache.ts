@@ -1,4 +1,5 @@
 import { JogadorDerrotadoError } from "../exceptions";
+import type { CodigoNpc } from "../narrative/DialogoTypes";
 import type {
   EventoCombate,
   GeradorAleatorio,
@@ -16,6 +17,7 @@ export interface OpcoesSacerdoteDoSache {
   readonly estoquePetiscos?: number;
   readonly apelidoGangue?: string;
   readonly posicaoInicial?: PosicaoFormacao;
+  readonly npcId?: CodigoNpc;
   readonly geradorAleatorio?: GeradorAleatorio;
 }
 
@@ -44,6 +46,7 @@ export class SacerdoteDoSache extends Gato {
       spriteId: "sacerdote-sache",
       ...(opcoes.apelidoGangue ? { apelidoGangue: opcoes.apelidoGangue } : {}),
       ...(opcoes.posicaoInicial ? { posicaoInicial: opcoes.posicaoInicial } : {}),
+      ...(opcoes.npcId ? { npcId: opcoes.npcId } : {}),
       ...(opcoes.geradorAleatorio ? { geradorAleatorio: opcoes.geradorAleatorio } : {}),
     });
     const estoque = Math.max(1, Math.floor(opcoes.estoquePetiscos ?? 3));
@@ -65,6 +68,14 @@ export class SacerdoteDoSache extends Gato {
 
   public override get especialAceitaAliado(): boolean {
     return true;
+  }
+
+  public override get prioridadeAlvoIA(): number {
+    return 30;
+  }
+
+  public override get estrategiaIASugerida() {
+    return "suporte" as const;
   }
 
   public get classeNome(): string {

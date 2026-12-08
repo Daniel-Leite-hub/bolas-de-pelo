@@ -1,4 +1,5 @@
 import { FuriaEffect } from "../effects";
+import type { CodigoNpc } from "../narrative/DialogoTypes";
 import type {
   EventoCombate,
   GeradorAleatorio,
@@ -15,6 +16,7 @@ export interface OpcoesGuerreiroDaLuzDePoste {
   readonly bonusAtaque?: number;
   readonly apelidoGangue?: string;
   readonly posicaoInicial?: PosicaoFormacao;
+  readonly npcId?: CodigoNpc;
   readonly geradorAleatorio?: GeradorAleatorio;
 }
 
@@ -38,6 +40,7 @@ export class GuerreiroDaLuzDePoste extends Gato {
       spriteId: "guerreiro-poste",
       ...(opcoes.apelidoGangue ? { apelidoGangue: opcoes.apelidoGangue } : {}),
       ...(opcoes.posicaoInicial ? { posicaoInicial: opcoes.posicaoInicial } : {}),
+      ...(opcoes.npcId ? { npcId: opcoes.npcId } : {}),
       ...(opcoes.geradorAleatorio ? { geradorAleatorio: opcoes.geradorAleatorio } : {}),
     });
     const bonus = opcoes.bonusAtaque ?? 5;
@@ -68,6 +71,10 @@ export class GuerreiroDaLuzDePoste extends Gato {
 
   public get custoPontosEspecial(): number {
     return GuerreiroDaLuzDePoste.CUSTO_ESPECIAL;
+  }
+
+  public override selecionarAlvoPreferencialEspecial(alvosValidos: readonly Gato[]): Gato | undefined {
+    return alvosValidos.find((alvo) => alvo.efeitos.some((efeito) => efeito.id === "escudo_pelo"));
   }
 
   public override atacar(

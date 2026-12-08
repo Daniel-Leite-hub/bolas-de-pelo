@@ -4,8 +4,10 @@ import {
   EnergiaInsuficienteError,
   JogadorDerrotadoError,
 } from "../exceptions";
+import type { CodigoNpc } from "../narrative/DialogoTypes";
 import type {
   AlcanceAtaque,
+  CodigoEstrategiaIA,
   CodigoJobGato,
   EventoCombate,
   GeradorAleatorio,
@@ -34,6 +36,7 @@ export interface PropsGato {
   readonly ajustePontosMaximos?: number;
   readonly apelidoGangue?: string;
   readonly spriteId?: string;
+  readonly npcId?: CodigoNpc;
   readonly geradorAleatorio?: GeradorAleatorio;
 }
 
@@ -95,6 +98,7 @@ export abstract class Gato {
   private readonly _alcance: AlcanceAtaque;
   private _posicao: PosicaoFormacao;
   private readonly _spriteId: string;
+  private readonly _npcId: CodigoNpc | null;
   private readonly _geradorAleatorio: GeradorAleatorio;
   private _jaAtacouNaBatalha: boolean = false;
 
@@ -152,6 +156,7 @@ export abstract class Gato {
     this._posicao =
       props.posicaoInicial ?? (this._alcance === "distancia" ? "retaguarda" : "infantaria");
     this._spriteId = props.spriteId ?? "padrao";
+    this._npcId = props.npcId ?? null;
     this._geradorAleatorio = props.geradorAleatorio ?? Math.random;
   }
 
@@ -262,6 +267,14 @@ export abstract class Gato {
     return this._spriteId;
   }
 
+  /**
+   * Identificador canônico opcional de NPC narrativo (ex.: `"npc_bolinha"`, `"npc_don_bigode"`),
+   * permitindo que a UI resolva bark lines sem heurísticas frágeis sobre `gato.nome`.
+   */
+  public get npcId(): CodigoNpc | null {
+    return this._npcId;
+  }
+
   public get codigoJob(): CodigoJobGato | null {
     return this._codigoJob;
   }
@@ -303,6 +316,45 @@ export abstract class Gato {
    * Gancho polimórfico para Telegraphing especial na Lente Humana (ex.: *Carga do Rei* em `GatoChefe`).
    */
   public obterAlertaEspecialTelegraph(): string | null {
+    return null;
+  }
+
+  /**
+   * Peso de ameaça polimórfico consultado pela IA ao priorizar alvos (ex.: curandeiros),
+   * eliminando checagens `instanceof` em `EstrategiaIA` (Open/Closed Principle).
+   */
+  public get prioridadeAlvoIA(): number {
+    return 0;
+  }
+
+  /**
+   * Estratégia de IA padrão recomendada para esta classe de gato (Open/Closed Principle).
+   */
+  public get estrategiaIASugerida(): CodigoEstrategiaIA {
+    return "tatica";
+  }
+
+  /**
+   * Indica polimorficamente se este gato deve priorizar `Afiar Garras` para recarregar
+   * cargas defensivas próprias (ex.: `FortalezaDeLata` com Tampa de Lata baixa).
+   */
+  public precisaReforcarDefesa(_limiarCargas: number = 0): boolean {
+    return false;
+  }
+
+  /**
+   * Seleciona polimorficamente um alvo preferencial para a Habilidade Especial na IA Tática
+   * (ex.: quebra-escudo, caça à retaguarda, aplicação de debuff), sem `instanceof`.
+   */
+  public selecionarAlvoPreferencialEspecial(_alvosValidos: readonly Gato[]): Gato | undefined {
+    return undefined;
+  }
+
+  /**
+   * Gancho polimórfico consumido pela batalha após um golpe causar dano
+   * (ex.: transição para Fase 2 em `GatoChefe`), eliminando `instanceof` em `ModoBatalha`.
+   */
+  public consumirEventoPosDano(): EventoCombate | null {
     return null;
   }
 

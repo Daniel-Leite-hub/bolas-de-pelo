@@ -1,4 +1,5 @@
 import { DoenteEffect, FuriaEffect, SangramentoEffect } from "../effects";
+import type { CodigoNpc } from "../narrative/DialogoTypes";
 import type {
   EventoCombate,
   GeradorAleatorio,
@@ -17,6 +18,7 @@ export interface OpcoesGatoChefe {
   readonly apelidoGangue?: string;
   readonly posicaoInicial?: PosicaoFormacao;
   readonly iniciarEmFase2?: boolean;
+  readonly npcId?: CodigoNpc;
   readonly geradorAleatorio?: GeradorAleatorio;
 }
 
@@ -45,6 +47,7 @@ export class GatoChefe extends Gato {
       ajustePontosMaximos: 1,
       apelidoGangue: opcoes.apelidoGangue ?? "Império do Quarteirão",
       spriteId: "don-bigode",
+      npcId: opcoes.npcId ?? "npc_don_bigode",
       ...(opcoes.posicaoInicial ? { posicaoInicial: opcoes.posicaoInicial } : {}),
       ...(opcoes.geradorAleatorio ? { geradorAleatorio: opcoes.geradorAleatorio } : {}),
     });
@@ -75,6 +78,14 @@ export class GatoChefe extends Gato {
     return this._faseAtual === 2
       ? "ALERTA: Miado do Rei Furioso (+Arranhado + Inversão de Flanco!)"
       : "PRÓXIMO: Miado do Chefão (+Adoentado)";
+  }
+
+  public override get estrategiaIASugerida() {
+    return "agressiva" as const;
+  }
+
+  public override consumirEventoPosDano(): EventoCombate | null {
+    return this.consumirEventoTransicaoFase();
   }
 
   public consumirEventoTransicaoFase(): EventoCombate | null {

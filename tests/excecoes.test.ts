@@ -8,6 +8,7 @@ import {
   JogadorDerrotadoError,
   JogadorDuplicadoError,
   JogadorNaoEncontradoError,
+  ValidacaoDominioError,
 } from "../src/domain/exceptions";
 
 describe("Hierarquia de Excecoes Personalizadas (DominioError)", () => {
@@ -96,5 +97,17 @@ describe("Hierarquia de Excecoes Personalizadas (DominioError)", () => {
     expect(erro.message).toContain("Persa");
     expect(erro.message).toContain("Fortaleza de Lata");
     expect(erro.message).toContain("Sacerdote do Sachê");
+  });
+
+  it("deve instanciar ValidacaoDominioError para validações fora de combate preservando herança de DominioError", () => {
+    const erro = new ValidacaoDominioError("O nome do gato não pode estar vazio.");
+
+    expect(erro).toBeInstanceOf(Error);
+    expect(erro).toBeInstanceOf(DominioError);
+    expect(erro).toBeInstanceOf(ValidacaoDominioError);
+    expect(erro).not.toBeInstanceOf(BatalhaInvalidaError);
+    expect(erro.codigo).toBe("VALIDACAO_DOMINIO");
+    expect(erro.titulo).toBe("Validação de domínio");
+    expect(erro.motivo).toBe("O nome do gato não pode estar vazio.");
   });
 });

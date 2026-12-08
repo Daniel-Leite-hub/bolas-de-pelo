@@ -1,4 +1,4 @@
-import { BatalhaInvalidaError } from "../exceptions";
+import { ValidacaoDominioError } from "../exceptions";
 import type { ResultadoTiming } from "./MinigameTypes";
 
 /**
@@ -17,7 +17,7 @@ export class AvaliadorJanelaTiming {
       toleranciaPerfeito < 0 ||
       toleranciaBom < toleranciaPerfeito
     ) {
-      throw new BatalhaInvalidaError(
+      throw new ValidacaoDominioError(
         "As janelas de timing devem satisfazer 0 <= toleranciaPerfeito <= toleranciaBom."
       );
     }

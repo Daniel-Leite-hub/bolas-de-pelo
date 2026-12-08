@@ -1,6 +1,5 @@
 import type { Esquadrao } from "../battle/Esquadrao";
 import type { Gato } from "../entities/Gato";
-import { SacerdoteDoSache } from "../entities/SacerdoteDoSache";
 import type { ElementoCenario, TerrenoCidade } from "../territories";
 import type {
   CodigoEstrategiaIA,
@@ -62,14 +61,14 @@ export abstract class EstrategiaIA {
     if (alvosValidos.length === 0) {
       return undefined;
     }
-    // Prioriza Sacerdote do Sachê ou quem já está pronto para soltar especial, depois menor HP
+    // Prioriza alvos com maior peso polimórfico (ex.: curandeiros) ou prontos para especial, depois menor HP
     return [...alvosValidos].sort((a, b) => {
       const pesoA =
-        (a instanceof SacerdoteDoSache ? 30 : 0) +
+        a.prioridadeAlvoIA +
         (a.pontosHabilidade >= a.custoPontosEspecial ? 15 : 0) +
         (a.posicao === "retaguarda" ? 10 : 0);
       const pesoB =
-        (b instanceof SacerdoteDoSache ? 30 : 0) +
+        b.prioridadeAlvoIA +
         (b.pontosHabilidade >= b.custoPontosEspecial ? 15 : 0) +
         (b.posicao === "retaguarda" ? 10 : 0);
       if (pesoB !== pesoA) {
@@ -77,12 +76,6 @@ export abstract class EstrategiaIA {
       }
       return a.vida - b.vida;
     })[0];
-  }
-
-  protected escolherAlvoComEscudo(alvosValidos: readonly Gato[]): Gato | undefined {
-    return alvosValidos.find((alvo) =>
-      alvo.efeitos.some((efeito) => efeito.id === "escudo_pelo")
-    );
   }
 
   protected escolherAliadoFerido(aliados: Esquadrao, limitePercentual: number = 0.72): Gato | undefined {

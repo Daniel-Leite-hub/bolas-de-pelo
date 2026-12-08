@@ -1,3 +1,4 @@
+import type { CodigoNpc } from "../narrative/DialogoTypes";
 import type {
   EventoCombate,
   GeradorAleatorio,
@@ -17,6 +18,7 @@ export interface OpcoesNinjaDoTelhado {
   readonly chanceCritico?: number;
   readonly apelidoGangue?: string;
   readonly posicaoInicial?: PosicaoFormacao;
+  readonly npcId?: CodigoNpc;
   readonly geradorAleatorio?: GeradorAleatorio;
 }
 
@@ -42,6 +44,7 @@ export class NinjaDoTelhado extends Gato {
       spriteId: "ninja-telhado",
       ...(opcoes.apelidoGangue ? { apelidoGangue: opcoes.apelidoGangue } : {}),
       ...(opcoes.posicaoInicial ? { posicaoInicial: opcoes.posicaoInicial } : {}),
+      ...(opcoes.npcId ? { npcId: opcoes.npcId } : {}),
       ...(opcoes.geradorAleatorio ? { geradorAleatorio: opcoes.geradorAleatorio } : {}),
     });
     this._chanceEsquiva = this.limitarChance(
@@ -86,6 +89,10 @@ export class NinjaDoTelhado extends Gato {
 
   public get custoPontosEspecial(): number {
     return NinjaDoTelhado.CUSTO_EMBOSCADA;
+  }
+
+  public override selecionarAlvoPreferencialEspecial(alvosValidos: readonly Gato[]): Gato | undefined {
+    return alvosValidos.find((inimigo) => inimigo.posicao === "retaguarda");
   }
 
   public override receberDano(valorBruto: number, opcoes?: OpcoesDano): ResultadoDano {

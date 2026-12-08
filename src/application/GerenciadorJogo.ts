@@ -1,33 +1,21 @@
 import { Esquadrao } from "../domain/battle/Esquadrao";
-import {
-  FortalezaDeLata,
-  Gato,
-  GatoChefe,
-  MagoNegroDeCaldeirao,
-  RACAS_GATO,
-  SacerdoteDoSache,
-} from "../domain/entities";
+import type { Gato } from "../domain/entities";
 import {
   BatalhaInvalidaError,
   JogadorDuplicadoError,
   JogadorNaoEncontradoError,
+  ValidacaoDominioError,
 } from "../domain/exceptions";
 import {
   obterPetiscoReliquiaPorCodigo,
   type CodigoPetiscoReliquia,
 } from "../domain/items";
-import {
-  CODIGOS_MINIGAMES,
-  FabricaMinigames,
-  LISTA_MINIGAMES,
-  META_TITULO_MINIGAMES,
-  type CodigoMinigame,
-  type RecordeMinigame,
-  type ResultadoMinigame,
+import type {
+  CodigoMinigame,
+  RecordeMinigame,
+  ResultadoMinigame,
 } from "../domain/minigames";
 import {
-  CATALOGO_DESAFIOS,
-  ModoBatalha,
   ModoCampanhaCidade,
   ModoDesafiosTaticos,
   ModoDuelo,
@@ -37,16 +25,9 @@ import {
   type OpcoesVizinhanca,
   type RankDesafio,
   type ResultadoDesafioTatico,
-  type ResultadoMinigameCampanha,
   type SubformatoMultiplayer,
 } from "../domain/modes";
-import {
-  CODIGOS_MISSOES_SECUNDARIAS,
-  FabricaMissoesSecundarias,
-  META_TITULO_MISSOES,
-  TITULOS_MISSOES_SECUNDARIAS,
-  type CodigoMissaoSecundaria,
-} from "../domain/quests";
+import type { CodigoMissaoSecundaria } from "../domain/quests";
 import type { CodigoTerreno } from "../domain/territories";
 import type {
   CodigoEstrategiaIA,
@@ -57,20 +38,48 @@ import type {
   PosicaoFormacao,
 } from "../domain/types/CombateTypes";
 import {
+  CATALOGO_TITULOS_OFICIAIS,
+  META_TITULO_DESAFIOS,
+  TITULO_CAMPANHA_CONCLUIDA,
+  TITULO_DESAFIOS_CONCLUIDOS,
+  type CategoriaTituloOficial,
+  type DefinicaoTituloOficial,
+  type StatusTituloOficial,
+} from "./CatalogoTitulosOficiais";
+import {
+  ControladorProgressoJogo,
+  type ResultadoRegistroMinigame,
+} from "./ControladorProgressoJogo";
+import {
   criarGato,
   ELENCO_DEMO_PADRAO,
   serializarGato,
   type DadosCadastroGato,
 } from "./FabricaGatos";
 import {
+  criarPresetTimeBMultiplayer,
+  type PresetTimeBMultiplayer,
+} from "./FabricaPresetsMultiplayer";
+import {
   clampVolumeAudio,
-  ESTATISTICAS_JOGO_PADRAO,
   PersistenciaService,
   VOLUME_MUSICA_PADRAO,
   VOLUME_SFX_PADRAO,
   type EstadoSalvoJogo,
   type EstatisticasJogo,
 } from "./PersistenciaService";
+
+export {
+  CATALOGO_TITULOS_OFICIAIS,
+  META_TITULO_DESAFIOS,
+  TITULO_CAMPANHA_CONCLUIDA,
+  TITULO_DESAFIOS_CONCLUIDOS,
+  type CategoriaTituloOficial,
+  type DefinicaoTituloOficial,
+  type PresetTimeBMultiplayer,
+  type ResultadoRegistroMinigame,
+  type StatusTituloOficial,
+};
 
 export interface OpcoesGerenciadorJogo {
   readonly persistencia?: PersistenciaService;
@@ -95,8 +104,6 @@ export interface OpcoesDesafioPorId {
   readonly reliquiasCodigos?: readonly CodigoPetiscoReliquia[];
 }
 
-export type PresetTimeBMultiplayer = "gangue_beco" | "corte_don_bigode";
-
 export interface OpcoesMultiplayerPorId {
   readonly nomeTimeA?: string;
   readonly nomeTimeB?: string;
@@ -119,12 +126,6 @@ export interface DadosAtualizacaoGato {
   readonly posicaoInicial?: PosicaoFormacao;
 }
 
-export interface ResultadoRegistroMinigame {
-  readonly novoRecorde: boolean;
-  readonly recordeAtual: RecordeMinigame;
-  readonly retornoCampanha: ResultadoMinigameCampanha | null;
-}
-
 export interface ResultadoLutaRapidaDuelo {
   readonly idDesafiante: number;
   readonly idOponente: number;
@@ -132,71 +133,6 @@ export interface ResultadoLutaRapidaDuelo {
   readonly periodoInicial: PeriodoDia;
   readonly duelo: ModoDuelo;
 }
-
-export type CategoriaTituloOficial = "campanha" | "desafio" | "minigame" | "causo";
-
-export interface DefinicaoTituloOficial {
-  readonly titulo: string;
-  readonly categoria: CategoriaTituloOficial;
-  readonly supremo: boolean;
-  readonly regra: string;
-}
-
-export interface StatusTituloOficial extends DefinicaoTituloOficial {
-  readonly desbloqueado: boolean;
-}
-
-export const TITULO_CAMPANHA_CONCLUIDA = "Salvador do Quarteirão";
-export const TITULO_DESAFIOS_CONCLUIDOS = "Estrategista do Beco";
-export const META_TITULO_DESAFIOS = "Grão-Mestre dos Telhados";
-
-/**
- * Catálogo fechado dos **16 Títulos Oficiais da `v1.0.0`** (`1:1` com `manifest.json["icones"]["titulosMapa"]`).
- */
-export const CATALOGO_TITULOS_OFICIAIS: readonly DefinicaoTituloOficial[] = [
-  {
-    titulo: TITULO_CAMPANHA_CONCLUIDA,
-    categoria: "campanha",
-    supremo: false,
-    regra: "Concluir a Campanha da Cidade (derrotar Don Bigode no Ato V).",
-  },
-  {
-    titulo: TITULO_DESAFIOS_CONCLUIDOS,
-    categoria: "desafio",
-    supremo: false,
-    regra: "Concluir todas as 5 Provas do Beco em qualquer Rank (B+).",
-  },
-  {
-    titulo: META_TITULO_DESAFIOS,
-    categoria: "desafio",
-    supremo: true,
-    regra: "Atingir Rank S em todas as 5 Provas do Beco.",
-  },
-  ...LISTA_MINIGAMES.map((def): DefinicaoTituloOficial => ({
-    titulo: def.tituloRankS,
-    categoria: "minigame",
-    supremo: false,
-    regra: `Atingir Rank S em ${def.nomeHumano}.`,
-  })),
-  {
-    titulo: META_TITULO_MINIGAMES,
-    categoria: "minigame",
-    supremo: true,
-    regra: "Atingir Rank S em todos os 6 Minigames do Bairro.",
-  },
-  ...CODIGOS_MISSOES_SECUNDARIAS.map((codigo): DefinicaoTituloOficial => ({
-    titulo: TITULOS_MISSOES_SECUNDARIAS[codigo],
-    categoria: "causo",
-    supremo: false,
-    regra: `Concluir o causo "${FabricaMissoesSecundarias.NOMES_CAUSOS[codigo]}" na Campanha.`,
-  })),
-  {
-    titulo: META_TITULO_MISSOES,
-    categoria: "causo",
-    supremo: true,
-    regra: "Concluir todos os 5 Causos do Quarteirão.",
-  },
-];
 
 const TODOS_TERRENOS_DUELO: readonly CodigoTerreno[] = [
   "rua_das_casas",
@@ -206,42 +142,21 @@ const TODOS_TERRENOS_DUELO: readonly CodigoTerreno[] = [
   "quintal_do_cachorro",
 ];
 
-const PESO_RANK_DESAFIO: Readonly<Record<RankDesafio, number>> = {
-  B: 1,
-  A: 2,
-  S: 3,
-};
-
 /**
  * Fachada da camada de Aplicação que evolui a classe `Jogo` do baseline (`02`, `03`, `04`, `05`, `13`).
- * Centraliza:
- * - Cadastro, consulta, edição (`atualizarGato`), exclusão e ranking de gatos.
- * - Clonagem defensiva (`criarGato(serializarGato(gato))`) ao iniciar qualquer modo de batalha,
- *   garantindo **isolamento total da Campanha pausada**, Revanches com 100% HP e zero inflação de
- *   `vitorias` em simulações IA vs IA (`simulacao_ia` / `simulacao_equipe`).
- * - Presets de Time B (`gangue_beco` e `corte_don_bigode`) no Multiplayer (`4v4`).
- * - Registro explícito de resultados (`Duelo`, `Multiplayer`, `Desafios`, `Minigames`, `Causos`, `Campanha`).
- * - Derivação determinística dos **16/16 Títulos Oficiais** (`obterTitulosDesbloqueados()`).
- * - Persistência automática retrocompatível (`PersistenciaService`, `versao: 1`).
+ * Centraliza elenco CRUD, inicialização isolada de modos (com clonagem defensiva), preferências
+ * e persistência, delegando recordes, estatísticas e títulos a `ControladorProgressoJogo`.
  */
 export class GerenciadorJogo {
   private readonly _gatos: Map<number, Gato> = new Map();
   private readonly _persistencia: PersistenciaService;
   private readonly _geradorAleatorio: GeradorAleatorio;
-  private readonly _melhoresRanksDesafios: Map<CodigoDesafioTatico, RankDesafio> = new Map();
-  private readonly _recordesMinigames: Map<CodigoMinigame, RecordeMinigame> = new Map();
-  private readonly _missoesSecundariasConcluidas: Set<CodigoMissaoSecundaria> = new Set();
-  private readonly _batalhasRegistradas: WeakSet<ModoBatalha> = new WeakSet();
-  private readonly _campanhasRegistradas: WeakSet<ModoCampanhaCidade> = new WeakSet();
+  private readonly _progresso: ControladorProgressoJogo = new ControladorProgressoJogo();
 
-  private _campanhasConcluidas: number = 0;
   private _lentePreferida: LentePercepcao = "felina";
   private _audioMudo: boolean = false;
   private _volumeMusica: number = VOLUME_MUSICA_PADRAO;
   private _volumeSfx: number = VOLUME_SFX_PADRAO;
-  private _duelosVencidos: number = 0;
-  private _partidasMultiplayerJogadas: number = 0;
-  private _vitoriasCoop: number = 0;
 
   constructor(opcoes: OpcoesGerenciadorJogo = {}) {
     this._persistencia = opcoes.persistencia ?? new PersistenciaService();
@@ -253,7 +168,7 @@ export class GerenciadorJogo {
   }
 
   public get campanhasConcluidas(): number {
-    return this._campanhasConcluidas;
+    return this._progresso.campanhasConcluidas;
   }
 
   public get lentePreferida(): LentePercepcao {
@@ -293,11 +208,7 @@ export class GerenciadorJogo {
   }
 
   public get estatisticas(): EstatisticasJogo {
-    return {
-      duelosVencidos: this._duelosVencidos,
-      partidasMultiplayerJogadas: this._partidasMultiplayerJogadas,
-      vitoriasCoop: this._vitoriasCoop,
-    };
+    return this._progresso.estatisticas;
   }
 
   public cadastrarGato(dados: DadosCadastroGato): Gato {
@@ -311,17 +222,13 @@ export class GerenciadorJogo {
     return gato;
   }
 
-  /**
-   * Edição rápida validada de um gato cadastrado (`MeusGatosView` — Módulo `13`),
-   * preservando `id`, `raca`, `codigoJob` e contagem canônica de `vitorias`.
-   */
   public atualizarGato(id: number, dados: DadosAtualizacaoGato): Gato {
     const gato = this.consultarGato(id);
 
     if (dados.nome !== undefined) {
       const nomeLimpo = dados.nome.trim();
       if (nomeLimpo.length === 0) {
-        throw new BatalhaInvalidaError("O nome do gato não pode estar vazio.");
+        throw new ValidacaoDominioError("O nome do gato não pode estar vazio.");
       }
       gato.nome = nomeLimpo;
     }
@@ -329,14 +236,14 @@ export class GerenciadorJogo {
     if (dados.apelidoGangue !== undefined) {
       const apelidoLimpo = dados.apelidoGangue.trim();
       if (apelidoLimpo.length === 0) {
-        throw new BatalhaInvalidaError("O apelido da gangue não pode estar vazio.");
+        throw new ValidacaoDominioError("O apelido da gangue não pode estar vazio.");
       }
       gato.apelidoGangue = apelidoLimpo;
     }
 
     if (dados.posicaoInicial !== undefined) {
       if (dados.posicaoInicial !== "infantaria" && dados.posicaoInicial !== "retaguarda") {
-        throw new BatalhaInvalidaError(
+        throw new ValidacaoDominioError(
           `Posição de formação inválida: "${String(dados.posicaoInicial)}".`
         );
       }
@@ -364,10 +271,6 @@ export class GerenciadorJogo {
     return encontrado;
   }
 
-  /**
-   * Cria um clone isolado de um gato cadastrado (via `serializarGato` → `criarGato`),
-   * útil para recrutamento/troca na *Taverna do Leite Morno* sem vazar mutações para o elenco base.
-   */
   public clonarGatoDoElenco(id: number): Gato {
     return this.clonarGato(this.consultarGato(id));
   }
@@ -423,9 +326,6 @@ export class GerenciadorJogo {
     return maior + 1;
   }
 
-  /**
-   * Carrega o Elenco Demo completo (6 Raças × 6 Jobs) sem duplicar IDs já cadastrados.
-   */
   public carregarElencoDemo(): Gato[] {
     const adicionados: Gato[] = [];
     for (const ficha of ELENCO_DEMO_PADRAO) {
@@ -467,10 +367,6 @@ export class GerenciadorJogo {
     });
   }
 
-  /**
-   * Atalho 1-clique **Luta Rápida Aleatória** (`02` §3.1): carrega o Elenco Demo se houver `< 2`
-   * gatos cadastrados, sorteia 2 distintos, 1 terreno e `Dia`/`Noite`.
-   */
   public sortearLutaRapidaDuelo(
     tipoControle: OpcoesModoDuelo["tipoControle"] = "vs_ia"
   ): ResultadoLutaRapidaDuelo {
@@ -562,7 +458,7 @@ export class GerenciadorJogo {
       return clone;
     });
     const presetInfo = opcoes.presetTimeB
-      ? this.criarPresetTimeB(opcoes.presetTimeB)
+      ? criarPresetTimeBMultiplayer(opcoes.presetTimeB, this._geradorAleatorio)
       : null;
     const gatosB = presetInfo
       ? presetInfo.membros
@@ -603,93 +499,34 @@ export class GerenciadorJogo {
     });
   }
 
-  // === Registro Explícito de Resultados (Ranking, Estatísticas & Recordes) ===
+  // === Registro de Resultados, Recordes e 16 Títulos Oficiais (delegados a ControladorProgressoJogo) ===
 
-  /**
-   * Credita vitória canônica e `estatisticas.duelosVencidos` para Duelos concluídos (`02` §3.1):
-   * - `vs_ia`: apenas quando o jogador humano (`ladoVencedor === "A"`) vence.
-   * - `local_2p`: credita ao gato vencedor (`"A"` ou `"B"`).
-   * - `simulacao_ia`: **nunca** contabiliza vitórias nem estatísticas.
-   */
   public registrarResultadoDuelo(duelo: ModoDuelo): boolean {
-    if (!duelo.encerrada || !duelo.ladoVencedor || this._batalhasRegistradas.has(duelo)) {
-      return false;
+    const registrou = this._progresso.registrarResultadoDuelo(duelo, this._gatos);
+    if (registrou) {
+      this.salvarEstado();
     }
-    this._batalhasRegistradas.add(duelo);
-
-    if (duelo.tipoControle === "simulacao_ia") {
-      return false;
-    }
-    if (duelo.tipoControle === "vs_ia" && duelo.ladoVencedor !== "A") {
-      return false;
-    }
-
-    const vencedores = duelo.esquadraoVencedor?.membros ?? [];
-    for (const cloneVencedor of vencedores) {
-      this._gatos.get(cloneVencedor.id)?.registrarVitoria();
-    }
-    this._duelosVencidos += 1;
-    this.salvarEstado();
-    return true;
+    return registrou;
   }
 
-  /**
-   * Credita vitórias canônicas e `estatisticas` em partidas Multiplayer (`02` §3.3 / §3.4):
-   * - `simulacao_equipe`: **nunca** contabiliza vitórias nem `estatisticas`.
-   * - `coop_equipe`: soma `partidasMultiplayerJogadas`; se Time A vencer, soma `vitoriasCoop` + vitórias do Time A.
-   * - `pvp_solo` / `pvp_equipe`: soma `partidasMultiplayerJogadas` + vitórias dos gatos do lado vencedor.
-   */
   public registrarResultadoMultiplayer(partida: ModoMultiplayer): boolean {
-    if (!partida.encerrada || !partida.ladoVencedor || this._batalhasRegistradas.has(partida)) {
-      return false;
+    const registrou = this._progresso.registrarResultadoMultiplayer(partida, this._gatos);
+    if (registrou) {
+      this.salvarEstado();
     }
-    this._batalhasRegistradas.add(partida);
-
-    if (partida.subformato === "simulacao_equipe") {
-      return false;
-    }
-
-    this._partidasMultiplayerJogadas += 1;
-
-    if (partida.subformato === "coop_equipe") {
-      if (partida.ladoVencedor === "A") {
-        this._vitoriasCoop += 1;
-        for (const membro of partida.esquadraoA.membros) {
-          this._gatos.get(membro.id)?.registrarVitoria();
-        }
-      }
-    } else {
-      const vencedores = partida.esquadraoVencedor?.membros ?? [];
-      for (const membro of vencedores) {
-        this._gatos.get(membro.id)?.registrarVitoria();
-      }
-    }
-
-    this.salvarEstado();
-    return true;
+    return registrou;
   }
 
   public registrarResultadoDesafio(resultado: ResultadoDesafioTatico): void {
-    if (!resultado.concluido || !resultado.rank) {
-      return;
+    if (this._progresso.registrarResultadoDesafio(resultado)) {
+      this.salvarEstado();
     }
-
-    const anterior = this._melhoresRanksDesafios.get(resultado.codigoDesafio);
-    if (!anterior || PESO_RANK_DESAFIO[resultado.rank] > PESO_RANK_DESAFIO[anterior]) {
-      this._melhoresRanksDesafios.set(resultado.codigoDesafio, resultado.rank);
-    }
-    this.salvarEstado();
   }
 
   public obterMelhorRankDesafio(codigo: CodigoDesafioTatico): RankDesafio | null {
-    return this._melhoresRanksDesafios.get(codigo) ?? null;
+    return this._progresso.obterMelhorRankDesafio(codigo);
   }
 
-  /**
-   * Salva o recorde persistente do Minigame (`recordesMinigames`).
-   * **Somente** quando `campanhaAtiva` é fornecida (jogado no `exploracao_bairro`) o resultado
-   * alimenta `bonusPreLutaAtivo` e o progresso/entrega das Missões Secundárias da Campanha!
-   */
   public registrarResultadoMinigame(
     resultado: ResultadoMinigame,
     campanhaAtiva?: ModoCampanhaCidade,
@@ -698,68 +535,33 @@ export class GerenciadorJogo {
       readonly entregarMissaoAutomaticamente?: boolean;
     }
   ): ResultadoRegistroMinigame {
-    const anterior = this._recordesMinigames.get(resultado.minigameId);
-    const melhorRank =
-      anterior && FabricaMinigames.compararRank(anterior.melhorRank, resultado.rank) > 0
-        ? anterior.melhorRank
-        : resultado.rank;
-    const melhorPontuacao = Math.max(
-      anterior?.melhorPontuacao ?? 0,
-      Math.max(0, Math.floor(resultado.pontuacao))
+    const registro = this._progresso.registrarResultadoMinigame(
+      resultado,
+      campanhaAtiva,
+      opcoesCampanha
     );
-    const novoRecorde =
-      !anterior ||
-      resultado.pontuacao > anterior.melhorPontuacao ||
-      FabricaMinigames.compararRank(resultado.rank, anterior.melhorRank) > 0;
-
-    const recordeAtual: RecordeMinigame = {
-      melhorPontuacao,
-      melhorRank,
-      vezesJogadas: (anterior?.vezesJogadas ?? 0) + 1,
-    };
-    this._recordesMinigames.set(resultado.minigameId, recordeAtual);
-
-    let retornoCampanha: ResultadoMinigameCampanha | null = null;
-    if (campanhaAtiva) {
-      retornoCampanha = campanhaAtiva.registrarResultadoMinigameNaCampanha(
-        resultado,
-        opcoesCampanha
-      );
-      this.absorverMissoesCampanha(campanhaAtiva);
-    }
-
     this.salvarEstado();
-    return {
-      novoRecorde,
-      recordeAtual,
-      retornoCampanha,
-    };
+    return registro;
   }
 
   public obterRecordeMinigame(id: CodigoMinigame): RecordeMinigame | null {
-    const rec = this._recordesMinigames.get(id);
-    return rec ? { ...rec } : null;
+    return this._progresso.obterRecordeMinigame(id);
   }
 
   public listarRecordesMinigames(): Partial<Record<CodigoMinigame, RecordeMinigame>> {
-    const obj: Partial<Record<CodigoMinigame, RecordeMinigame>> = {};
-    for (const [codigo, recorde] of this._recordesMinigames.entries()) {
-      obj[codigo] = { ...recorde };
-    }
-    return obj;
+    return this._progresso.listarRecordesMinigames();
   }
 
   public registrarMissaoSecundariaConcluida(missaoId: CodigoMissaoSecundaria): boolean {
-    if (this._missoesSecundariasConcluidas.has(missaoId)) {
-      return false;
+    const adicionou = this._progresso.registrarMissaoSecundariaConcluida(missaoId);
+    if (adicionou) {
+      this.salvarEstado();
     }
-    this._missoesSecundariasConcluidas.add(missaoId);
-    this.salvarEstado();
-    return true;
+    return adicionou;
   }
 
   public sincronizarMissoesCampanha(campanha: ModoCampanhaCidade): number {
-    const adicionadas = this.absorverMissoesCampanha(campanha);
+    const adicionadas = this._progresso.absorverMissoesCampanha(campanha);
     if (adicionadas > 0) {
       this.salvarEstado();
     }
@@ -767,85 +569,40 @@ export class GerenciadorJogo {
   }
 
   public listarMissoesSecundariasConcluidas(): readonly CodigoMissaoSecundaria[] {
-    return CODIGOS_MISSOES_SECUNDARIAS.filter((id) =>
-      this._missoesSecundariasConcluidas.has(id)
-    );
+    return this._progresso.listarMissoesSecundariasConcluidas();
   }
 
   public registrarConclusaoCampanha(campanha: ModoCampanhaCidade): boolean {
-    if (
-      campanha.estado !== "vitoria_campanha" ||
-      this._campanhasRegistradas.has(campanha)
-    ) {
-      return false;
+    const registrou = this._progresso.registrarConclusaoCampanha(campanha);
+    if (registrou) {
+      this.salvarEstado();
     }
-    this._campanhasRegistradas.add(campanha);
-    this._campanhasConcluidas += 1;
-    this.absorverMissoesCampanha(campanha);
-    this.salvarEstado();
-    return true;
+    return registrou;
   }
 
-  // === Derivação Determinística dos 16/16 Títulos Oficiais (`02` §3.4) ===
-
   public obterTitulosDesbloqueados(): readonly string[] {
-    const titulos: string[] = [];
-
-    if (this._campanhasConcluidas >= 1) {
-      titulos.push(TITULO_CAMPANHA_CONCLUIDA);
-    }
-
-    const ranksDesafios = CATALOGO_DESAFIOS.map((d) => this._melhoresRanksDesafios.get(d.codigo));
-    const todosDesafiosConcluidos = ranksDesafios.every(
-      (r) => r === "B" || r === "A" || r === "S"
-    );
-    const todosDesafiosRankS = ranksDesafios.every((r) => r === "S");
-
-    if (todosDesafiosConcluidos) {
-      titulos.push(TITULO_DESAFIOS_CONCLUIDOS);
-    }
-    if (todosDesafiosRankS) {
-      titulos.push(META_TITULO_DESAFIOS);
-    }
-
-    titulos.push(...FabricaMinigames.obterTitulosDesbloqueados(this.listarRecordesMinigames()));
-    titulos.push(
-      ...FabricaMissoesSecundarias.obterTitulosDesbloqueados(
-        this.listarMissoesSecundariasConcluidas()
-      )
-    );
-
-    return titulos;
+    return this._progresso.obterTitulosDesbloqueados();
   }
 
   public obterCatalogoTitulos(): readonly StatusTituloOficial[] {
-    const desbloqueados = new Set(this.obterTitulosDesbloqueados());
-    return CATALOGO_TITULOS_OFICIAIS.map((def) => ({
-      ...def,
-      desbloqueado: desbloqueados.has(def.titulo),
-    }));
+    return this._progresso.obterCatalogoTitulos();
   }
 
   // === Persistência (`versao: 1`, 100% Retrocompatível) ===
 
   public salvarEstado(): boolean {
-    const ranksObj: Partial<Record<CodigoDesafioTatico, RankDesafio>> = {};
-    for (const [codigo, rank] of this._melhoresRanksDesafios.entries()) {
-      ranksObj[codigo] = rank;
-    }
-
     const estado: EstadoSalvoJogo = {
       versao: 1,
       gatos: this.listarGatos().map((gato) => serializarGato(gato)),
-      melhoresRanksDesafios: ranksObj,
-      campanhasConcluidas: this._campanhasConcluidas,
+      melhoresRanksDesafios: this._progresso.exportarRanksDesafios(),
+      campanhasConcluidas: this._progresso.campanhasConcluidas,
       lentePreferida: this._lentePreferida,
       audioMudo: this._audioMudo,
-      recordesMinigames: this.listarRecordesMinigames(),
-      missoesSecundariasConcluidas: this.listarMissoesSecundariasConcluidas(),
+      recordesMinigames: this._progresso.listarRecordesMinigames(),
+      missoesSecundariasConcluidas: this._progresso.listarMissoesSecundariasConcluidas(),
       volumeMusica: this._volumeMusica,
       volumeSfx: this._volumeSfx,
-      estatisticas: this.estatisticas,
+      estatisticas: this._progresso.estatisticas,
     };
 
     return this._persistencia.salvar(estado);
@@ -871,52 +628,21 @@ export class GerenciadorJogo {
       }
     }
 
-    this._melhoresRanksDesafios.clear();
-    for (const [codigo, rank] of Object.entries(salvo.melhoresRanksDesafios)) {
-      if (rank === "S" || rank === "A" || rank === "B") {
-        this._melhoresRanksDesafios.set(codigo as CodigoDesafioTatico, rank);
-      }
-    }
-
-    this._recordesMinigames.clear();
-    for (const codigo of CODIGOS_MINIGAMES) {
-      const rec = salvo.recordesMinigames[codigo];
-      if (rec) {
-        this._recordesMinigames.set(codigo, { ...rec });
-      }
-    }
-
-    this._missoesSecundariasConcluidas.clear();
-    for (const missaoId of salvo.missoesSecundariasConcluidas) {
-      this._missoesSecundariasConcluidas.add(missaoId);
-    }
-
-    this._campanhasConcluidas = salvo.campanhasConcluidas;
+    this._progresso.restaurarDeEstadoSalvo(salvo);
     this._lentePreferida = salvo.lentePreferida;
     this._audioMudo = salvo.audioMudo;
     this._volumeMusica = clampVolumeAudio(salvo.volumeMusica, VOLUME_MUSICA_PADRAO);
     this._volumeSfx = clampVolumeAudio(salvo.volumeSfx, VOLUME_SFX_PADRAO);
-    this._duelosVencidos = salvo.estatisticas.duelosVencidos;
-    this._partidasMultiplayerJogadas = salvo.estatisticas.partidasMultiplayerJogadas;
-    this._vitoriasCoop = salvo.estatisticas.vitoriasCoop;
     return true;
   }
 
   public limparDadosSalvos(): void {
     this._gatos.clear();
-    this._melhoresRanksDesafios.clear();
-    this._recordesMinigames.clear();
-    this._missoesSecundariasConcluidas.clear();
-    this._campanhasConcluidas = 0;
-    this._duelosVencidos = ESTATISTICAS_JOGO_PADRAO.duelosVencidos;
-    this._partidasMultiplayerJogadas = ESTATISTICAS_JOGO_PADRAO.partidasMultiplayerJogadas;
-    this._vitoriasCoop = ESTATISTICAS_JOGO_PADRAO.vitoriasCoop;
+    this._progresso.limpar();
     this._volumeMusica = VOLUME_MUSICA_PADRAO;
     this._volumeSfx = VOLUME_SFX_PADRAO;
     this._persistencia.limpar();
   }
-
-  // === Internos Encapsulados ===
 
   private clonarGato(gato: Gato): Gato {
     const ficha = serializarGato(gato);
@@ -927,17 +653,6 @@ export class GerenciadorJogo {
     return clone;
   }
 
-  private absorverMissoesCampanha(campanha: ModoCampanhaCidade): number {
-    let adicionadas = 0;
-    for (const id of campanha.missoes.listarConcluidas()) {
-      if (!this._missoesSecundariasConcluidas.has(id)) {
-        this._missoesSecundariasConcluidas.add(id);
-        adicionadas += 1;
-      }
-    }
-    return adicionadas;
-  }
-
   private sortearIndice(tamanho: number): number {
     if (tamanho <= 1) {
       return 0;
@@ -945,103 +660,5 @@ export class GerenciadorJogo {
     const bruto = this._geradorAleatorio();
     const seguro = Number.isFinite(bruto) ? Math.max(0, Math.min(0.999999, bruto)) : 0;
     return Math.floor(seguro * tamanho);
-  }
-
-  /**
-   * Presets oficiais de Time B para Multiplayer (`4v4`, 100% nas 13 combinações blindadas),
-   * permitindo jogar Co-op ou Simulação 4v4 mesmo apenas com os 6 gatos do `ELENCO_DEMO_PADRAO`.
-   */
-  private criarPresetTimeB(preset: PresetTimeBMultiplayer): {
-    readonly nome: string;
-    readonly membros: Gato[];
-  } {
-    const rng = this._geradorAleatorio;
-    if (preset === "gangue_beco") {
-      return {
-        nome: "Gangue do Beco",
-        membros: [
-          criarGato(
-            {
-              id: 9701,
-              nome: "Bolinha da Esquina",
-              codigoRaca: "vira_lata",
-              codigoJob: "guerreiro_luz_poste",
-              apelidoGangue: "Gangue do Beco",
-              posicaoInicial: "infantaria",
-            },
-            rng
-          ),
-          criarGato(
-            {
-              id: 9702,
-              nome: "Sombra de Veludo",
-              codigoRaca: "bombaim",
-              codigoJob: "cavaleiro_sombrio_beco",
-              apelidoGangue: "Gangue do Beco",
-              posicaoInicial: "infantaria",
-            },
-            rng
-          ),
-          criarGato(
-            {
-              id: 9703,
-              nome: "Fumaça Agourenta",
-              codigoRaca: "siames",
-              codigoJob: "mago_negro_caldeirao",
-              apelidoGangue: "Gangue do Beco",
-              posicaoInicial: "retaguarda",
-            },
-            rng
-          ),
-          criarGato(
-            {
-              id: 9704,
-              nome: "Irmã Mingau",
-              codigoRaca: "persa",
-              codigoJob: "sacerdote_sache",
-              apelidoGangue: "Gangue do Beco",
-              posicaoInicial: "retaguarda",
-            },
-            rng
-          ),
-        ],
-      };
-    }
-
-    return {
-      nome: "Corte de Don Bigode",
-      membros: [
-        new GatoChefe({
-          id: 9800,
-          nome: "Don Bigode",
-          posicaoInicial: "infantaria",
-          geradorAleatorio: rng,
-        }),
-        new FortalezaDeLata({
-          id: 9801,
-          nome: "Guarda Real Latão",
-          raca: RACAS_GATO.vira_lata,
-          apelidoGangue: "Corte de Don Bigode",
-          posicaoInicial: "infantaria",
-          geradorAleatorio: rng,
-        }),
-        new SacerdoteDoSache({
-          id: 9802,
-          nome: "Mordomo do Rei",
-          raca: RACAS_GATO.persa,
-          apelidoGangue: "Corte de Don Bigode",
-          posicaoInicial: "retaguarda",
-          geradorAleatorio: rng,
-        }),
-        new MagoNegroDeCaldeirao({
-          id: 9803,
-          nome: "Arcano da Garoa",
-          raca: RACAS_GATO.sphynx,
-          apelidoGangue: "Corte de Don Bigode",
-          posicaoInicial: "retaguarda",
-          geradorAleatorio: rng,
-        }),
-      ],
-    };
   }
 }

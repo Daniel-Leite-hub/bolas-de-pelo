@@ -1,4 +1,4 @@
-import { BatalhaInvalidaError } from "../exceptions";
+import { ValidacaoDominioError } from "../exceptions";
 import type { LentePercepcao } from "../types/CombateTypes";
 import type {
   CenaNarrativa,
@@ -130,10 +130,10 @@ export class SessaoDialogo {
    */
   public escolherOpcao(opcaoId: string): ResultadoEscolhaDialogo {
     if (this._concluida) {
-      throw new BatalhaInvalidaError("A sessão de diálogo já foi concluída.");
+      throw new ValidacaoDominioError("A sessão de diálogo já foi concluída.");
     }
     if (this._reacaoAtiva !== null) {
-      throw new BatalhaInvalidaError(
+      throw new ValidacaoDominioError(
         "Avance a reação atual antes de selecionar outra opção de resposta."
       );
     }
@@ -142,7 +142,7 @@ export class SessaoDialogo {
     const opcoes = falaBruta?.opcoesResposta ?? [];
     const escolhida = opcoes.find((opcao) => opcao.id === opcaoId);
     if (!escolhida) {
-      throw new BatalhaInvalidaError(
+      throw new ValidacaoDominioError(
         `A opção de diálogo "${opcaoId}" não está disponível na fala atual.`
       );
     }

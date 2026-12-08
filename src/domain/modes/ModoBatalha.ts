@@ -2,14 +2,14 @@ import {
   sugerirEstrategiaParaGato,
   type EstrategiaIA,
 } from "../ai";
-import { CatalogoCombos } from "../battle/CatalogoCombos";
+import { AnalisadorLenteHumana } from "../battle/AnalisadorLenteHumana";
 import { Esquadrao } from "../battle/Esquadrao";
+import { ModificadorCombateComposto } from "../battle/ModificadorCombateComposto";
+import { ResolvedorAcoesBatalha } from "../battle/ResolvedorAcoesBatalha";
 import type { Gato } from "../entities/Gato";
-import { GatoChefe } from "../entities/GatoChefe";
 import {
   AlvoInvalidoError,
   BatalhaInvalidaError,
-  JogadorDerrotadoError,
 } from "../exceptions";
 import type { PetiscoReliquia } from "../items/PetiscoReliquia";
 import type {
@@ -17,16 +17,10 @@ import type {
   TerrenoCidade,
 } from "../territories/TerrenoCidade";
 import type {
-  AmeacaPublicaPvP,
   ComandoTurno,
-  ContextoAtacanteTerritorio,
   ControladorGato,
   EventoCombate,
-  ModificadorCombateTerritorio,
   PainelLenteHumana,
-  PeriodoDia,
-  PrevisaoAcaoIA,
-  StatusElementoCenario,
 } from "../types/CombateTypes";
 
 export type LadoEsquadrao = "A" | "B";
@@ -54,50 +48,10 @@ export interface ResultadoAcaoTurno {
 }
 
 /**
- * Decorator interno que combina o `TerrenoCidade` real com a tensão crescente
- * ("Hora da Ração") e os bônus passivos das Relíquias do esquadrão atacante.
- */
-class ModificadorCombateComposto implements ModificadorCombateTerritorio {
-  constructor(
-    private readonly _terreno: TerrenoCidade,
-    private readonly _nivelHoraDaRacao: number,
-    private readonly _bonusCuraCochiloReliquias: number
-  ) {}
-
-  public get nome(): string {
-    return this._terreno.nome;
-  }
-
-  public get periodoAtual(): PeriodoDia {
-    return this._terreno.periodoAtual;
-  }
-
-  public get ehTerrenoFrio(): boolean {
-    return this._terreno.ehTerrenoFrio;
-  }
-
-  public modificarDanoCausado(atacante: ContextoAtacanteTerritorio, danoBase: number): number {
-    const aposTerreno = this._terreno.modificarDanoCausado(atacante, danoBase);
-    if (this._nivelHoraDaRacao <= 0) {
-      return aposTerreno;
-    }
-    const multiplicadorTensao = 1 + this._nivelHoraDaRacao * 0.25;
-    return Math.max(1, Math.round(aposTerreno * multiplicadorTensao));
-  }
-
-  public calcularCuraExtraCochilo(): number {
-    return this._terreno.calcularCuraExtraCochilo() + this._bonusCuraCochiloReliquias;
-  }
-}
-
-/**
  * Superclasse abstrata de todos os Modos de Batalha do domínio.
- * Orquestra:
- * - Linha do tempo de turnos por Velocidade (estilo *Sora no Kiseki*).
- * - Formação 2×2 (`Esquadrao`), `TerrenoCidade` + `CicloDiaNoite` e Relíquias.
- * - **Pulo em Bando** (ataque de apoio automático na mesma fileira, 1x/rodada).
- * - **Hora da Ração** (tensão crescente que garante lutas rápidas sem empates).
- * - **Lente Humana** (previsão exata da IA no PvE + Radar/Ameaças Públicas no PvP).
+ * Orquestra o ciclo de rodadas e a linha do tempo de turnos por Velocidade (*Sora no Kiseki*),
+ * delegando a resolução de ações/combos a `ResolvedorAcoesBatalha` e o painel de telemetria
+ * da Lente Humana a `AnalisadorLenteHumana`.
  */
 export abstract class ModoBatalha {
   public static readonly FATOR_APOIO_EM_BANDO_BASE = 0.35;
@@ -111,6 +65,8 @@ export abstract class ModoBatalha {
   private readonly _estrategiasPorGato: Map<number, EstrategiaIA>;
   private readonly _rodadaInicioTensao: number;
   private readonly _treguaChronoAtiva: boolean;
+  private readonly _resolvedorAcoes: ResolvedorAcoesBatalha;
+  private readonly _analisadorLente: AnalisadorLenteHumana;
 
   private _rodadaAtual: number = 0;
   private _filaTurnos: Gato[] = [];
@@ -135,6 +91,11 @@ export abstract class ModoBatalha {
     this._estrategiasPorGato = new Map(opcoes.estrategiasPorGato ?? []);
     this._rodadaInicioTensao = Math.max(2, Math.floor(opcoes.rodadaInicioTensao ?? 8));
     this._treguaChronoAtiva = opcoes.treguaChronoAtiva ?? false;
+    this._resolvedorAcoes = new ResolvedorAcoesBatalha(
+      this._terreno,
+      ModoBatalha.FATOR_APOIO_EM_BANDO_BASE
+    );
+    this._analisadorLente = new AnalisadorLenteHumana();
 
     this.validarEquipesIniciais();
 
@@ -146,7 +107,6 @@ export abstract class ModoBatalha {
 
     this.configurarControladoresEEstrategiasPadrao();
 
-    // Aplica efeitos de início de batalha das relíquias (ex: Caixa de Papelão +1)
     for (const reliquia of this._reliquiasA) {
       this._historico.push(...reliquia.aplicarNoInicioDaBatalha(this._esquadraoA.membros));
     }
@@ -351,108 +311,21 @@ export abstract class ModoBatalha {
     const esquadraoInimigo = ladoAtor === "A" ? this._esquadraoB : this._esquadraoA;
     const reliquiasAtor = ladoAtor === "A" ? this._reliquiasA : this._reliquiasB;
 
-    const eventos: EventoCombate[] = [];
-
     if (comando.tipo === "REPOSICIONAR") {
-      const aliadoTroca =
-        comando.aliadoTrocaId !== undefined
-          ? esquadraoAtor.membros.find((m) => m.id === comando.aliadoTrocaId)
-          : undefined;
-
-      const usarGratis = this.proximoReposicionarEhGratis(ladoAtor);
-
-      const eventoReposicionar = esquadraoAtor.reposicionarGato(ator, aliadoTroca, usarGratis);
-      if (usarGratis) {
-        if (ladoAtor === "A") {
-          this._usouReposicionarGratisA = true;
-        } else {
-          this._usouReposicionarGratisB = true;
-        }
-      }
-
-      eventos.push(eventoReposicionar);
-      this._historico.push(...eventos);
-
-      return {
-        eventos,
-        consumiuTurno: false,
-        batalhaEncerrada: this._encerrada,
-        ladoVencedor: this._ladoVencedor,
-        esquadraoVencedor: this.esquadraoVencedor,
-      };
+      return this.executarReposicionamento(ator, ladoAtor, esquadraoAtor, comando.aliadoTrocaId);
     }
 
     const modificador = this.criarModificadorCombate(reliquiasAtor);
-
-    switch (comando.tipo) {
-      case "ATACAR": {
-        const alvo = this.resolverAlvoInimigo(ator, esquadraoInimigo, comando.alvoId);
-        const eventoAtaque = ator.atacar(alvo, modificador);
-        eventos.push(eventoAtaque);
-
-        this.coletarTransicaoChefe(alvo, eventos);
-        this.processarGanchoTerrenoAtaque(ator, alvo, eventos);
-
-        if (eventoAtaque.critico && !eventoAtaque.esquivou && alvo.estaVivo()) {
-          this.tentarPuloEmBando(ator, alvo, esquadraoAtor, reliquiasAtor, modificador, eventos);
-        }
-        break;
-      }
-
-      case "ESPECIAL": {
-        const alvo = this.resolverAlvoEspecial(
-          ator,
-          esquadraoAtor,
-          esquadraoInimigo,
-          comando.alvoId
-        );
-        const alvoEhInimigo = esquadraoInimigo.possuiGato(alvo.id);
-        const eventoEspecial = ator.usarHabilidadeEspecial(
-          alvo,
-          esquadraoAtor.listarVivos(),
-          modificador
-        );
-        eventos.push(eventoEspecial);
-
-        if (alvoEhInimigo) {
-          this.coletarTransicaoChefe(alvo, eventos);
-          if (ator.alcance === "corpo_a_corpo") {
-            this.processarGanchoTerrenoAtaque(ator, alvo, eventos);
-          }
-          if (
-            !eventoEspecial.esquivou &&
-            (eventoEspecial.dano ?? 0) > 0 &&
-            alvo.estaVivo()
-          ) {
-            this.tentarPuloEmBando(ator, alvo, esquadraoAtor, reliquiasAtor, modificador, eventos);
-          }
-        }
-        break;
-      }
-
-      case "AFIAR_GARRAS": {
-        eventos.push(ator.afiarGarras());
-        break;
-      }
-
-      case "COCHILO_DA_TARDE": {
-        eventos.push(ator.cochiloDaTarde(modificador));
-        break;
-      }
-
-      case "EXPLORAR_CENARIO": {
-        if (!comando.elementoId) {
-          throw new BatalhaInvalidaError("É necessário informar o elemento do cenário a explorar.");
-        }
-        eventos.push(this._terreno.explorarElemento(ator, comando.elementoId));
-        if (ladoAtor === "A") {
-          this._elementosUsadosA.add(comando.elementoId);
-        } else {
-          this._elementosUsadosB.add(comando.elementoId);
-        }
-        break;
-      }
-    }
+    const eventos = this._resolvedorAcoes.executar({
+      ator,
+      comando,
+      esquadraoAtor,
+      esquadraoInimigo,
+      reliquiasAtor,
+      modificador,
+      jaAjudouNaRodada: this._jaAjudouNaRodada,
+      elementosUsadosAtor: ladoAtor === "A" ? this._elementosUsadosA : this._elementosUsadosB,
+    });
 
     this._historico.push(...eventos);
 
@@ -507,73 +380,19 @@ export abstract class ModoBatalha {
   }
 
   /**
-   * Compila todas as informações estratégicas exibidas na **Lente Humana**:
-   * - Previsão de horário Dia ↔ Noite e perigos do terreno (ex: próximo latido do Chrono).
-   * - Estado e cargas restantes de cada Elemento de Cenário.
-   * - Previsão EXATA do próximo comando de cada gato inimigo controlado por IA (PvE).
-   * - Alerta de Ameaças Públicas (quais Especiais cada rival humano já pode pagar) no PvP!
+   * Compila todas as informações estratégicas exibidas na **Lente Humana**.
    */
   public obterPainelLenteHumana(ladoObservador: LadoEsquadrao = "A"): PainelLenteHumana {
-    const elementosCenario: StatusElementoCenario[] = this._terreno.elementos.map((el) => ({
-      id: el.id,
-      nome: el.nome,
-      disponivelAgora: el.estaDisponivel(this._terreno.periodoAtual),
-      usosRestantes: el.usosRestantes,
-      descricao: el.descricao,
-    }));
-
-    const esquadraoOponente = ladoObservador === "A" ? this._esquadraoB : this._esquadraoA;
-    const esquadraoObservador = ladoObservador === "A" ? this._esquadraoA : this._esquadraoB;
-
-    const previsoesIA: PrevisaoAcaoIA[] = [];
-    const ameacasPublicasPvP: AmeacaPublicaPvP[] = [];
-
-    for (const inimigo of esquadraoOponente.listarVivos()) {
-      const controlador = this.obterControladorDoGato(inimigo.id);
-      if (controlador === "ia") {
-        const estrategia = this.obterEstrategiaDoGato(inimigo);
-        const previsaoBase = estrategia.preverProximaAcao({
-          ator: inimigo,
-          aliados: esquadraoOponente,
-          inimigos: esquadraoObservador,
-          terreno: this._terreno,
-          rodadaAtual: this._rodadaAtual,
-        });
-        const alertaEspecial = inimigo.obterAlertaEspecialTelegraph();
-        previsoesIA.push(
-          alertaEspecial ? { ...previsaoBase, alertaEspecial } : previsaoBase
-        );
-      } else {
-        const pronto = inimigo.especialPronto;
-        const alertaVip = inimigo.obterAlertaEspecialTelegraph();
-        ameacasPublicasPvP.push({
-          gatoId: inimigo.id,
-          gatoNome: inimigo.nome,
-          nomeEspecial: inimigo.nomeHabilidadeEspecial,
-          pontosAtuais: inimigo.pontosHabilidade,
-          custoEspecial: inimigo.custoPontosEspecial,
-          prontoParaUsar: pronto,
-          alerta:
-            alertaVip ??
-            (pronto
-              ? `ALERTA: ${inimigo.nome} já tem ${inimigo.pontosHabilidade}/${inimigo.custoPontosEspecial} pts e pode usar ${inimigo.nomeHabilidadeEspecial}!`
-              : `${inimigo.nome} precisa de mais ${inimigo.custoPontosEspecial - inimigo.pontosHabilidade} pt(s) para ${inimigo.nomeHabilidadeEspecial}.`),
-        });
-      }
-    }
-
-    return {
+    return this._analisadorLente.compilarPainel({
+      esquadraoObservador: ladoObservador === "A" ? this._esquadraoA : this._esquadraoB,
+      esquadraoOponente: ladoObservador === "A" ? this._esquadraoB : this._esquadraoA,
+      terreno: this._terreno,
       rodadaAtual: this._rodadaAtual,
-      periodoAtual: this._terreno.periodoAtual,
       nivelHoraDaRacao: this.nivelHoraDaRacao,
-      previsaoTerreno: this._terreno.obterPrevisaoHumana(
-        this._rodadaAtual,
-        this.criarContextoTerreno()
-      ),
-      elementosCenario,
-      previsoesIA,
-      ameacasPublicasPvP,
-    };
+      contextoTerreno: this.criarContextoTerreno(),
+      obterControlador: (id) => this.obterControladorDoGato(id),
+      obterEstrategia: (gato) => this.obterEstrategiaDoGato(gato),
+    });
   }
 
   protected registrarEventoExterno(evento: EventoCombate): void {
@@ -586,6 +405,40 @@ export abstract class ModoBatalha {
     readonly motivo: string;
   } | null {
     return null;
+  }
+
+  private executarReposicionamento(
+    ator: Gato,
+    ladoAtor: LadoEsquadrao,
+    esquadraoAtor: Esquadrao,
+    aliadoTrocaId: number | undefined
+  ): ResultadoAcaoTurno {
+    const aliadoTroca =
+      aliadoTrocaId !== undefined
+        ? esquadraoAtor.membros.find((m) => m.id === aliadoTrocaId)
+        : undefined;
+
+    const usarGratis = this.proximoReposicionarEhGratis(ladoAtor);
+    const eventoReposicionar = esquadraoAtor.reposicionarGato(ator, aliadoTroca, usarGratis);
+
+    if (usarGratis) {
+      if (ladoAtor === "A") {
+        this._usouReposicionarGratisA = true;
+      } else {
+        this._usouReposicionarGratisB = true;
+      }
+    }
+
+    const eventos = [eventoReposicionar];
+    this._historico.push(...eventos);
+
+    return {
+      eventos,
+      consumiuTurno: false,
+      batalhaEncerrada: this._encerrada,
+      ladoVencedor: this._ladoVencedor,
+      esquadraoVencedor: this.esquadraoVencedor,
+    };
   }
 
   private validarEquipesIniciais(): void {
@@ -643,119 +496,6 @@ export abstract class ModoBatalha {
       terreno: this._terreno,
       rodadaAtual: this._rodadaAtual,
     });
-  }
-
-  private resolverAlvoInimigo(
-    ator: Gato,
-    esquadraoInimigo: Esquadrao,
-    alvoId: number | undefined
-  ): Gato {
-    if (alvoId === undefined) {
-      throw new AlvoInvalidoError(`É obrigatório informar o alvo de ${ator.nome}.`);
-    }
-    const alvo = esquadraoInimigo.membros.find((m) => m.id === alvoId);
-    if (!alvo) {
-      throw new AlvoInvalidoError(
-        `O alvo #${alvoId} não pertence ao esquadrão inimigo ${esquadraoInimigo.nome}.`
-      );
-    }
-    esquadraoInimigo.validarAlvoParaAtacante(ator, alvo);
-    return alvo;
-  }
-
-  private resolverAlvoEspecial(
-    ator: Gato,
-    esquadraoAtor: Esquadrao,
-    esquadraoInimigo: Esquadrao,
-    alvoId: number | undefined
-  ): Gato {
-    if (alvoId === undefined) {
-      throw new AlvoInvalidoError(
-        `É obrigatório informar o alvo para ${ator.nomeHabilidadeEspecial}.`
-      );
-    }
-
-    if (ator.especialAceitaAliado) {
-      const aliado = esquadraoAtor.membros.find((m) => m.id === alvoId);
-      if (aliado) {
-        if (!aliado.estaVivo()) {
-          throw new JogadorDerrotadoError(aliado.nome, "receber a Bênção do Sachê");
-        }
-        return aliado;
-      }
-    }
-
-    return this.resolverAlvoInimigo(ator, esquadraoInimigo, alvoId);
-  }
-
-  private coletarTransicaoChefe(alvo: Gato, eventos: EventoCombate[]): void {
-    if (alvo instanceof GatoChefe) {
-      const transicao = alvo.consumirEventoTransicaoFase();
-      if (transicao) {
-        eventos.push(transicao);
-      }
-    }
-  }
-
-  private processarGanchoTerrenoAtaque(
-    ator: Gato,
-    alvo: Gato,
-    eventos: EventoCombate[]
-  ): void {
-    const eventoTerreno = this._terreno.aoRealizarAtaque(ator, alvo);
-    if (eventoTerreno) {
-      eventos.push(eventoTerreno);
-    }
-  }
-
-  private tentarPuloEmBando(
-    ator: Gato,
-    alvo: Gato,
-    esquadraoAtor: Esquadrao,
-    reliquiasAtor: readonly PetiscoReliquia[],
-    modificador: ModificadorCombateTerritorio,
-    eventos: EventoCombate[]
-  ): void {
-    const parceiro = esquadraoAtor.obterParceiroDeLinha(ator.id);
-    if (!parceiro || this._jaAjudouNaRodada.has(parceiro.id) || !alvo.estaVivo()) {
-      return;
-    }
-
-    this._jaAjudouNaRodada.add(parceiro.id);
-    const bonusReliquia = reliquiasAtor.reduce(
-      (acc, rel) => acc + rel.bonusFatorApoioEmBando,
-      0
-    );
-    const fator = ModoBatalha.FATOR_APOIO_EM_BANDO_BASE + bonusReliquia;
-
-    const eventoBase = parceiro.executarApoioEmBando(alvo, modificador, fator);
-    const combo = CatalogoCombos.resolverCombo(ator.codigoJob, parceiro.codigoJob);
-
-    const eventoApoio: EventoCombate = combo
-      ? {
-          ...eventoBase,
-          iniciadorComboId: ator.id,
-          comboId: combo.id,
-          comboNome: combo.nomeFelino,
-          ...(!eventoBase.esquivou
-            ? {
-                mensagem: combo.gerarMensagemFelina(
-                  ator.nome,
-                  parceiro.nome,
-                  alvo.nome,
-                  eventoBase.dano ?? 0
-                ),
-                mensagemHumana: combo.gerarMensagemHumana(ator.nome, parceiro.nome, alvo.nome),
-              }
-            : {}),
-        }
-      : {
-          ...eventoBase,
-          iniciadorComboId: ator.id,
-        };
-
-    eventos.push(eventoApoio);
-    this.coletarTransicaoChefe(alvo, eventos);
   }
 
   private criarContextoTerreno(): ContextoFimDeRodadaTerreno | undefined {

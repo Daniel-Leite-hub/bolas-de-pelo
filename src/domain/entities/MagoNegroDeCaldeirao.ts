@@ -1,4 +1,5 @@
 import { DoenteEffect } from "../effects";
+import type { CodigoNpc } from "../narrative/DialogoTypes";
 import type {
   EventoCombate,
   GeradorAleatorio,
@@ -15,6 +16,7 @@ export interface OpcoesMagoNegroDeCaldeirao {
   readonly nivelAzar?: number;
   readonly apelidoGangue?: string;
   readonly posicaoInicial?: PosicaoFormacao;
+  readonly npcId?: CodigoNpc;
   readonly geradorAleatorio?: GeradorAleatorio;
 }
 
@@ -42,6 +44,7 @@ export class MagoNegroDeCaldeirao extends Gato {
       spriteId: "mago-caldeirao",
       ...(opcoes.apelidoGangue ? { apelidoGangue: opcoes.apelidoGangue } : {}),
       ...(opcoes.posicaoInicial ? { posicaoInicial: opcoes.posicaoInicial } : {}),
+      ...(opcoes.npcId ? { npcId: opcoes.npcId } : {}),
       ...(opcoes.geradorAleatorio ? { geradorAleatorio: opcoes.geradorAleatorio } : {}),
     });
     const azar = opcoes.nivelAzar ?? 7;
@@ -72,6 +75,10 @@ export class MagoNegroDeCaldeirao extends Gato {
 
   public get custoPontosEspecial(): number {
     return MagoNegroDeCaldeirao.CUSTO_SEXTA_FEIRA_13;
+  }
+
+  public override selecionarAlvoPreferencialEspecial(alvosValidos: readonly Gato[]): Gato | undefined {
+    return alvosValidos.find((inimigo) => !inimigo.efeitos.some((efeito) => efeito.id === "doente"));
   }
 
   public override afiarGarras(): EventoCombate {

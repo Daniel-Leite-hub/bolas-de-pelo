@@ -1,4 +1,3 @@
-import { SacerdoteDoSache } from "../entities/SacerdoteDoSache";
 import type { ComandoTurno } from "../types/CombateTypes";
 import { EstrategiaIA, type ContextoDecisaoIA } from "./EstrategiaIA";
 
@@ -29,8 +28,8 @@ export class IAAgressiva extends EstrategiaIA {
     }
 
     if (this.podeUsarEspecial(ator)) {
-      // Mesmo na estratégia agressiva, Sacerdote do Sachê usa Miar Sagrado ofensivamente no inimigo
-      if (ator instanceof SacerdoteDoSache && ator.vida <= ator.vidaMaxima * 0.35) {
+      // Mesmo na estratégia agressiva, classes com especial de suporte se curam em emergência
+      if (ator.especialAceitaAliado && ator.vida <= ator.vidaMaxima * 0.35) {
         return { tipo: "ESPECIAL", atorId: ator.id, alvoId: ator.id };
       }
       return { tipo: "ESPECIAL", atorId: ator.id, alvoId: alvo.id };

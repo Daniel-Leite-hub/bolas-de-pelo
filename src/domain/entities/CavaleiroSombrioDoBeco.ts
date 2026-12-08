@@ -1,4 +1,5 @@
 import { SangramentoEffect } from "../effects";
+import type { CodigoNpc } from "../narrative/DialogoTypes";
 import type {
   EventoCombate,
   GeradorAleatorio,
@@ -15,6 +16,7 @@ export interface OpcoesCavaleiroSombrioDoBeco {
   readonly taxaDreno?: number;
   readonly apelidoGangue?: string;
   readonly posicaoInicial?: PosicaoFormacao;
+  readonly npcId?: CodigoNpc;
   readonly geradorAleatorio?: GeradorAleatorio;
 }
 
@@ -39,6 +41,7 @@ export class CavaleiroSombrioDoBeco extends Gato {
       spriteId: "cavaleiro-sombrio",
       ...(opcoes.apelidoGangue ? { apelidoGangue: opcoes.apelidoGangue } : {}),
       ...(opcoes.posicaoInicial ? { posicaoInicial: opcoes.posicaoInicial } : {}),
+      ...(opcoes.npcId ? { npcId: opcoes.npcId } : {}),
       ...(opcoes.geradorAleatorio ? { geradorAleatorio: opcoes.geradorAleatorio } : {}),
     });
     this._taxaDreno = this.limitarTaxa(opcoes.taxaDreno ?? 0.3);
@@ -70,6 +73,10 @@ export class CavaleiroSombrioDoBeco extends Gato {
 
   public get custoPontosEspecial(): number {
     return CavaleiroSombrioDoBeco.CUSTO_MORDIDA_CARMESIM;
+  }
+
+  public override get estrategiaIASugerida() {
+    return "agressiva" as const;
   }
 
   protected override calcularAtaqueEfetivo(): number {

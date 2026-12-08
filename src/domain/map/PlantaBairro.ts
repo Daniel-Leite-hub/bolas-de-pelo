@@ -1,4 +1,4 @@
-import { BatalhaInvalidaError } from "../exceptions";
+import { ValidacaoDominioError } from "../exceptions";
 import type { CodigoNpc } from "../narrative/DialogoTypes";
 import type { CodigoTerreno } from "../territories/TerrenoCidade";
 import type { LentePercepcao } from "../types/CombateTypes";
@@ -600,7 +600,7 @@ export class PlantaBairro {
   public obterPonto(id: CodigoPontoInteresse): PontoInteresseMapa {
     const encontrado = this._pontosPorId.get(id);
     if (!encontrado) {
-      throw new BatalhaInvalidaError(`Ponto de interesse "${id}" não existe na planta do bairro.`);
+      throw new ValidacaoDominioError(`Ponto de interesse "${id}" não existe na planta do bairro.`);
     }
     return encontrado;
   }
@@ -608,7 +608,7 @@ export class PlantaBairro {
   public obterBarreira(id: CodigoBarreiraMapa): BarreiraProgressao {
     const encontrada = this._barreirasPorId.get(id);
     if (!encontrada) {
-      throw new BatalhaInvalidaError(`Barreira "${id}" não existe na planta do bairro.`);
+      throw new ValidacaoDominioError(`Barreira "${id}" não existe na planta do bairro.`);
     }
     return encontrada;
   }

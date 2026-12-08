@@ -35,6 +35,11 @@ export {
   type PapelParticipante,
   type ParticipanteSala,
 } from "./CanalPartida";
+export { ControladorProgressoJogo } from "./ControladorProgressoJogo";
+export {
+  criarPresetTimeBMultiplayer,
+  type PresetTimeBMontado,
+} from "./FabricaPresetsMultiplayer";
 export {
   GerenciadorJogo,
   CATALOGO_TITULOS_OFICIAIS,

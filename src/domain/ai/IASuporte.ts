@@ -1,5 +1,3 @@
-import { FortalezaDeLata } from "../entities/FortalezaDeLata";
-import { SacerdoteDoSache } from "../entities/SacerdoteDoSache";
 import type { ComandoTurno } from "../types/CombateTypes";
 import { EstrategiaIA, type ContextoDecisaoIA } from "./EstrategiaIA";
 
@@ -24,8 +22,8 @@ export class IASuporte extends EstrategiaIA {
   public escolherAcao(contexto: ContextoDecisaoIA): ComandoTurno {
     const { ator, aliados, inimigos, terreno } = contexto;
 
-    // 1. Sacerdote do Sachê prioriza qualquer aliado abaixo de 80% HP ou com debuff
-    if (ator instanceof SacerdoteDoSache) {
+    // 1. Classes com especial de suporte priorizam qualquer aliado abaixo de 80% HP ou com debuff
+    if (ator.especialAceitaAliado) {
       const aliadoNecessitado = this.escolherAliadoFerido(aliados, 0.8);
       if (aliadoNecessitado && this.podeUsarEspecial(ator)) {
         return { tipo: "ESPECIAL", atorId: ator.id, alvoId: aliadoNecessitado.id };
@@ -49,8 +47,8 @@ export class IASuporte extends EstrategiaIA {
       }
     }
 
-    // 3. Fortaleza de Lata mantém cargas de tampa altas
-    if (ator instanceof FortalezaDeLata && ator.cargasTampa <= 1 && !this.podeUsarEspecial(ator)) {
+    // 3. Tanques com cargas defensivas recarregáveis mantêm proteção alta
+    if (ator.precisaReforcarDefesa(1) && !this.podeUsarEspecial(ator)) {
       return { tipo: "AFIAR_GARRAS", atorId: ator.id };
     }
 

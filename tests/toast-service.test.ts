@@ -7,6 +7,7 @@ import {
   JogadorDerrotadoError,
   JogadorDuplicadoError,
   JogadorNaoEncontradoError,
+  ValidacaoDominioError,
   type DominioError,
 } from "../src/domain/exceptions";
 import {
@@ -16,7 +17,7 @@ import {
   TODOS_CODIGOS_ERRO_DOMINIO,
 } from "../src/ui/components/ToastService";
 
-describe("ToastService — mapeamento exaustivo 7/7 de DominioError (sem DOM)", () => {
+describe("ToastService — mapeamento exaustivo 8/8 de DominioError (sem DOM)", () => {
   const instancias: readonly {
     readonly erro: DominioError;
     readonly classeEsperada: string;
@@ -48,6 +49,11 @@ describe("ToastService — mapeamento exaustivo 7/7 de DominioError (sem DOM)", 
       varianteEsperada: "danger",
     },
     {
+      erro: new ValidacaoDominioError("O nome do gato não pode estar vazio."),
+      classeEsperada: "ValidacaoDominioError",
+      varianteEsperada: "fury",
+    },
+    {
       erro: new AlvoInvalidoError("Retaguarda coberta pela Infantaria."),
       classeEsperada: "AlvoInvalidoError",
       varianteEsperada: "shield",
@@ -66,10 +72,10 @@ describe("ToastService — mapeamento exaustivo 7/7 de DominioError (sem DOM)", 
     },
   ];
 
-  it("cobre exatamente os 7 códigos oficiais de DominioError sem omissões", () => {
-    expect(TODOS_CODIGOS_ERRO_DOMINIO).toHaveLength(7);
+  it("cobre exatamente os 8 códigos oficiais de DominioError sem omissões", () => {
+    expect(TODOS_CODIGOS_ERRO_DOMINIO).toHaveLength(8);
     const codigosInstanciados = new Set(instancias.map((i) => i.erro.codigo));
-    expect(codigosInstanciados.size).toBe(7);
+    expect(codigosInstanciados.size).toBe(8);
 
     for (const codigo of TODOS_CODIGOS_ERRO_DOMINIO) {
       expect(codigosInstanciados.has(codigo)).toBe(true);
@@ -77,7 +83,7 @@ describe("ToastService — mapeamento exaustivo 7/7 de DominioError (sem DOM)", 
     }
   });
 
-  it("gera variante visual e tag POO discreta corretas para cada uma das 7 exceções", () => {
+  it("gera variante visual e tag POO discreta corretas para cada uma das 8 exceções", () => {
     for (const item of instancias) {
       const cfg = obterConfigToastDominio(item.erro);
       expect(cfg.variante).toBe(item.varianteEsperada);

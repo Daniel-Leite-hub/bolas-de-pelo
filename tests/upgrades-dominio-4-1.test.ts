@@ -12,9 +12,10 @@ import {
   RACAS_GATO,
   SacerdoteDoSache,
 } from "../src/domain/entities";
-import { BatalhaInvalidaError } from "../src/domain/exceptions";
+import { BatalhaInvalidaError, ValidacaoDominioError } from "../src/domain/exceptions";
 import { obterPetiscoReliquiaPorCodigo } from "../src/domain/items";
 import {
+  ATOS_CAMPANHA,
   ModoBatalha,
   ModoDesafiosTaticos,
   ModoMultiplayer,
@@ -121,8 +122,8 @@ describe("Passo 4.1 — Narrativa (19 NPCs), Combos (10), Polimorfismo (09/11), 
     expect(sessaoPrologo.obterFalaAtual()?.textoFelino).toContain("Arthur de Poste");
     expect(sessaoPrologo.temOpcoesPendentes()).toBe(true);
 
-    // Escolher opção inválida lança BatalhaInvalidaError
-    expect(() => sessaoPrologo.escolherOpcao("inexistente")).toThrow(BatalhaInvalidaError);
+    // Escolher opção inválida lança ValidacaoDominioError
+    expect(() => sessaoPrologo.escolherOpcao("inexistente")).toThrow(ValidacaoDominioError);
 
     // Loop "Não..." -> "Mas tu deves!!" -> avancar() volta às opções da mesma fala!
     const resRecusa = sessaoPrologo.escolherOpcao("recusar_profecia");
@@ -445,5 +446,44 @@ describe("Passo 4.1 — Narrativa (19 NPCs), Combos (10), Polimorfismo (09/11), 
     // Rodada 8: 4º disparo permanece bloqueado pelo teto 3/3
     avancarRodadas(mpOn, 8);
     expect(() => mpOn.aplicarEventoVizinhanca("soltar_cachorro")).toThrow(BatalhaInvalidaError);
+  });
+
+  it("expõe npcId opcional no domínio e ganchos polimórficos de IA/pós-dano sem instanceof", () => {
+    const esperadoPorAto = [
+      "npc_bolinha",
+      "npc_capitao_lata",
+      "npc_sombra_veludo",
+      "npc_general_pacoca",
+      "npc_don_bigode",
+    ];
+    for (let i = 0; i < ATOS_CAMPANHA.length; i++) {
+      const esq = ATOS_CAMPANHA[i]!.criarInimigos(() => 0.5);
+      expect(esq.membros[0]?.npcId).toBe(esperadoPorAto[i]);
+      expect(esq.membros[1]?.npcId).toBeNull();
+    }
+
+    const chefe = new GatoChefe({ id: 9900, geradorAleatorio: () => 0.5 });
+    expect(chefe.npcId).toBe("npc_don_bigode");
+    expect(chefe.estrategiaIASugerida).toBe("agressiva");
+
+    const sacerdote = new SacerdoteDoSache({ id: 9901, nome: "Frei Teste" });
+    expect(sacerdote.npcId).toBeNull();
+    expect(sacerdote.prioridadeAlvoIA).toBeGreaterThan(0);
+    expect(sacerdote.estrategiaIASugerida).toBe("suporte");
+
+    const fortaleza = new FortalezaDeLata({
+      id: 9902,
+      nome: "Lata Teste",
+      cargasTampaIniciais: 1,
+    });
+    expect(fortaleza.estrategiaIASugerida).toBe("suporte");
+    expect(fortaleza.precisaReforcarDefesa(1)).toBe(true);
+    expect(fortaleza.precisaReforcarDefesa(0)).toBe(false);
+
+    // GatoChefe expõe transição via gancho polimórfico consumirEventoPosDano()
+    chefe.receberDano(120, { ignorarDefesa: true });
+    const transicao = chefe.consumirEventoPosDano();
+    expect(transicao?.tipo).toBe("MUDANCA_FASE");
+    expect(chefe.consumirEventoPosDano()).toBeNull();
   });
 });

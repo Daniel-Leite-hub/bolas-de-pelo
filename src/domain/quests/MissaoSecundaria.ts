@@ -1,4 +1,4 @@
-import { BatalhaInvalidaError } from "../exceptions";
+import { ValidacaoDominioError } from "../exceptions";
 import { FabricaMinigames } from "../minigames/FabricaMinigames";
 import type { BonusPreLuta } from "../minigames/MinigameTypes";
 import type { CenaNarrativa, CodigoNpc } from "../narrative/DialogoTypes";
@@ -145,7 +145,7 @@ export class MissaoSecundaria {
     eventoRetroativo?: EventoProgressoMissao
   ): EstadoMissaoSecundaria {
     if (this._estado !== "disponivel") {
-      throw new BatalhaInvalidaError(
+      throw new ValidacaoDominioError(
         `A missão "${this._tituloHumano}" não está disponível para aceite (estado atual: ${this._estado}).`
       );
     }
@@ -189,7 +189,7 @@ export class MissaoSecundaria {
    */
   public entregar(): ResultadoEntregaMissao {
     if (this._estado !== "pronta_para_entrega") {
-      throw new BatalhaInvalidaError(
+      throw new ValidacaoDominioError(
         `A missão "${this._tituloHumano}" ainda não está pronta para entrega (estado atual: ${this._estado}).`
       );
     }

@@ -1,4 +1,4 @@
-import { BatalhaInvalidaError } from "../exceptions";
+import { ValidacaoDominioError } from "../exceptions";
 import type { CodigoTerreno } from "../territories/TerrenoCidade";
 import type { GeradorAleatorio } from "../types/CombateTypes";
 import type {
@@ -133,7 +133,7 @@ export abstract class MinigameBairro {
    */
   public iniciar(): EventoMinigame[] {
     if (this._status !== "aguardando") {
-      throw new BatalhaInvalidaError(`O minigame "${this._id}" já foi iniciado ou concluído.`);
+      throw new ValidacaoDominioError(`O minigame "${this._id}" já foi iniciado ou concluído.`);
     }
 
     this._status = "em_andamento";
@@ -166,7 +166,7 @@ export abstract class MinigameBairro {
    */
   public avancarTempo(deltaMs: number): EventoMinigame[] {
     if (!Number.isFinite(deltaMs) || deltaMs < 0) {
-      throw new BatalhaInvalidaError("deltaMs precisa ser um número finito maior ou igual a zero.");
+      throw new ValidacaoDominioError("deltaMs precisa ser um número finito maior ou igual a zero.");
     }
     if (this._status !== "em_andamento" || deltaMs === 0) {
       return [];
@@ -221,7 +221,7 @@ export abstract class MinigameBairro {
 
   public obterResultado(): ResultadoMinigame {
     if (this._status !== "concluido") {
-      throw new BatalhaInvalidaError(
+      throw new ValidacaoDominioError(
         `O minigame "${this._id}" ainda não foi concluído para emitir resultado.`
       );
     }

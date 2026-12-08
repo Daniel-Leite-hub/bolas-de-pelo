@@ -8,6 +8,7 @@ export type CodigoErroDominioOficial =
   | "JOGADOR_DERROTADO"
   | "ENERGIA_INSUFICIENTE"
   | "BATALHA_INVALIDA"
+  | "VALIDACAO_DOMINIO"
   | "ALVO_INVALIDO"
   | "COMBINACAO_RACA_CLASSE_INVALIDA";
 
@@ -30,7 +31,7 @@ export interface ConfigToastDominio {
 }
 
 /**
- * Mapeamento exaustivo das **`7/7` subclasses de `DominioError`** (Módulo `13` · 3.3).
+ * Mapeamento exaustivo das **`8/8` subclasses de `DominioError`** (Módulo `13` · 3.3).
  * Cada exceção real do domínio ganha acento semântico próprio, ícone e tag discreta POO.
  */
 export const MAPA_TOAST_DOMINIO: Readonly<Record<CodigoErroDominioOficial, ConfigToastDominio>> = {
@@ -74,6 +75,14 @@ export const MAPA_TOAST_DOMINIO: Readonly<Record<CodigoErroDominioOficial, Confi
     tokenCor: "--danger",
     tituloPadrao: "Ação indisponível",
   },
+  VALIDACAO_DOMINIO: {
+    codigo: "VALIDACAO_DOMINIO",
+    classeErro: "ValidacaoDominioError",
+    icone: "📋",
+    variante: "fury",
+    tokenCor: "--fury",
+    tituloPadrao: "Validação de domínio",
+  },
   ALVO_INVALIDO: {
     codigo: "ALVO_INVALIDO",
     classeErro: "AlvoInvalidoError",
@@ -106,7 +115,7 @@ export interface PayloadToast {
 
 /**
  * Converte polimorficamente qualquer `DominioError` (ou erro desconhecido) em um `PayloadToast`
- * tipado e testável sem DOM (usado pelo Vitest para validar a cobertura `7/7`).
+ * tipado e testável sem DOM (usado pelo Vitest para validar a cobertura `8/8`).
  */
 export function obterConfigToastDominio(erro: DominioError): ConfigToastDominio {
   const codigo = erro.codigo as CodigoErroDominioOficial;

@@ -16,7 +16,7 @@ import {
   SacerdoteDoSache,
   ehCombinacaoRacaClasseValida,
 } from "../src/domain/entities";
-import { BatalhaInvalidaError } from "../src/domain/exceptions";
+import { BatalhaInvalidaError, ValidacaoDominioError } from "../src/domain/exceptions";
 import { PETISCOS_RELIQUIA } from "../src/domain/items";
 import { PLANTA_BAIRRO_PADRAO, PlantaBairro } from "../src/domain/map";
 import {
@@ -247,7 +247,7 @@ describe("Missões Secundárias (src/domain/quests/*) & Campanha DQ3 (Passo 4.3)
     const m1 = gm.obterMissao("side_rua_templo_ferro");
     expect(m1.estado).toBe("bloqueada");
     expect(m1.obterPinMapa()).toBe("oculto");
-    expect(() => gm.aceitarMissao("side_rua_templo_ferro")).toThrow(BatalhaInvalidaError);
+    expect(() => gm.aceitarMissao("side_rua_templo_ferro")).toThrow(ValidacaoDominioError);
 
     // Recorde do Menu Principal (naCampanhaAtual: false) NÃO conta para reconhecimento retroativo!
     gm.registrarEvento({
@@ -285,14 +285,14 @@ describe("Missões Secundárias (src/domain/quests/*) & Campanha DQ3 (Passo 4.3)
     expect(entrega.rankConquistado).toBe("S");
     expect(entrega.cenaDesfecho.falas).toHaveLength(2); // desfecho base + bônus Rank S!
     expect(entrega.cenaDesfecho.falas[1]?.textoFelino).toContain("WHEY DE SARDINHA");
-    expect(() => gm.entregarMissao("side_rua_templo_ferro")).toThrow(BatalhaInvalidaError);
+    expect(() => gm.entregarMissao("side_rua_templo_ferro")).toThrow(ValidacaoDominioError);
 
     // Missão sem retroatividade entra em "ativa" (pin azul)
     gm.atualizarDesbloqueios(3);
     const aceiteOpera = gm.aceitarMissao("side_baldio_opera_rival");
     expect(aceiteOpera.estado).toBe("ativa");
     expect(gm.obterMissao("side_baldio_opera_rival").obterPinMapa()).toBe("exclamacao_azul");
-    expect(() => gm.entregarMissao("side_baldio_opera_rival")).toThrow(BatalhaInvalidaError);
+    expect(() => gm.entregarMissao("side_baldio_opera_rival")).toThrow(ValidacaoDominioError);
   });
 
   it("valida Prólogo DQ3, formações escaladas dos 5 Atos (sem Kuro do Muro e sem spoiler de Oncinha) e troca na Taverna sem duplicar Relíquias", () => {
@@ -306,12 +306,12 @@ describe("Missões Secundárias (src/domain/quests/*) & Campanha DQ3 (Passo 4.3)
     });
 
     // Tamanhos inválidos rejeitados
-    expect(() => new ModoCampanhaCidade({ gatosIniciais: [] })).toThrow(BatalhaInvalidaError);
+    expect(() => new ModoCampanhaCidade({ gatosIniciais: [] })).toThrow(ValidacaoDominioError);
     expect(() => new ModoCampanhaCidade({ gatosIniciais: [lider!, c2!] })).toThrow(
-      BatalhaInvalidaError
+      ValidacaoDominioError
     );
     expect(() => new ModoCampanhaCidade({ gatosIniciais: [lider!, c2!, c3!] })).toThrow(
-      BatalhaInvalidaError
+      ValidacaoDominioError
     );
 
     const campanha = new ModoCampanhaCidade({
@@ -321,7 +321,7 @@ describe("Missões Secundárias (src/domain/quests/*) & Campanha DQ3 (Passo 4.3)
     expect(campanha.estado).toBe("prologo_varanda");
     expect(campanha.quartetoMontado).toBe(false);
     expect(campanha.exploracao.tamanhoEsquadrao).toBe(1);
-    expect(() => campanha.recrutarNaTaverna(c2!)).toThrow(BatalhaInvalidaError);
+    expect(() => campanha.recrutarNaTaverna(c2!)).toThrow(ValidacaoDominioError);
 
     // Audiência com Rei Ronrom I (tampinha simbólica, zero nova PetiscoReliquia)
     campanha.concluirAudienciaRei();
@@ -458,7 +458,7 @@ describe("Missões Secundárias (src/domain/quests/*) & Campanha DQ3 (Passo 4.3)
       campanha.registrarResultadoMinigameNaCampanha(
         criarResultadoMinigameFake("mini_vigilia_soneca", "A")
       )
-    ).toThrow(BatalhaInvalidaError);
+    ).toThrow(ValidacaoDominioError);
 
     // 1º bônus ocupa o slot livre: Shape em Dia Rank S (Fúria 2 turnos efetivos em todo o esquadrão)
     const rTreino = campanha.registrarResultadoMinigameNaCampanha(

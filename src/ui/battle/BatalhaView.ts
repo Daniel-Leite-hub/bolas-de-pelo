@@ -1,6 +1,6 @@
 import type { Gato } from "../../domain/entities/Gato";
 import type { ModoBatalha } from "../../domain/modes/ModoBatalha";
-import { BancoDialogos, type CodigoNpc } from "../../domain/narrative";
+import { BancoDialogos } from "../../domain/narrative";
 import type { EventoCombate, LentePercepcao, PeriodoDia } from "../../domain/types/CombateTypes";
 import { assetResolver } from "../AssetResolver";
 import type { IControladorAudio } from "../audio/AudioTypes";
@@ -26,18 +26,6 @@ export interface OpcoesBatalhaView {
   readonly nomeLiderDialogo?: string;
   readonly vizinhanca?: AdaptadorVizinhancaHud;
   readonly velocidadeInicial?: VelocidadeAnimacao;
-}
-
-function inferirNpcIdCombate(gato: Gato): CodigoNpc | null {
-  if (assetResolver.possuiSheetOverride(gato.spriteVarianteId)) {
-    return "npc_don_bigode";
-  }
-  const n = gato.nome.toLowerCase();
-  if (n.includes("bolinha")) return "npc_bolinha";
-  if (n.includes("lata-velha") || n.includes("lata velha")) return "npc_capitao_lata";
-  if (n.includes("sombra de veludo")) return "npc_sombra_veludo";
-  if (n.includes("paçoca")) return "npc_general_pacoca";
-  return null;
 }
 
 /**
@@ -196,7 +184,7 @@ export class BatalhaView {
   private dispararBarkEntrada(): void {
     const lente = this._opcoes.obterLente();
     for (const g of this._opcoes.batalha.esquadraoB.membros) {
-      const npcId = inferirNpcIdCombate(g);
+      const npcId = g.npcId;
       if (!npcId) continue;
       const bark = BancoDialogos.obterBarkLine(npcId, "entrada_campo");
       if (bark) {
@@ -210,8 +198,8 @@ export class BatalhaView {
     const lente = this._opcoes.obterLente();
     for (const ev of eventos) {
       if (ev.tipo === "TERRITORIO" && ev.mensagem.toUpperCase().includes("PACTO DO CETRO")) {
-        const boss = this._opcoes.batalha.esquadraoB.membros.find((g) =>
-          assetResolver.possuiSheetOverride(g.spriteVarianteId)
+        const boss = this._opcoes.batalha.esquadraoB.membros.find(
+          (g) => g.npcId === "npc_don_bigode"
         );
         const bark = BancoDialogos.obterBarkLine("npc_don_bigode", "tregua_chrono");
         if (boss && bark) {
@@ -222,7 +210,7 @@ export class BatalhaView {
         }
       } else if (ev.tipo === "HABILIDADE") {
         const ator = this._opcoes.batalha.listarTodosOsGatos().find((g) => g.id === ev.atorId);
-        const npcId = ator ? inferirNpcIdCombate(ator) : null;
+        const npcId = ator?.npcId ?? null;
         if (ator && npcId) {
           const bark = BancoDialogos.obterBarkLine(npcId, "especial");
           if (bark) {
