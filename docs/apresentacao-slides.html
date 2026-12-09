@@ -1,0 +1,2358 @@
+<!doctype html>
+<html lang="pt-BR" data-tema="noite">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Apresentação — Bolas de Pelo: Guerra dos Becos (POO · IFPI)</title>
+  <style>
+    /* =========================================================================
+     * Fontes locais offline-first (mesmas do jogo)
+     * ========================================================================= */
+    @font-face {
+      font-family: "Silkscreen";
+      src: url("../public/fonts/silkscreen-regular.woff2") format("woff2");
+      font-weight: 400;
+      font-style: normal;
+      font-display: swap;
+    }
+    @font-face {
+      font-family: "Silkscreen";
+      src: url("../public/fonts/silkscreen-bold.woff2") format("woff2");
+      font-weight: 700;
+      font-style: normal;
+      font-display: swap;
+    }
+
+    /* =========================================================================
+     * Design Tokens — Eixo Noite (Lente Felina) & Eixo Dia (Lente Humana)
+     * ========================================================================= */
+    :root {
+      --font-display: "Silkscreen", "Trebuchet MS", "Segoe UI", sans-serif;
+      --font-body: "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, "Roboto", sans-serif;
+      --font-mono: ui-monospace, "Cascadia Mono", "Consolas", monospace;
+
+      --bg-outer: #090810;
+      --bg-slide: #14121f;
+      --bg-slide-grad: radial-gradient(circle at 18% 12%, #282144 0%, #161326 55%, #0e0c18 100%);
+      --surface: #201c33;
+      --surface-elev: #2a2444;
+      --surface-soft: rgba(255, 255, 255, 0.045);
+      --border: #4b4175;
+      --border-soft: rgba(167, 139, 250, 0.25);
+      --gold: #f5b942;
+      --gold-dim: rgba(245, 185, 66, 0.16);
+      --text: #f5f2eb;
+      --text-muted: #bfb8d4;
+      --accent-cyan: #67d8ef;
+      --accent-violet: #a78bfa;
+      --accent-green: #34c77b;
+      --accent-red: #f05a6b;
+      --accent-orange: #ff8c38;
+      --code-bg: #0f0d1a;
+      --shadow-card: 0 12px 28px rgba(0, 0, 0, 0.42);
+      --radius: 8px;
+      --slide-w: 1280px;
+      --slide-h: 720px;
+    }
+
+    html[data-tema="dia"] {
+      --bg-outer: #d8c7aa;
+      --bg-slide: #f6ead4;
+      --bg-slide-grad: radial-gradient(circle at 18% 12%, #fff8e8 0%, #f4e6cc 60%, #e6d1ab 100%);
+      --surface: #fffaf0;
+      --surface-elev: #fbf2e0;
+      --surface-soft: rgba(138, 93, 59, 0.08);
+      --border: #9a6c47;
+      --border-soft: rgba(138, 93, 59, 0.28);
+      --gold: #c6760f;
+      --gold-dim: rgba(198, 118, 15, 0.14);
+      --text: #241914;
+      --text-muted: #5a463a;
+      --accent-cyan: #1875a8;
+      --accent-violet: #6d47c8;
+      --accent-green: #1e8750;
+      --accent-red: #c93345;
+      --accent-orange: #c85c10;
+      --code-bg: #231d30;
+      --shadow-card: 0 10px 24px rgba(56, 36, 18, 0.14);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    [hidden] { display: none !important; }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      background: var(--bg-outer);
+      color: var(--text);
+      font-family: var(--font-body);
+      overflow: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .pixel-art {
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+      user-select: none;
+      -webkit-user-drag: none;
+    }
+
+    /* =========================================================================
+     * Layout Principal (Palco 16:9 + Dock Inferior + Painel de Notas Opcional)
+     * ========================================================================= */
+    .deck-app {
+      width: 100vw;
+      height: 100vh;
+      display: grid;
+      grid-template-rows: 1fr auto;
+      grid-template-columns: 1fr;
+    }
+
+    .deck-workspace {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      padding: 14px 18px 8px;
+      gap: 16px;
+    }
+
+    .stage-shell {
+      position: relative;
+      flex: 1 1 auto;
+      height: 100%;
+      min-width: 0;
+      min-height: 0;
+      overflow: hidden;
+    }
+
+    .stage-scaler {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: var(--slide-w);
+      height: var(--slide-h);
+      transform-origin: center center;
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.58), 0 0 0 2px var(--border);
+      border-radius: 6px;
+      overflow: hidden;
+      background: var(--bg-slide);
+    }
+
+    /* =========================================================================
+     * Slides Individuais (1280x720 fixos escalados proporcionalmente)
+     * ========================================================================= */
+    .slide {
+      position: absolute;
+      inset: 0;
+      width: var(--slide-w);
+      height: var(--slide-h);
+      background: var(--bg-slide-grad);
+      color: var(--text);
+      padding: 34px 50px 68px;
+      display: none;
+      flex-direction: column;
+      gap: 14px;
+      overflow: hidden;
+    }
+
+    .slide.is-active {
+      display: flex;
+      animation: slideFadeIn 220ms ease-out;
+    }
+
+    @keyframes slideFadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Barra decorativa superior fina JRPG */
+    .slide::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 5px;
+      background: linear-gradient(90deg, var(--gold) 0%, var(--accent-violet) 52%, var(--accent-cyan) 100%);
+      z-index: 5;
+    }
+
+    /* Rodapé fixo dentro do slide */
+    .slide-footer {
+      position: absolute;
+      left: 52px;
+      right: 52px;
+      bottom: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 13px;
+      color: var(--text-muted);
+      border-top: 1px solid var(--border-soft);
+      padding-top: 8px;
+      z-index: 4;
+    }
+
+    .slide-footer .tag-tempo {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--gold);
+      background: var(--gold-dim);
+      padding: 2px 9px;
+      border-radius: 999px;
+      border: 1px solid rgba(245, 185, 66, 0.35);
+    }
+
+    /* Cabeçalho padrão dos slides internos */
+    .slide-header {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 20px;
+      border-bottom: 2px solid var(--border-soft);
+      padding-bottom: 12px;
+      position: relative;
+      z-index: 2;
+    }
+
+    .kicker {
+      font-family: var(--font-display);
+      font-size: 12px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 4px;
+    }
+
+    .slide-title {
+      font-family: var(--font-display);
+      font-size: 29px;
+      line-height: 1.18;
+      color: var(--text);
+    }
+
+    .header-pill {
+      font-family: var(--font-mono);
+      font-size: 13px;
+      font-weight: 600;
+      padding: 6px 13px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--gold);
+      white-space: nowrap;
+    }
+
+    /* Tipografia e utilitários */
+    .font-display { font-family: var(--font-display); }
+    .font-mono { font-family: var(--font-mono); }
+    .text-gold { color: var(--gold); }
+    .text-cyan { color: var(--accent-cyan); }
+    .text-green { color: var(--accent-green); }
+    .text-red { color: var(--accent-red); }
+    .text-violet { color: var(--accent-violet); }
+    .text-muted { color: var(--text-muted); }
+
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; flex: 1; min-height: 0; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; flex: 1; min-height: 0; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+    .grid-2-wide { display: grid; grid-template-columns: 1.18fr 0.82fr; gap: 20px; flex: 1; min-height: 0; }
+    .grid-2-right { display: grid; grid-template-columns: 0.86fr 1.14fr; gap: 20px; flex: 1; min-height: 0; }
+
+    .card {
+      background: var(--surface);
+      border: 2px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 18px;
+      box-shadow: var(--shadow-card);
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      position: relative;
+      min-height: 0;
+    }
+
+    .card-gold { border-color: var(--gold); }
+    .card-cyan { border-color: var(--accent-cyan); }
+    .card-green { border-color: var(--accent-green); }
+    .card-red { border-color: var(--accent-red); }
+    .card-violet { border-color: var(--accent-violet); }
+
+    .card h3 {
+      font-family: var(--font-display);
+      font-size: 16px;
+      color: var(--gold);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      line-height: 1.25;
+    }
+
+    .card p, .card li {
+      font-size: 15px;
+      line-height: 1.44;
+      color: var(--text);
+    }
+
+    .clean-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .clean-list li {
+      padding-left: 18px;
+      position: relative;
+    }
+
+    .clean-list li::before {
+      content: "▸";
+      position: absolute;
+      left: 0;
+      color: var(--gold);
+      font-weight: 700;
+    }
+
+    code {
+      font-family: var(--font-mono);
+      font-size: 0.9em;
+      background: var(--surface-soft);
+      border: 1px solid var(--border-soft);
+      padding: 1px 6px;
+      border-radius: 4px;
+      color: var(--accent-cyan);
+    }
+
+    html[data-tema="dia"] code {
+      color: #145e8a;
+    }
+
+    pre.code-block {
+      background: var(--code-bg);
+      color: #e9e4f5;
+      border: 2px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      font-family: var(--font-mono);
+      font-size: 13.3px;
+      line-height: 1.48;
+      overflow: hidden;
+      white-space: pre;
+    }
+
+    .kw { color: #c792ea; font-weight: 600; }
+    .ty { color: #ffcb6b; }
+    .fn { color: #82aaff; }
+    .st { color: #c3e88d; }
+    .cm { color: #7f84a8; font-style: italic; }
+    .nu { color: #f78c6c; }
+
+    .badge-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 5px 11px;
+      border-radius: 999px;
+      background: var(--surface-elev);
+      border: 1px solid var(--border);
+      color: var(--text);
+    }
+
+    .badge-gold {
+      background: var(--gold-dim);
+      border-color: var(--gold);
+      color: var(--gold);
+    }
+
+    .stat-strip {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 12px;
+    }
+
+    .stat-box {
+      background: rgba(20, 18, 31, 0.84);
+      border: 2px solid rgba(245, 185, 66, 0.45);
+      border-radius: var(--radius);
+      padding: 10px 12px;
+      text-align: center;
+      backdrop-filter: blur(4px);
+    }
+
+    html[data-tema="dia"] .stat-box {
+      background: rgba(255, 250, 240, 0.92);
+    }
+
+    .stat-box .num {
+      font-family: var(--font-display);
+      font-size: 24px;
+      color: var(--gold);
+      display: block;
+    }
+
+    .stat-box .lbl {
+      font-size: 12.5px;
+      color: var(--text-muted);
+    }
+
+    /* =========================================================================
+     * Slide 1 — Capa Hero
+     * ========================================================================= */
+    .slide-hero {
+      padding: 0;
+      justify-content: space-between;
+    }
+
+    .hero-bg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      opacity: 0.36;
+      filter: saturate(1.1);
+    }
+
+    html[data-tema="dia"] .hero-bg { opacity: 0.22; }
+
+    .hero-scrim {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(125deg, rgba(14, 12, 24, 0.93) 0%, rgba(20, 18, 31, 0.78) 54%, rgba(20, 18, 31, 0.88) 100%);
+    }
+
+    html[data-tema="dia"] .hero-scrim {
+      background: linear-gradient(125deg, rgba(246, 234, 212, 0.94) 0%, rgba(246, 234, 212, 0.82) 55%, rgba(235, 214, 179, 0.92) 100%);
+    }
+
+    .hero-content {
+      position: relative;
+      z-index: 2;
+      height: 100%;
+      padding: 48px 56px 38px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .hero-main {
+      display: grid;
+      grid-template-columns: 1.25fr 0.75fr;
+      gap: 28px;
+      align-items: center;
+    }
+
+    .hero-title {
+      font-family: var(--font-display);
+      font-size: 46px;
+      line-height: 1.12;
+      color: var(--gold);
+      text-shadow: 0 4px 18px rgba(0, 0, 0, 0.5);
+      margin: 12px 0 14px;
+    }
+
+    html[data-tema="dia"] .hero-title { text-shadow: none; }
+
+    .hero-subtitle {
+      font-size: 20px;
+      line-height: 1.45;
+      color: var(--text);
+      max-width: 650px;
+      margin-bottom: 18px;
+    }
+
+    .hero-cast {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+
+    .portrait-card {
+      background: rgba(25, 21, 41, 0.88);
+      border: 2px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      box-shadow: var(--shadow-card);
+    }
+
+    html[data-tema="dia"] .portrait-card {
+      background: rgba(255, 250, 240, 0.94);
+    }
+
+    .portrait-card img {
+      width: 96px;
+      height: 96px;
+      object-fit: contain;
+      border-radius: 6px;
+      background: #231c35;
+      border: 2px solid rgba(245, 185, 66, 0.55);
+    }
+
+    .portrait-card span {
+      font-family: var(--font-display);
+      font-size: 11px;
+      color: var(--gold);
+      text-align: center;
+    }
+
+    .portrait-card small {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      text-align: center;
+    }
+
+    /* =========================================================================
+     * Arquitetura em Camadas (Slide 3)
+     * ========================================================================= */
+    .arch-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      flex: 1;
+      justify-content: center;
+    }
+
+    .arch-layer {
+      display: grid;
+      grid-template-columns: 230px 1fr 160px;
+      align-items: center;
+      gap: 16px;
+      padding: 15px 20px;
+      border-radius: var(--radius);
+      background: var(--surface);
+      border: 2px solid var(--border);
+      border-left-width: 7px;
+      box-shadow: var(--shadow-card);
+    }
+
+    .arch-layer .layer-name {
+      font-family: var(--font-display);
+      font-size: 15px;
+      color: var(--gold);
+    }
+
+    .arch-layer .layer-path {
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      color: var(--accent-cyan);
+    }
+
+    .arch-layer .layer-metric {
+      text-align: right;
+      font-family: var(--font-mono);
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    /* =========================================================================
+     * Matriz 6x6 Raça x Classe (Slide 6)
+     * ========================================================================= */
+    .matrix-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+      background: var(--surface);
+      border: 2px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+    }
+
+    .matrix-table th, .matrix-table td {
+      padding: 7px 8px;
+      border: 1px solid var(--border-soft);
+      text-align: center;
+    }
+
+    .matrix-table th {
+      background: var(--surface-elev);
+      font-family: var(--font-display);
+      font-size: 11px;
+      color: var(--gold);
+    }
+
+    .matrix-table td:first-child {
+      text-align: left;
+      font-weight: 700;
+      padding-left: 10px;
+    }
+
+    .cell-ok {
+      background: rgba(52, 199, 123, 0.2);
+      color: var(--accent-green);
+      font-weight: 800;
+    }
+
+    .cell-lock {
+      background: rgba(240, 90, 107, 0.08);
+      color: var(--text-muted);
+      opacity: 0.65;
+    }
+
+    /* =========================================================================
+     * Exceções Grid (Slide 7)
+     * ========================================================================= */
+    .exc-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 11px;
+    }
+
+    .exc-card {
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-top: 4px solid var(--accent-red);
+      border-radius: 7px;
+      padding: 11px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .exc-card .exc-name {
+      font-family: var(--font-mono);
+      font-size: 12.2px;
+      font-weight: 700;
+      color: var(--gold);
+      word-break: break-word;
+    }
+
+    .exc-card p {
+      font-size: 12.6px;
+      line-height: 1.35;
+      color: var(--text-muted);
+    }
+
+    /* =========================================================================
+     * Mini Galeria de Relíquias & Minigames (Slides 8 & 9)
+     * ========================================================================= */
+    .relic-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+
+    .relic-item {
+      background: var(--surface-elev);
+      border: 1.5px solid var(--border-soft);
+      border-radius: 7px;
+      padding: 8px 10px;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+    }
+
+    .relic-item img {
+      width: 38px;
+      height: 38px;
+      flex-shrink: 0;
+    }
+
+    .relic-item strong {
+      display: block;
+      font-size: 12.5px;
+      color: var(--gold);
+      line-height: 1.2;
+    }
+
+    .relic-item span {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      line-height: 1.25;
+      display: block;
+    }
+
+    /* =========================================================================
+     * Tabela de Testes & IA (Slides 10 & 11)
+     * ========================================================================= */
+    .data-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13.5px;
+    }
+
+    .data-table th, .data-table td {
+      padding: 7px 10px;
+      border-bottom: 1px solid var(--border-soft);
+      text-align: left;
+      vertical-align: top;
+    }
+
+    .data-table th {
+      font-family: var(--font-display);
+      font-size: 11.5px;
+      color: var(--gold);
+      background: var(--surface-elev);
+    }
+
+    /* =========================================================================
+     * Demo Ao Vivo Checklist (Slide 12)
+     * ========================================================================= */
+    .demo-step {
+      display: grid;
+      grid-template-columns: 44px 1fr 90px;
+      align-items: center;
+      gap: 14px;
+      padding: 12px 16px;
+      background: var(--surface);
+      border: 2px solid var(--border);
+      border-radius: var(--radius);
+    }
+
+    .demo-num {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      background: var(--gold);
+      color: #14121f;
+      font-family: var(--font-display);
+      font-size: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+    }
+
+    .demo-time {
+      font-family: var(--font-mono);
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--accent-cyan);
+      text-align: right;
+    }
+
+    /* =========================================================================
+     * Painel Lateral de Notas do Apresentador (tecla N)
+     * ========================================================================= */
+    .notes-panel {
+      width: 340px;
+      flex: 0 0 340px;
+      height: 100%;
+      background: #171425;
+      color: #f4f1ea;
+      border: 2px solid var(--border);
+      border-radius: 8px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.5);
+    }
+
+    .notes-head {
+      padding: 12px 14px;
+      background: #211c36;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .notes-head h4 {
+      font-family: var(--font-display);
+      font-size: 12px;
+      color: var(--gold);
+    }
+
+    .timer-bar {
+      padding: 10px 14px;
+      background: #12101e;
+      border-bottom: 1px solid var(--border-soft);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .timer-clock {
+      font-family: var(--font-mono);
+      font-size: 22px;
+      font-weight: 700;
+      color: #34c77b;
+      letter-spacing: 0.04em;
+    }
+
+    .timer-clock.is-warn { color: #f5b942; }
+    .timer-clock.is-over { color: #f05a6b; }
+
+    .notes-body {
+      padding: 14px 16px;
+      overflow-y: auto;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      font-size: 14px;
+      line-height: 1.55;
+    }
+
+    .notes-body .meta-pill {
+      display: inline-block;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: #f5b942;
+      background: rgba(245, 185, 66, 0.14);
+      border: 1px solid rgba(245, 185, 66, 0.4);
+      padding: 3px 9px;
+      border-radius: 999px;
+      align-self: flex-start;
+    }
+
+    .notes-body ul {
+      padding-left: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .notes-tip {
+      background: rgba(103, 216, 239, 0.1);
+      border-left: 3px solid #67d8ef;
+      padding: 8px 10px;
+      border-radius: 4px;
+      font-size: 13px;
+      color: #d7f3fa;
+    }
+
+    /* =========================================================================
+     * Dock de Controles Inferior
+     * ========================================================================= */
+    .deck-controls {
+      background: #12101d;
+      color: #eae6f3;
+      border-top: 1px solid #352e54;
+      padding: 8px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 13px;
+      z-index: 30;
+    }
+
+    .ctrl-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .ctrl-btn {
+      background: #231e38;
+      color: #f4f1ea;
+      border: 1px solid #493f73;
+      border-radius: 6px;
+      padding: 6px 11px;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background 140ms ease, border-color 140ms ease;
+    }
+
+    .ctrl-btn:hover { background: #312a4f; border-color: #f5b942; }
+    .ctrl-btn.is-on { background: rgba(245, 185, 66, 0.2); border-color: #f5b942; color: #f5b942; }
+
+    .progress-track {
+      flex: 1;
+      max-width: 280px;
+      height: 7px;
+      background: #25203b;
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid #3a325c;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 8%;
+      background: linear-gradient(90deg, #f5b942, #67d8ef);
+      transition: width 220ms ease;
+    }
+
+    .slide-counter {
+      font-family: var(--font-mono);
+      font-weight: 700;
+      color: #f5b942;
+      min-width: 64px;
+      text-align: center;
+    }
+
+    /* =========================================================================
+     * Modal Visão Geral (tecla O)
+     * ========================================================================= */
+    .overview-modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(9, 8, 16, 0.94);
+      z-index: 80;
+      padding: 28px 36px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .overview-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 14px;
+    }
+
+    .overview-item {
+      background: #1d192f;
+      border: 2px solid #443b6b;
+      border-radius: 8px;
+      padding: 14px;
+      cursor: pointer;
+      text-align: left;
+      color: #f4f1ea;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      transition: transform 140ms ease, border-color 140ms ease;
+    }
+
+    .overview-item:hover { transform: translateY(-2px); border-color: #f5b942; }
+    .overview-item.is-current { border-color: #f5b942; background: #292243; }
+
+    /* =========================================================================
+     * Exportação para PDF / Impressão (Ctrl+P -> 1 slide 16:9 por página)
+     * ========================================================================= */
+    @page {
+      size: 1280px 720px;
+      margin: 0;
+    }
+
+    @media print {
+      html, body {
+        width: 1280px;
+        height: auto;
+        overflow: visible !important;
+        background: #14121f !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+
+      .deck-controls,
+      .notes-panel,
+      .overview-modal {
+        display: none !important;
+      }
+
+      .deck-app,
+      .deck-workspace,
+      .stage-shell,
+      .stage-scaler {
+        position: static !important;
+        left: auto !important;
+        top: auto !important;
+        display: block !important;
+        width: 1280px !important;
+        height: auto !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        transform: none !important;
+        box-shadow: none !important;
+        border-radius: 0 !important;
+        overflow: visible !important;
+      }
+
+      .slide {
+        position: relative !important;
+        display: flex !important;
+        width: 1280px !important;
+        height: 720px !important;
+        page-break-after: always !important;
+        break-after: page !important;
+        animation: none !important;
+      }
+
+      .slide:last-child {
+        page-break-after: auto !important;
+        break-after: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="deck-app">
+    <div class="deck-workspace">
+      <div class="stage-shell" id="stageShell">
+        <div class="stage-scaler" id="stageScaler">
+
+          <!-- =================================================================
+               SLIDE 1 — CAPA HERO
+               ================================================================= -->
+          <section class="slide slide-hero is-active" data-title="Capa — Bolas de Pelo: Guerra dos Becos" data-time="0:00 – 0:45 (45s)">
+            <img class="hero-bg pixel-art" src="../public/assets/vinhetas/tela-inicial.png" alt="Arte principal de Bolas de Pelo: Guerra dos Becos" />
+            <div class="hero-scrim"></div>
+
+            <div class="hero-content">
+              <div class="badge-row" style="justify-content: space-between;">
+                <span class="badge badge-gold">IFPI · Curso de ADS · Programação Orientada a Objetos</span>
+                <span class="badge">Prof. Ely · Entrega Final <strong class="text-gold">v1.0.0</strong></span>
+              </div>
+
+              <div class="hero-main">
+                <div>
+                  <div class="kicker">Trabalho — Arena de Batalha 2.0</div>
+                  <h1 class="hero-title">Bolas de Pelo:<br />Guerra dos Becos</h1>
+                  <p class="hero-subtitle">
+                    RPG tático de batalha por turnos em <strong>TypeScript, HTML e CSS</strong> —
+                    pixel art 32-bit, áudio 100% procedural via Web Audio API e distribuição
+                    dual <strong>Web (GitHub Pages) + Desktop Windows 11</strong>.
+                  </p>
+                  <div class="badge-row">
+                    <span class="badge badge-gold">👤 Daniel Leite (@Daniel-Leite-hub)</span>
+                    <span class="badge">🐾 Projeto Individual</span>
+                    <span class="badge">🏷️ Tags: baseline → v1.0.0</span>
+                  </div>
+                </div>
+
+                <div class="hero-cast">
+                  <div class="portrait-card">
+                    <img class="pixel-art" src="../public/assets/retratos/heroi-vira-lata-guerreiro-poste.png" alt="Guerreiro da Luz de Poste" />
+                    <span>Arthur de Poste</span>
+                    <small>Guerreiro · Vira-Lata</small>
+                  </div>
+                  <div class="portrait-card">
+                    <img class="pixel-art" src="../public/assets/retratos/heroi-sphynx-mago-caldeirao.png" alt="Mago Negro de Caldeirão" />
+                    <span>Mago Caldeirão</span>
+                    <small>Mago Negro · Sphynx</small>
+                  </div>
+                  <div class="portrait-card">
+                    <img class="pixel-art" src="../public/assets/retratos/heroi-siames-ninja-telhado.png" alt="Ninja do Telhado" />
+                    <span>Ninja do Telhado</span>
+                    <small>Furtivo · Siamês</small>
+                  </div>
+                  <div class="portrait-card" style="border-color: var(--gold);">
+                    <img class="pixel-art" src="../public/assets/retratos/don-bigode-majestoso.png" alt="Don Bigode" />
+                    <span>Don Bigode</span>
+                    <small>Chefão · 2 Fases (165 HP)</small>
+                  </div>
+                </div>
+              </div>
+
+              <div class="stat-strip">
+                <div class="stat-box"><span class="num">87</span><span class="lbl">Módulos no Domínio</span></div>
+                <div class="stat-box"><span class="num">98</span><span class="lbl">Testes (15 Suítes)</span></div>
+                <div class="stat-box"><span class="num">8</span><span class="lbl">Exceções DominioError</span></div>
+                <div class="stat-box"><span class="num">180</span><span class="lbl">PNGs 32-bit Lossless</span></div>
+                <div class="stat-box"><span class="num">0</span><span class="lbl">Deps de Runtime</span></div>
+              </div>
+            </div>
+
+            <template class="speaker-notes">
+              <span class="meta-pill">⏱️ 0:00 – 0:45 · 45 segundos</span>
+              <ul>
+                <li><strong>Abertura segura:</strong> "Boa tarde/noite, professor Ely e turma. Apresento <em>Bolas de Pelo: Guerra dos Becos</em>, minha evolução da Arena de Batalha 2.0 em TypeScript, HTML e CSS."</li>
+                <li><strong>Destaque imediato:</strong> Projeto individual com <strong>zero dependências de runtime</strong>, rodando 100% offline na Web (GitHub Pages) e empacotado nativamente para Windows 11.</li>
+                <li><strong>Gancho para o próximo slide:</strong> Mostrar como saímos do código <code>baseline</code> até a versão <code>v1.0.0</code>.</li>
+              </ul>
+              <div class="notes-tip">💡 Dica: Pressione <strong>L</strong> em qualquer slide se quiser demonstrar o tema Dia/Noite (Lente Humana × Felina) ao vivo!</div>
+            </template>
+          </section>
+
+          <!-- =================================================================
+               SLIDE 2 — PROPOSTA & EVOLUÇÃO (BASELINE -> V1.0.0)
+               ================================================================= -->
+          <section class="slide" data-title="Proposta e Evolução (baseline → v1.0.0)" data-time="0:45 – 1:45 (1m00s)">
+            <div class="slide-header">
+              <div>
+                <div class="kicker">01 · Concepção &amp; Escopo</div>
+                <h2 class="slide-title">Do Exercício de Revisão (baseline) à v1.0.0</h2>
+              </div>
+              <span class="header-pill">52 commits semânticos</span>
+            </div>
+
+            <div class="grid-2">
+              <div class="card">
+                <h3>🏷️ Ponto de Partida — <code>git tag baseline</code></h3>
+                <ul class="clean-list">
+                  <li>Código inicial de revisão sobre <strong>herança, polimorfismo e sobrescrita</strong>.</li>
+                  <li>Apenas classes base simples (<em>Guerreiro</em> e <em>Mago</em>) em console, sem interface web.</li>
+                  <li>Sem hierarquia de exceções tipadas, sem modos extras e sem testes automatizados.</li>
+                </ul>
+                <div style="margin-top: auto; border-radius: 6px; overflow: hidden; border: 2px solid var(--border); position: relative;">
+                  <img class="pixel-art" src="../public/assets/cenarios/rua-das-casas.png" alt="Cenário Rua das Casas" style="width: 100%; height: 185px; object-fit: cover;" />
+                  <div style="position: absolute; bottom: 8px; left: 10px; background: rgba(14,12,24,0.88); color: #f5b942; font-size: 12px; padding: 3px 9px; border-radius: 4px; font-family: var(--font-mono);">
+                    Rua das Casas · Território inicial da campanha
+                  </div>
+                </div>
+              </div>
+
+              <div class="card card-gold">
+                <h3>🚀 Evolução Entregue — <code>git tag v1.0.0</code></h3>
+                <ul class="clean-list">
+                  <li><strong>Universo Original:</strong> gatos de bairro disputam territórios (<em>Rua das Casas</em>, <em>Área Gramada</em>, <em>Terreno Baldio</em>, <em>Córrego</em> e <em>Quintal do Cachorro</em>).</li>
+                  <li><strong>Combate Rápido e Tático:</strong> lutas de <strong>3 a 5 turnos</strong> com formação <code>2×2</code>, Pontos de Garra, Ciclo Dia/Noite e Relíquias.</li>
+                  <li><strong>Campanha Completa:</strong> mapa top-down <code>2560×1440</code>, <strong>19 NPCs</strong>, <strong>5 Causos</strong>, <strong>6 Minigames</strong> e Chefe <strong>Don Bigode</strong> em 2 fases.</li>
+                  <li><strong>Humor Seguro:</strong> carros, motos e o cão <em>Chrono</em> nunca ferem gatos — aplicam apenas <code>reagirAoSusto()</code> (evitável por Furtividade).</li>
+                  <li><strong>Distribuição Dual:</strong> Web (GitHub Pages) + App Windows 11 (<code>.exe</code> NSIS + <code>.zip</code> portável).</li>
+                </ul>
+              </div>
+            </div>
+
+            <div class="slide-footer">
+              <span>Bolas de Pelo: Guerra dos Becos · POO (IFPI)</span>
+              <span class="tag-tempo">0:45 – 1:45 · Slide 2 / 13</span>
+            </div>
+
+            <template class="speaker-notes">
+              <span class="meta-pill">⏱️ 0:45 – 1:45 · 1 minuto</span>
+              <ul>
+                <li>Lembrar que a tag <code>baseline</code> preserva o código original intacto para comparação de evolução, conforme exigido no enunciado.</li>
+                <li>Explicar a ideia criativa: transformar o cotidiano de gatos de bairro em um RPG tático com decisões reais (<em>Risk &amp; Reward</em> e lutas ágeis de 3–5 turnos).</li>
+                <li>Destacar o detalhe ético/criativo do método <code>reagirAoSusto()</code>: nenhum veículo ou cachorro machuca gato — é tudo susto tático.</li>
+              </ul>
+            </template>
+          </section>
+
+          <!-- =================================================================
+               SLIDE 3 — ARQUITETURA EM 4 CAMADAS
+               ================================================================= -->
+          <section class="slide" data-title="Arquitetura em Camadas &amp; Desacoplamento" data-time="1:45 – 3:00 (1m15s)">
+            <div class="slide-header">
+              <div>
+                <div class="kicker">02 · Arquitetura de Software</div>
+                <h2 class="slide-title">Separação Estrita entre Domínio, Aplicação e UI</h2>
+              </div>
+              <span class="header-pill">Zero instanceof no Domínio/App</span>
+            </div>
+
+            <div class="arch-stack">
+              <div class="arch-layer" style="border-left-color: var(--gold);">
+                <div>
+                  <div class="layer-name">1. Domínio Puro</div>
+                  <div class="layer-path">src/domain/</div>
+                </div>
+                <div style="font-size: 14.5px;">
+                  Entidades (<code>Gato</code>, <code>RacaGato</code>), <code>Esquadrao</code>, <code>TerrenoCidade</code>, <code>EstrategiaIA</code>, <code>ModoBatalha</code>, <code>MinigameBairro</code>, <code>MissaoSecundaria</code> e <code>DominioError</code>.
+                  <strong class="text-gold">Zero DOM, zero Audio, zero Tauri, zero instanceof.</strong>
+                </div>
+                <div class="layer-metric"><span class="text-gold">87</span> arquivos .ts</div>
+              </div>
+
+              <div class="arch-layer" style="border-left-color: var(--accent-cyan);">
+                <div>
+                  <div class="layer-name">2. Aplicação</div>
+                  <div class="layer-path">src/application/</div>
+                </div>
+                <div style="font-size: 14.5px;">
+                  Orquestração (<code>GerenciadorJogo</code>, <code>ControladorProgressoJogo</code>), fábrica (<code>FabricaGatos</code>), persistência versionada (<code>PersistenciaService</code>) e porta hexagonal <code>CanalPartida</code> / <code>CanalLocal</code>.
+                </div>
+                <div class="layer-metric"><span class="text-cyan">8</span> arquivos .ts</div>
+              </div>
+
+              <div class="arch-layer" style="border-left-color: var(--accent-violet);">
+                <div>
+                  <div class="layer-name">3. Interface Web</div>
+                  <div class="layer-path">src/ui/</div>
+                </div>
+                <div style="font-size: 14.5px;">
+                  Views com <em>code-splitting</em> (<code>dynamic import()</code>), <strong>zero <code>innerHTML</code></strong>, <strong>zero <code>alert()/confirm()</code></strong>, motor Canvas VFX (18 sheets) e áudio Web Audio procedural (11 BGMs, 58 SFX).
+                </div>
+                <div class="layer-metric"><span class="text-violet">49</span> arquivos .ts</div>
+              </div>
+
+              <div class="arch-layer" style="border-left-color: var(--accent-green);">
+                <div>
+                  <div class="layer-name">4. Casca Desktop</div>
+                  <div class="layer-path">src-tauri/</div>
+                </div>
+                <div style="font-size: 14.5px;">
+                  Empacotamento nativo <strong>Windows 11 (Tauri v2 + WebView2)</strong> totalmente isolado fora de <code>src/</code> (<code>ADR-018</code>). Mesmo código gera Web (<code>base: "/bolas-de-pelo/"</code>) e Desktop (<code>base: "/"</code>).
+                </div>
+                <div class="layer-metric"><span class="text-green">Dual</span> Web + .exe</div>
+              </div>
+            </div>
+
+            <div class="slide-footer">
+              <span>Regra de dependência unidirecional: UI → Aplicação → Domínio</span>
+              <span class="tag-tempo">1:45 – 3:00 · Slide 3 / 13</span>
+            </div>
+
+            <template class="speaker-notes">
+              <span class="meta-pill">⏱️ 1:45 – 3:00 · 1m15s</span>
+              <ul>
+                <li>Este slide responde diretamente ao critério <strong>2.1 (Separação entre regras de negócio e interface)</strong>.</li>
+                <li>Ressaltar que toda a camada <code>src/domain/</code> (87 arquivos) roda em Node/Vitest sem navegador, sem DOM e sem áudio — prova concreta de desacoplamento.</li>
+                <li>Explicar o ganho prático: conseguimos portar para <strong>Windows 11 com Tauri v2</strong> sem importar uma única linha de SDK desktop dentro de <code>src/</code>.</li>
+              </ul>
+            </template>
+          </section>
+
+          <!-- =================================================================
+               SLIDE 4 — PILARES DE POO NA PRÁTICA
+               ================================================================= -->
+          <section class="slide" data-title="Pilares de POO na Prática" data-time="3:00 – 4:15 (1m15s)">
+            <div class="slide-header">
+              <div>
+                <div class="kicker">03 · Programação Orientada a Objetos</div>
+                <h2 class="slide-title">Encapsulamento, Herança, Polimorfismo e <code>super</code></h2>
+              </div>
+              <span class="header-pill">Requisito 2.1 · 100% atendido</span>
+            </div>
+
+            <div class="grid-2-wide">
+              <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 11px;">
+                <div class="card card-gold" style="padding: 12px 14px; gap: 6px;">
+                  <h3 style="font-size: 14.5px;">🔒 Encapsulamento</h3>
+                  <p style="font-size: 13.6px; line-height: 1.38;">Todos os atributos privados seguem <code>_nomeAtributo</code>.</p>
+                  <p style="font-size: 13.6px; line-height: 1.38;"><strong>Sem <code>set vida</code> público:</strong> mutações só via <code>receberDano()</code>, <code>recuperarVida()</code> e <code>definirBonusReliquias()</code> (reversível, anti-<em>exploit</em>).</p>
+                </div>
+
+                <div class="card card-cyan" style="padding: 12px 14px; gap: 6px;">
+                  <h3 style="font-size: 14.5px;">🧩 Composição × Herança</h3>
+                  <p style="font-size: 13.6px; line-height: 1.38;"><strong>Composição:</strong> <code>Gato</code> possui uma <code>RacaGato</code> (7 atributos, peculiaridade e Jobs válidos).</p>
+                  <p style="font-size: 13.6px; line-height: 1.38;"><strong>Herança:</strong> 6 Jobs jogáveis + <code>GatoChefe</code> estendem <code>Gato</code> com regras exclusivas.</p>
+                </div>
+
+                <div class="card card-violet" style="padding: 12px 14px; gap: 6px;">
+                  <h3 style="font-size: 14.5px;">🔁 Sobrescrita &amp; <code>super</code></h3>
+                  <p style="font-size: 13.6px; line-height: 1.38;"><code>GuerreiroDaLuzDePoste.atacar()</code> reutiliza <code>super.atacar()</code> somando bônus tático.</p>
+                  <p style="font-size: 13.6px; line-height: 1.38;"><code>GatoChefe</code> sobrescreve transições ao cair para <code>&lt;= 50% HP</code> (Fase 2).</p>
+                </div>
+
+                <div class="card card-green" style="padding: 12px 14px; gap: 6px;">
+                  <h3 style="font-size: 14.5px;">🎭 Polimorfismo Puro</h3>
+                  <p style="font-size: 13.6px; line-height: 1.38;">Zero <code>instanceof</code> em <code>domain/</code>, <code>application/</code>, <code>ui/battle/</code> e <code>ui/vfx/</code>.</p>
+                  <p style="font-size: 13.6px; line-height: 1.38;">Despacho via <code>usarHabilidadeEspecial()</code>, <code>selecionarAlvoPreferencialEspecial()</code> e <code>consumirEventoPosDano()</code>.</p>
+                </div>
+              </div>
+
+              <div style="display: flex; flex-direction: column; gap: 10px;">
+                <pre class="code-block" style="flex: 1;"><span class="cm">// src/domain/entities/Gato.ts (extrato real)</span>
+<span class="kw">export abstract class</span> <span class="ty">Gato</span> {
+  <span class="kw">private</span> _vida: <span class="ty">number</span>;
+  <span class="kw">private</span> _pontosHabilidade: <span class="ty">number</span>;
+  <span class="kw">private readonly</span> _raca: <span class="ty">RacaGato</span>;
+
+  <span class="kw">public get</span> <span class="fn">vida</span>(): <span class="ty">number</span> { <span class="kw">return this</span>._vida; }
+  <span class="cm">// Proibido set vida(): apenas métodos de regra</span>
+  <span class="kw">public</span> <span class="fn">receberDano</span>(bruto: <span class="ty">number</span>): <span class="ty">number</span> { <span class="cm">/* ... */</span> }
+
+  <span class="kw">public abstract</span> <span class="fn">usarHabilidadeEspecial</span>(
+    alvo: <span class="ty">Gato</span>
+  ): <span class="ty">ResultadoAcao</span>;
+}
+
+<span class="cm">// Subclasse reutilizando super.atacar()</span>
+<span class="kw">export class</span> <span class="ty">GuerreiroDaLuzDePoste</span> <span class="kw">extends</span> <span class="ty">Gato</span> {
+  <span class="kw">public override</span> <span class="fn">atacar</span>(alvo: <span class="ty">Gato</span>): <span class="ty">ResultadoAcao</span> {
+    <span class="kw">const</span> res = <span class="kw">super</span>.<span class="fn">atacar</span>(alvo);
+    <span class="cm">// Aplica bônus exclusivo de infantaria</span>
+    <span class="kw">return</span> res;
+  }
+}</pre>
+                <div class="badge-row" style="justify-content: space-between;">
+                  <span class="badge">✅ TypeScript <code>strict: true</code></span>
+                  <span class="badge badge-gold">✅ Zero acoplamento em subclasses</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="slide-footer">
+              <span>Invariantes de estado protegidas diretamente na modelagem das classes</span>
+              <span class="tag-tempo">3:00 – 4:15 · Slide 4 / 13</span>
+            </div>
+
+            <template class="speaker-notes">
+              <span class="meta-pill">⏱️ 3:00 – 4:15 · 1m15s</span>
+              <ul>
+                <li>Apontar para o código à direita: todos os atributos seguem <code>_nomeAtributo</code> e a ausência de <code>set vida</code> impede que a UI burle regras de escudo, morte ou relíquias.</li>
+                <li>Explicar por que <strong>Raça é composição e Classe (Job) é herança</strong>: evita explosão combinatória de 36 subclasses e permite validar as 13 combinações legais em tempo de construção.</li>
+                <li>Enfatizar a refatoração recente que zerou completamente <code>instanceof</code> no domínio e na aplicação usando métodos polimórficos.</li>
+              </ul>
+            </template>
+          </section>
+
+          <!-- =================================================================
+               SLIDE 5 — DIAGRAMA DE CLASSES & PADRÕES DE PROJETO
+               ================================================================= -->
+          <section class="slide" data-title="Diagrama de Classes &amp; Padrões de Projeto" data-time="4:15 – 5:30 (1m15s)">
+            <div class="slide-header">
+              <div>
+                <div class="kicker">04 · Modelagem UML</div>
+                <h2 class="slide-title">Hierarquias Principais e Padrões de Projeto</h2>
+              </div>
+              <span class="header-pill">8 Hierarquias · 6 Padrões</span>
+            </div>
+
+            <!-- Diagrama UML em SVG nativo (nítido em qualquer projetor, 100% offline) -->
+            <div class="card" style="padding: 12px 14px; flex: 1; justify-content: center;">
+              <svg viewBox="0 0 1140 420" width="100%" height="100%" role="img" aria-label="Diagrama de Classes UML simplificado do domínio">
+                <defs>
+                  <marker id="inh" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="10" markerHeight="10" orient="auto">
+                    <path d="M 1 1 L 11 6 L 1 11 z" fill="#14121f" stroke="#f5b942" stroke-width="1.6"/>
+                  </marker>
+                  <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+                    <path d="M 1 1 L 9 5 L 1 9" fill="none" stroke="#67d8ef" stroke-width="1.8"/>
+                  </marker>
+                </defs>
+
+                <!-- Bloco 1: Gato + RacaGato + EfeitoStatus -->
+                <rect x="20" y="18" width="230" height="96" rx="7" fill="#231e3a" stroke="#f5b942" stroke-width="2.2"/>
+                <text x="135" y="38" fill="#f5b942" font-size="13" font-weight="700" text-anchor="middle" font-family="Silkscreen, sans-serif">«abstract» Gato</text>
+                <line x1="20" y1="46" x2="250" y2="46" stroke="#4b4175"/>
+                <text x="30" y="65" fill="#e8e4f3" font-size="12" font-family="Consolas, monospace">-_vida, -_raca, -_posicao</text>
+                <text x="30" y="83" fill="#67d8ef" font-size="12" font-family="Consolas, monospace">+atacar(), +reagirAoSusto()</text>
+                <text x="30" y="101" fill="#67d8ef" font-size="12" font-family="Consolas, monospace">+usarHabilidadeEspecial()*</text>
+
+                <!-- Filhos de Gato -->
+                <rect x="20" y="152" width="230" height="86" rx="7" fill="#1c1830" stroke="#a78bfa" stroke-width="1.8"/>
+                <text x="135" y="172" fill="#a78bfa" font-size="12" font-weight="700" text-anchor="middle" font-family="Silkscreen, sans-serif">6 Jobs + GatoChefe</text>
+                <text x="30" y="192" fill="#d8d2ec" font-size="11.5" font-family="Segoe UI, sans-serif">Guerreiro · MagoNegro · Ninja</text>
+                <text x="30" y="210" fill="#d8d2ec" font-size="11.5" font-family="Segoe UI, sans-serif">Cavaleiro · Sacerdote · Fortaleza</text>
+                <text x="30" y="228" fill="#f5b942" font-size="11.5" font-weight="600" font-family="Segoe UI, sans-serif">GatoChefe (Don Bigode · 2 Fases)</text>
+                <line x1="135" y1="152" x2="135" y2="117" stroke="#f5b942" stroke-width="2" marker-end="url(#inh)"/>
+
+                <!-- RacaGato & EfeitoStatus -->
+                <rect x="20" y="274" width="110" height="62" rx="7" fill="#1c1830" stroke="#67d8ef" stroke-width="1.8"/>
+                <text x="75" y="297" fill="#67d8ef" font-size="12" font-weight="700" text-anchor="middle" font-family="Silkscreen, sans-serif">RacaGato</text>
+                <text x="75" y="319" fill="#d8d2ec" font-size="11" text-anchor="middle">6 raças · 13/36</text>
+
+                <rect x="140" y="274" width="110" height="62" rx="7" fill="#1c1830" stroke="#34c77b" stroke-width="1.8"/>
+                <text x="195" y="297" fill="#34c77b" font-size="11.5" font-weight="700" text-anchor="middle" font-family="Silkscreen, sans-serif">EfeitoStatus</text>
+                <text x="195" y="319" fill="#d8d2ec" font-size="11" text-anchor="middle">4 status polí.</text>
+
+                <!-- Bloco 2: ModoBatalha (Centro) -->
+                <rect x="330" y="18" width="260" height="96" rx="7" fill="#231e3a" stroke="#f5b942" stroke-width="2.2"/>
+                <text x="460" y="38" fill="#f5b942" font-size="13" font-weight="700" text-anchor="middle" font-family="Silkscreen, sans-serif">«abstract» ModoBatalha</text>
+                <line x1="330" y1="46" x2="590" y2="46" stroke="#4b4175"/>
+                <text x="342" y="65" fill="#e8e4f3" font-size="12" font-family="Consolas, monospace">-esquadraoA/B, -terreno, -ia</text>
+                <text x="342" y="83" fill="#67d8ef" font-size="12" font-family="Consolas, monospace">+executarComando(cmd)</text>
+                <text x="342" y="101" fill="#67d8ef" font-size="12" font-family="Consolas, monospace">+obterPrevisaoTimeline()</text>
+
+                <!-- 5 Modos -->
+                <rect x="330" y="152" width="260" height="86" rx="7" fill="#1c1830" stroke="#a78bfa" stroke-width="1.8"/>
+                <text x="460" y="172" fill="#a78bfa" font-size="12" font-weight="700" text-anchor="middle" font-family="Silkscreen, sans-serif">5 Subclasses de Modo</text>
+                <text x="342" y="192" fill="#d8d2ec" font-size="11.5">• ModoDuelo · ModoMultiplayer</text>
+                <text x="342" y="210" fill="#d8d2ec" font-size="11.5">• ModoDesafiosTaticos (5 provas)</text>
+                <text x="342" y="228" fill="#d8d2ec" font-size="11.5">• BatalhaCampanha · MissaoSec.</text>
+                <line x1="460" y1="152" x2="460" y2="117" stroke="#f5b942" stroke-width="2" marker-end="url(#inh)"/>
+
+                <!-- Seta ModoBatalha -> Gato/Esquadrao -->
+                <line x1="330" y1="64" x2="254" y2="64" stroke="#67d8ef" stroke-width="1.8" marker-end="url(#arr)"/>
+                <text x="292" y="56" fill="#67d8ef" font-size="10.5" text-anchor="middle" font-family="Consolas, monospace">Esquadrão</text>
+
+                <!-- Bloco 3: TerrenoCidade & EstrategiaIA -->
+                <rect x="660" y="18" width="215" height="96" rx="7" fill="#231e3a" stroke="#34c77b" stroke-width="2"/>
+                <text x="767" y="38" fill="#34c77b" font-size="12.5" font-weight="700" text-anchor="middle" font-family="Silkscreen, sans-serif">TerrenoCidade</text>
+                <line x1="660" y1="46" x2="875" y2="46" stroke="#4b4175"/>
+                <text x="670" y="65" fill="#e8e4f3" font-size="11.5">5 Terrenos · 4 Elementos</text>
+                <text x="670" y="84" fill="#67d8ef" font-size="11.5" font-family="Consolas, monospace">State: CicloDiaNoite</text>
+                <text x="670" y="101" fill="#67d8ef" font-size="11.5" font-family="Consolas, monospace">Template: Elemento</text>
+                <line x1="590" y1="64" x2="656" y2="64" stroke="#67d8ef" stroke-width="1.8" marker-end="url(#arr)"/>
+
+                <rect x="660" y="152" width="215" height="86" rx="7" fill="#231e3a" stroke="#67d8ef" stroke-width="2"/>
+                <text x="767" y="172" fill="#67d8ef" font-size="12.5" font-weight="700" text-anchor="middle" font-family="Silkscreen, sans-serif">EstrategiaIA</text>
+                <line x1="660" y1="180" x2="875" y2="180" stroke="#4b4175"/>
+                <text x="670" y="199" fill="#e8e4f3" font-size="11.5">Strategy Pattern:</text>
+                <text x="670" y="218" fill="#d8d2ec" font-size="11.5">Agressiva · Tática · Suporte</text>
+
+                <!-- Bloco 4: Minigames, Missoes, Excecoes e GerenciadorJogo -->
+                <rect x="910" y="18" width="210" height="96" rx="7" fill="#231e3a" stroke="#f05a6b" stroke-width="2"/>
+                <text x="1015" y="38" fill="#f05a6b" font-size="12.5" font-weight="700" text-anchor="middle" font-family="Silkscreen, sans-serif">DominioError</text>
+                <line x1="910" y1="46" x2="1120" y2="46" stroke="#4b4175"/>
+                <text x="920" y="66" fill="#e8e4f3" font-size="11.5">8 exceções personalizadas</text>
+                <text x="920" y="85" fill="#e8e4f3" font-size="11.5">capturadas pelo</text>
+                <text x="920" y="102" fill="#f5b942" font-size="11.5" font-family="Consolas, monospace">ToastService (8/8)</text>
+
+                <rect x="910" y="152" width="210" height="86" rx="7" fill="#1c1830" stroke="#ff8c38" stroke-width="1.8"/>
+                <text x="1015" y="172" fill="#ff8c38" font-size="12" font-weight="700" text-anchor="middle" font-family="Silkscreen, sans-serif">MinigameBairro</text>
+                <text x="1015" y="196" fill="#d8d2ec" font-size="11.5" text-anchor="middle">6 subclasses jogáveis</text>
+                <text x="1015" y="216" fill="#d8d2ec" font-size="11.5" text-anchor="middle">+ 3 ObjetivoMissao</text>
+
+                <!-- Camada de Aplicacao (Rodape do diagrama) -->
+                <rect x="330" y="274" width="790" height="122" rx="8" fill="#1a162e" stroke="#f5b942" stroke-width="2" stroke-dasharray="6 4"/>
+                <text x="350" y="298" fill="#f5b942" font-size="12.5" font-weight="700" font-family="Silkscreen, sans-serif">Orquestração &amp; Portas (src/application/)</text>
+                <rect x="350" y="312" width="180" height="68" rx="6" fill="#252040" stroke="#67d8ef"/>
+                <text x="440" y="336" fill="#67d8ef" font-size="12" font-weight="700" text-anchor="middle" font-family="Consolas, monospace">GerenciadorJogo</text>
+                <text x="440" y="356" fill="#d8d2ec" font-size="11" text-anchor="middle">CRUD · Modos · Progresso</text>
+
+                <rect x="548" y="312" width="175" height="68" rx="6" fill="#252040" stroke="#a78bfa"/>
+                <text x="635" y="336" fill="#a78bfa" font-size="12" font-weight="700" text-anchor="middle" font-family="Consolas, monospace">FabricaGatos</text>
+                <text x="635" y="356" fill="#d8d2ec" font-size="11" text-anchor="middle">Valida 6×6 · Instancia</text>
+
+                <rect x="741" y="312" width="175" height="68" rx="6" fill="#252040" stroke="#34c77b"/>
+                <text x="828" y="336" fill="#34c77b" font-size="12" font-weight="700" text-anchor="middle" font-family="Consolas, monospace">PersistenciaService</text>
+                <text x="828" y="356" fill="#d8d2ec" font-size="11" text-anchor="middle">Save v1 · Offline</text>
+
+                <rect x="934" y="312" width="170" height="68" rx="6" fill="#252040" stroke="#ff8c38"/>
+                <text x="1019" y="336" fill="#ff8c38" font-size="12" font-weight="700" text-anchor="middle" font-family="Consolas, monospace">CanalPartida</text>
+                <text x="1019" y="356" fill="#d8d2ec" font-size="11" text-anchor="middle">Hexagonal (CanalLocal)</text>
+
+                <text x="135" y="378" fill="#bfb8d4" font-size="11.5" text-anchor="middle" font-family="Consolas, monospace">Diagrama completo em Mermaid</text>
+                <text x="135" y="394" fill="#f5b942" font-size="11.5" text-anchor="middle" font-family="Consolas, monospace">disponível no README.md</text>
+              </svg>
+            </div>
+
+            <div class="badge-row" style="justify-content: space-between;">
+              <span class="badge badge-gold">State · CicloDiaNoite</span>
+              <span class="badge">Strategy · EstrategiaIA</span>
+              <span class="badge">Template Method · Cenário/Minigame</span>
+              <span class="badge">Decorator · Modificadores</span>
+              <span class="badge">Memento · Snapshot Treino</span>
+              <span class="badge">Factory + Ports/Adapters</span>
+            </div>
+
+            <div class="slide-footer">
+              <span>Cada padrão resolve um problema real de regra de negócio sem overengineering</span>
+              <span class="tag-tempo">4:15 – 5:30 · Slide 5 / 13</span>
+            </div>
+
+            <template class="speaker-notes">
+              <span class="meta-pill">⏱️ 4:15 – 5:30 · 1m15s</span>
+              <ul>
+                <li>Percorrer o diagrama da esquerda para a direita: <code>Gato</code> (com <code>RacaGato</code> e <code>EfeitoStatus</code>) → <code>ModoBatalha</code> (5 modos) → <code>TerrenoCidade</code> + <code>EstrategiaIA</code> → <code>DominioError</code> e <code>MinigameBairro</code>.</li>
+                <li>Citar rapidamente dois padrões concretos: <strong>State</strong> alterna regras entre Dia e Noite sem <code>if/else</code> espalhado; <strong>Memento</strong> salva o HP do gato antes de lutas amistosas de treino para restaurar ao fim sem punição.</li>
+                <li>Mencionar que o diagrama Mermaid completo e atualizado está na Seção 5 do <code>README.md</code>.</li>
+              </ul>
+            </template>
+          </section>
+
+          <!-- =================================================================
+               SLIDE 6 — 6 RAÇAS × 6 JOBS + CHEFÃO (MATRIZ 13/36)
+               ================================================================= -->
+          <section class="slide" data-title="Elenco: 6 Raças × 6 Jobs + Chefão" data-time="5:30 – 6:45 (1m15s)">
+            <div class="slide-header">
+              <div>
+                <div class="kicker">05 · Personagens &amp; Regra de Negócio</div>
+                <h2 class="slide-title">6 Raças, 6 Jobs Únicos + Chefão (Matriz 13/36)</h2>
+              </div>
+              <span class="header-pill">Requisito 2.4 · Comportamentos reais</span>
+            </div>
+
+            <div class="grid-2-wide">
+              <div style="display: flex; flex-direction: column; gap: 12px;">
+                <table class="matrix-table">
+                  <thead>
+                    <tr>
+                      <th>Raça (Peculiaridade)</th>
+                      <th>Guerreiro</th>
+                      <th>Fortaleza</th>
+                      <th>Ninja</th>
+                      <th>Cavaleiro</th>
+                      <th>Sacerdote</th>
+                      <th>Mago</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td>Vira-Lata <small class="text-muted">(+20% cura)</small></td>
+                      <td class="cell-ok">✓</td><td class="cell-ok">✓</td><td class="cell-ok">✓</td>
+                      <td class="cell-lock">🔒</td><td class="cell-lock">🔒</td><td class="cell-lock">🔒</td>
+                    </tr>
+                    <tr>
+                      <td>Bombaim <small class="text-muted">(Susto→Fúria)</small></td>
+                      <td class="cell-ok">✓</td><td class="cell-lock">🔒</td><td class="cell-lock">🔒</td>
+                      <td class="cell-ok">✓</td><td class="cell-lock">🔒</td><td class="cell-lock">🔒</td>
+                    </tr>
+                    <tr>
+                      <td>Maine Coon <small class="text-muted">(Imune empurrão)</small></td>
+                      <td class="cell-lock">🔒</td><td class="cell-ok">✓</td><td class="cell-lock">🔒</td>
+                      <td class="cell-ok">✓</td><td class="cell-lock">🔒</td><td class="cell-lock">🔒</td>
+                    </tr>
+                    <tr>
+                      <td>Persa <small class="text-muted">(Cochilo +12 HP)</small></td>
+                      <td class="cell-lock">🔒</td><td class="cell-lock">🔒</td><td class="cell-lock">🔒</td>
+                      <td class="cell-lock">🔒</td><td class="cell-ok">✓</td><td class="cell-ok">✓</td>
+                    </tr>
+                    <tr>
+                      <td>Siamês <small class="text-muted">(1º golpe +25%)</small></td>
+                      <td class="cell-lock">🔒</td><td class="cell-lock">🔒</td><td class="cell-ok">✓</td>
+                      <td class="cell-lock">🔒</td><td class="cell-lock">🔒</td><td class="cell-ok">✓</td>
+                    </tr>
+                    <tr>
+                      <td>Sphynx <small class="text-muted">(+20% Int / frio)</small></td>
+                      <td class="cell-lock">🔒</td><td class="cell-lock">🔒</td><td class="cell-lock">🔒</td>
+                      <td class="cell-lock">🔒</td><td class="cell-ok">✓</td><td class="cell-ok">✓</td>
+                    </tr>
+                  </tbody>
+                </table>
+
+                <div class="card card-red" style="padding: 12px 14px; flex-direction: row; align-items: center; gap: 14px;">
+                  <img class="pixel-art" src="../public/assets/retratos/don-bigode-furia.png" alt="Don Bigode Fase 2" style="width: 68px; height: 68px; border-radius: 6px; border: 2px solid var(--accent-red);" />
+                  <div>
+                    <h3 style="color: var(--accent-red); font-size: 14px;">👑 GatoChefe — Don Bigode (165 HP · 2 Fases)</h3>
+                    <p style="font-size: 13.5px;">Ao cair para <code>&lt;= 50% HP</code> desperta <em>Fúria do Rei</em>: aplica sangramento + inverte a formação do jogador em área.</p>
+                  </div>
+                </div>
+              </div>
+
+              <div class="card" style="gap: 8px; padding: 14px 16px;">
+                <h3>⚔️ Mecânicas Exclusivas por Classe</h3>
+                <ul class="clean-list" style="gap: 7px;">
+                  <li><strong class="text-gold">Guerreiro da Luz de Poste:</strong> quebra <em>Pelo Blindado</em> e ativa <em>Arrepiado</em> usando <code>super.atacar()</code>.</li>
+                  <li><strong class="text-violet">Mago Negro de Caldeirão:</strong> único em <em>Adoentado</em> (ignora Defesa) + drena Pontos de Garra.</li>
+                  <li><strong class="text-red">Ninja do Telhado:</strong> esquiva/crítico + atravessa cobertura invertendo <code>Infantaria ↔ Retaguarda</code>.</li>
+                  <li><strong style="color:#f472b6;">Cavaleiro Sombrio do Beco:</strong> causa <em>Arranhado</em>, escala até <strong>+55%</strong> ferido e drena vida.</li>
+                  <li><strong class="text-green">Sacerdote do Sachê:</strong> cura e purifica aliados (3 sachês) ou contra-ataca com <em>Miar Sagrado</em>.</li>
+                  <li><strong class="text-cyan">Fortaleza de Lata:</strong> reduz 50% do dano por carga, <strong>imune a sustos</strong> e assusta inimigos.</li>
+                </ul>
+                <div style="margin-top: auto; font-size: 12.5px; color: var(--gold); border-top: 1px solid var(--border-soft); padding-top: 7px;">
+                  🔒 As 23 combinações bloqueadas disparam <code>CombinacaoRacaClasseError</code>!
+                </div>
+              </div>
+            </div>
+
+            <div class="slide-footer">
+              <span>Nenhuma classe é apenas “troca de nome ou status”: todas têm regras próprias de combate</span>
+              <span class="tag-tempo">5:30 – 6:45 · Slide 6 / 13</span>
+            </div>
+
+            <template class="speaker-notes">
+              <span class="meta-pill">⏱️ 5:30 – 6:45 · 1m15s</span>
+              <ul>
+                <li>Lembrar a observação do enunciado: <em>"A simples alteração de nomes, imagens ou valores de atributos não caracteriza a criação de um novo comportamento."</em></li>
+                <li>Mostrar que cada um dos 6 Jobs tem mecânica única: quebra de escudo, dreno de energia, inversão de fila, escalamento por HP perdido, purificação e imunidade a sustos.</li>
+                <li>Destacar a matriz <code>6×6</code>: 13 combinações válidas com sprite exclusivo e 23 bloqueadas que servem também para testar exceções ao vivo na tela <em>Meus Gatos</em>.</li>
+              </ul>
+            </template>
+          </section>
+
+          <!-- =================================================================
+               SLIDE 7 — TRATAMENTO DE EXCEÇÕES (8 DOMINIOERROR)
+               ================================================================= -->
+          <section class="slide" data-title="Tratamento de Exceções (8 DominioError)" data-time="6:45 – 7:45 (1m00s)">
+            <div class="slide-header">
+              <div>
+                <div class="kicker">06 · Confiabilidade &amp; UX</div>
+                <h2 class="slide-title">Hierarquia <code>DominioError</code> e <code>ToastService</code> (8/8)</h2>
+              </div>
+              <span class="header-pill">Requisito 2.3 · Mínimo 3 → Entregue 8</span>
+            </div>
+
+            <div class="exc-grid">
+              <div class="exc-card">
+                <span class="exc-name">JogadorDuplicadoError</span>
+                <p>Bloqueia cadastro de gato com ID já existente no <code>GerenciadorJogo</code>.</p>
+              </div>
+              <div class="exc-card">
+                <span class="exc-name">JogadorNaoEncontradoError</span>
+                <p>Lançada ao consultar, editar ou escalar ID inexistente.</p>
+              </div>
+              <div class="exc-card">
+                <span class="exc-name">JogadorDerrotadoError</span>
+                <p>Impede gato com <code>0 HP</code> de atacar, agir ou receber ação inválida.</p>
+              </div>
+              <div class="exc-card">
+                <span class="exc-name">EnergiaInsuficienteError</span>
+                <p>Disparada ao tentar especial sem Pontos de Garra suficientes.</p>
+              </div>
+              <div class="exc-card">
+                <span class="exc-name">BatalhaInvalidaError</span>
+                <p>Impede iniciar combate sem mínimo de participantes ou em estado inválido.</p>
+              </div>
+              <div class="exc-card">
+                <span class="exc-name">AlvoInvalidoError</span>
+                <p>Bloqueia alvo errado (ex.: atacar aliado ou curar inimigo sem permissão).</p>
+              </div>
+              <div class="exc-card" style="border-top-color: var(--gold);">
+                <span class="exc-name">CombinacaoRacaClasseError</span>
+                <p>Protege a matriz <code>6×6</code> contra qualquer das 23 combinações proibidas.</p>
+              </div>
+              <div class="exc-card" style="border-top-color: var(--accent-cyan);">
+                <span class="exc-name">ValidacaoDominioError</span>
+                <p>Valida invariantes (nome vazio, formação inválida, troca bloqueada em luta).</p>
+              </div>
+            </div>
+
+            <div class="grid-2" style="flex: 0 0 auto;">
+              <div class="card card-cyan" style="padding: 13px 16px;">
+                <h3>🧭 Fluxo Completo: <code>throw → try/catch → ToastService</code></h3>
+                <p style="font-size: 14px;">
+                  1. O <strong>Domínio</strong> lança uma subclasse de <code>DominioError</code> (<code>_codigo</code>, <code>_titulo</code>).<br />
+                  2. A <strong>UI</strong> captura via <code>try/catch</code> — <strong>zero <code>alert()</code> ou <code>confirm()</code> nativos</strong>.<br />
+                  3. O <code>ToastService</code> mapeia exaustivamente as <strong>8/8</strong> exceções em notificações acessíveis (<code>role="alert"</code>).
+                </p>
+              </div>
+
+              <div class="card card-gold" style="padding: 13px 16px;">
+                <h3>🛠️ Detalhe de Engenharia Descoberto no QA</h3>
+                <p style="font-size: 14px;">
+                  Em builds de produção, o Vite minifica <code>new.target.name</code> (ex.: virava <code>"Ui"</code>).<br />
+                  <strong>Correção:</strong> o mapa canônico do <code>ToastService</code> preserva o nome exato da classe POO no toast mesmo após minificação — verificado em E2E e em <code>toast-service.test.ts</code>!
+                </p>
+              </div>
+            </div>
+
+            <div class="slide-footer">
+              <span>100% das exceções testadas em tests/excecoes.test.ts e tests/toast-service.test.ts</span>
+              <span class="tag-tempo">6:45 – 7:45 · Slide 7 / 13</span>
+            </div>
+
+            <template class="speaker-notes">
+              <span class="meta-pill">⏱️ 6:45 – 7:45 · 1 minuto</span>
+              <ul>
+                <li>Destacar que o trabalho pedia no mínimo 3 exceções personalizadas e entregamos <strong>8 subclasses</strong> herdando de <code>DominioError</code>.</li>
+                <li>Contar o achado real de QA em produção: o minificador do Vite encurtava <code>error.name</code>; ao mapear pelo código da exceção, garantimos que o professor veja o nome real da classe POO no toast mesmo no GitHub Pages!</li>
+                <li>Lembrar que vamos disparar pelo menos 2 exceções ao vivo durante a demo.</li>
+              </ul>
+            </template>
+          </section>
+
+          <!-- =================================================================
+               SLIDE 8 — MODOS DE BATALHA, FORMAÇÃO 2x2 & ARTEFATOS
+               ================================================================= -->
+          <section class="slide" data-title="Modos de Batalha, Formação 2×2 &amp; Artefatos" data-time="7:45 – 9:00 (1m15s)">
+            <div class="slide-header">
+              <div>
+                <div class="kicker">07 · Modos &amp; Profundidade Tática</div>
+                <h2 class="slide-title">4 Modos Principais, Formação <code>2×2</code> e 6 Artefatos</h2>
+              </div>
+              <span class="header-pill">Requisito 2.5 · Mínimo 3 → Entregue 4+</span>
+            </div>
+
+            <div class="grid-2-wide">
+              <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+                <div class="card card-gold">
+                  <h3>🗺️ Campanha (5 Atos)</h3>
+                  <p style="font-size: 13.8px;">Mapa top-down <code>2560×1440</code> (23 POIs), recrutamento na <em>Taverna</em> (1→4 gatos), 5 Causos, Draft de relíquias e Chefe final.</p>
+                </div>
+                <div class="card card-cyan">
+                  <h3>⚔️ Duelo de Muro (1v1)</h3>
+                  <p style="font-size: 13.8px;">Duelo clássico obrigatório: <em>vs IA</em>, <em>Hotseat 2P</em>, <em>IA vs IA</em> e <em>Luta Rápida Aleatória</em>.</p>
+                </div>
+                <div class="card card-violet">
+                  <h3>🏆 Desafios Táticos (5)</h3>
+                  <p style="font-size: 13.8px;">Provas temáticas com <em>Time Recomendado</em> ou <em>Meu Esquadrão</em>, preparo de artefatos e <strong>Rank S / A / B</strong>.</p>
+                </div>
+                <div class="card card-green">
+                  <h3>👥 Multiplayer Local</h3>
+                  <p style="font-size: 13.8px;">1v1, Gangues 2×2, Co-op 2–4P vs IA, IA vs IA + <em>Vizinhança Interativa</em> sobre a porta <code>CanalPartida</code>.</p>
+                </div>
+              </div>
+
+              <div class="card" style="gap: 10px;">
+                <h3 style="justify-content: space-between; width: 100%;">
+                  <span>🛡️ Formação 2×2 &amp; Artefatos</span>
+                  <span style="white-space: nowrap; font-size: 12px;"><code>F</code> / <code>I</code></span>
+                </h3>
+                <p style="font-size: 13.8px;">
+                  Reutilizado em <strong>Campanha, Desafios e Multiplayer</strong>: troca <code>Infantaria ↔ Retaguarda</code>, define <strong>👑 Líder</strong>, exibe preview dos <strong>6 Combos Duplos / Pulo em Bando</strong> e equipa relíquias com recálculo reversível sem <em>exploit</em>.
+                </p>
+
+                <div class="relic-grid">
+                  <div class="relic-item">
+                    <img class="pixel-art" src="../public/assets/icones/reliquia-sardinha-excalibur.png" alt="Sardinha Excalibur" />
+                    <div><strong>Sardinha Excalibur</strong><span>+Força / dano</span></div>
+                  </div>
+                  <div class="relic-item">
+                    <img class="pixel-art" src="../public/assets/icones/reliquia-caixa-papelao.png" alt="Caixa de Papelão" />
+                    <div><strong>Caixa de Papelão</strong><span>+Defesa / proteção</span></div>
+                  </div>
+                  <div class="relic-item">
+                    <img class="pixel-art" src="../public/assets/icones/reliquia-manual-parkour.png" alt="Manual de Parkour" />
+                    <div><strong>Manual Parkour</strong><span>+Vel / Furtividade</span></div>
+                  </div>
+                  <div class="relic-item">
+                    <img class="pixel-art" src="../public/assets/icones/reliquia-erva-gato.png" alt="Erva-de-Gato" />
+                    <div><strong>Erva-de-Gato</strong><span>+Inteligência / Garra</span></div>
+                  </div>
+                  <div class="relic-item">
+                    <img class="pixel-art" src="../public/assets/icones/reliquia-tigela-ouro.png" alt="Tigela de Ouro" />
+                    <div><strong>Tigela de Ouro</strong><span>+Vida Máxima</span></div>
+                  </div>
+                  <div class="relic-item">
+                    <img class="pixel-art" src="../public/assets/icones/reliquia-coleira-guizo.png" alt="Coleira Guizo" />
+                    <div><strong>Coleira Guizo</strong><span>+Ritmo / Sinergia</span></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="slide-footer">
+              <span>Cada modo aplica regras próprias sobre ModoBatalha + Esquadrao 2×2</span>
+              <span class="tag-tempo">7:45 – 9:00 · Slide 8 / 13</span>
+            </div>
+
+            <template class="speaker-notes">
+              <span class="meta-pill">⏱️ 7:45 – 9:00 · 1m15s</span>
+              <ul>
+                <li>Mostrar que cumprimos o Duelo 1v1 obrigatório e expandimos para <strong>Campanha de 5 Atos</strong>, <strong>5 Desafios Táticos</strong> e <strong>Multiplayer Local</strong> (com arquitetura <code>CanalPartida</code> pronta para adaptador online em v1.1+).</li>
+                <li>Ressaltar o <strong>Menu Formação 2×2 &amp; Artefatos</strong>: o mesmo componente serve a 3 modos e usa <code>Gato.definirBonusReliquias()</code> a partir de <code>_atributosBase</code>, impedindo que equipar/desequipar a <em>Tigela de Ouro</em> dê HP grátis quando o gato está ferido.</li>
+              </ul>
+            </template>
+          </section>
+
+          <!-- =================================================================
+               SLIDE 9 — DIFERENCIAIS CRIATIVOS (PERSPECTIVA, MINIGAMES, ÁUDIO, ARTE)
+               ================================================================= -->
+          <section class="slide" data-title="Diferenciais Criativos" data-time="9:00 – 10:15 (1m15s)">
+            <div class="slide-header">
+              <div>
+                <div class="kicker">08 · Criatividade &amp; Experiência Audiovisual</div>
+                <h2 class="slide-title">Perspectiva do Bairro, 6 Minigames, Áudio &amp; Pixel Art</h2>
+              </div>
+              <span class="header-pill">100% Offline-First</span>
+            </div>
+
+            <div class="grid-3">
+              <div class="card card-gold">
+                <h3>👁️ Perspectiva do Bairro</h3>
+                <ul class="clean-list" style="gap: 7px;">
+                  <li><strong>Ciclo Dia ↔ Noite:</strong> alterna a cada 2 rodadas (<code>State Pattern</code>), alterando bônus de Furtividade e terreno.</li>
+                  <li><strong>Lente Felina ↔ Humana (<code>L</code>):</strong> alterna narrativa épica × humor cotidiano, revelando <strong>intenção sabotável da IA</strong> no PvE.</li>
+                  <li><strong>Inversão de Flanco 180°:</strong> habilidades e chefão trocam <code>Infantaria ↔ Retaguarda</code>.</li>
+                </ul>
+                <img class="pixel-art" src="../public/assets/cenarios/quintal-do-cachorro.png" alt="Quintal do Cachorro" style="width: 100%; height: 118px; object-fit: cover; border-radius: 6px; border: 1.5px solid var(--border); margin-top: auto;" />
+              </div>
+
+              <div class="card card-cyan">
+                <h3>🎮 6 Minigames de Bairro</h3>
+                <p style="font-size: 13.5px; color: var(--text-muted);">Herdam de <code>MinigameBairro</code> (<em>Template Method</em>) e geram bônus pré-luta na Campanha:</p>
+                <ul class="clean-list" style="gap: 6px;">
+                  <li><strong>Corrida das Latas</strong> (esquiva de rua)</li>
+                  <li><strong>Templo do Ferro</strong> (treino rítmico)</li>
+                  <li><strong>Vigília da Soneca</strong> (reflexo noturno)</li>
+                  <li><strong>Rebatida de Beco</strong> (timing em 3 faixas)</li>
+                  <li><strong>Serenata do Telhado</strong> (32s · 26 notas)</li>
+                  <li><strong>Pesca no Córrego</strong> (precisão de 20 cm)</li>
+                </ul>
+                <div class="badge badge-gold" style="margin-top: auto; justify-content: center;">🏆 Ranks B / A / S + 16 Medalhas</div>
+              </div>
+
+              <div class="card card-violet">
+                <h3>🎵 Áudio Procedural &amp; 180 PNGs</h3>
+                <ul class="clean-list" style="gap: 7px;">
+                  <li><strong>Zero <code>.mp3</code>/<code>.wav</code> externos:</strong> Web Audio API gera <strong>11 BGMs</strong>, <strong>58 SFX</strong> e <strong>19 vozes</strong> de NPCs em tempo real.</li>
+                  <li><strong>Voz Felina na Serenata:</strong> sintetizador de miado por <strong>3 formantes paralelos</strong> (<code>agendarVozMiadoGato</code>).</li>
+                  <li><strong>Pipeline Lossless:</strong> <strong>180/180 PNGs</strong> 32-bit (<code>40,16 MB</code>) validados pixel-a-pixel por SHA-256 + 18 VFX Canvas.</li>
+                </ul>
+                <img class="pixel-art" src="../public/assets/cenarios/mapa-bairro-topdown.png" alt="Mapa Top-Down do Bairro" style="width: 100%; height: 118px; object-fit: cover; border-radius: 6px; border: 1.5px solid var(--border); margin-top: auto;" />
+              </div>
+            </div>
+
+            <div class="slide-footer">
+              <span>Integração real entre narrativa, mecânica tática, som procedural e visual</span>
+              <span class="tag-tempo">9:00 – 10:15 · Slide 9 / 13</span>
+            </div>
+
+            <template class="speaker-notes">
+              <span class="meta-pill">⏱️ 9:00 – 10:15 · 1m15s</span>
+              <ul>
+                <li>Destacar que os diferenciais não são "enfeites isolados": a <strong>Lente Humana (`L`)</strong> revela o que a IA vai fazer para o jogador sabotar a jogada, e os <strong>Minigames</strong> rendem bônus táticos para a próxima batalha da Campanha.</li>
+                <li>Explicar o áudio 100% procedural: em vez de pesar dezenas de megabytes com MP3, tudo é sintetizado em TypeScript na Web Audio API — inclusive o coral de gatos com 3 filtros formantes na <em>Serenata do Telhado</em>.</li>
+              </ul>
+            </template>
+          </section>
+
+          <!-- =================================================================
+               SLIDE 10 — TESTES AUTOMATIZADOS, CI/CD & GIT
+               ================================================================= -->
+          <section class="slide" data-title="Qualidade, Testes &amp; CI/CD" data-time="10:15 – 11:15 (1m00s)">
+            <div class="slide-header">
+              <div>
+                <div class="kicker">09 · Engenharia &amp; Qualidade</div>
+                <h2 class="slide-title">98 Testes Automatizados, CI/CD e Histórico Auditável</h2>
+              </div>
+              <span class="header-pill">Requisito 2.6 · Mínimo 5 → Entregue 98</span>
+            </div>
+
+            <div class="grid-2-wide">
+              <div class="card" style="padding: 12px 14px;">
+                <h3>🧪 15 Suítes Vitest (<code>npm test</code> · ~2,7s)</h3>
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>Grupo de Suítes</th>
+                      <th style="text-align:center;">Testes</th>
+                      <th>O que valida</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td><code>excecoes</code> + <code>toast-service</code></td>
+                      <td style="text-align:center;"><strong class="text-gold">10</strong></td>
+                      <td>8/8 <code>DominioError</code> + nomes sem minificação</td>
+                    </tr>
+                    <tr>
+                      <td><code>gato-e-status</code> + <code>classes-*</code></td>
+                      <td style="text-align:center;"><strong class="text-gold">15</strong></td>
+                      <td>6 raças, 6 Jobs, Defesa 0,35×, Chefe 2 fases</td>
+                    </tr>
+                    <tr>
+                      <td><code>formacao-*</code> + <code>modos-e-ia</code></td>
+                      <td style="text-align:center;"><strong class="text-gold">18</strong></td>
+                      <td>Esquadrão 2×2, relíquias anti-<em>exploit</em>, 4 modos, IA</td>
+                    </tr>
+                    <tr>
+                      <td><code>mapa</code> + <code>minigames</code> + <code>missoes</code> + <code>upgrades</code></td>
+                      <td style="text-align:center;"><strong class="text-gold">27</strong></td>
+                      <td>23 POIs, 6 minigames, 5 causos, 19 NPCs, combos</td>
+                    </tr>
+                    <tr>
+                      <td><code>gerenciador</code> + <code>assets</code> + <code>audio-e-vfx</code></td>
+                      <td style="text-align:center;"><strong class="text-gold">28</strong></td>
+                      <td>Matriz 6×6 (13/23), Save v1, 180 PNGs, 11 BGMs</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+
+              <div style="display: flex; flex-direction: column; gap: 14px;">
+                <div class="card card-green">
+                  <h3>⚙️ GitHub Actions (Automação Dupla)</h3>
+                  <ul class="clean-list">
+                    <li><code>deploy.yml</code>: roda <code>npm test</code> + <code>vite build</code> e publica no <strong>GitHub Pages</strong> a cada push na <code>main</code>.</li>
+                    <li><code>release-windows.yml</code>: compila em runner Windows o instalador <strong>NSIS <code>.exe</code></strong>, o <strong>Portável <code>.zip</code></strong> e gera <code>SHA256SUMS.txt</code>.</li>
+                  </ul>
+                </div>
+
+                <div class="card card-gold">
+                  <h3>📜 Governança Git &amp; QA E2E</h3>
+                  <ul class="clean-list">
+                    <li>Exatamente <strong>2 tags oficiais</strong>: <code>baseline</code> e <code>v1.0.0</code> + <strong>52 commits</strong> descritivos em PT-BR.</li>
+                    <li>Auditoria E2E ao vivo em <code>1280×720</code> e <code>960×600</code>: <strong>0 erros de console</strong>, <strong>0 overflow horizontal</strong> e <code>assets:check</code> 180/180 OK.</li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+
+            <div class="slide-footer">
+              <span>Qualidade verificável por qualquer avaliador com npm run typecheck &amp;&amp; npm test</span>
+              <span class="tag-tempo">10:15 – 11:15 · Slide 10 / 13</span>
+            </div>
+
+            <template class="speaker-notes">
+              <span class="meta-pill">⏱️ 10:15 – 11:15 · 1 minuto</span>
+              <ul>
+                <li>Destacar o salto sobre o requisito 2.6: de 5 cenários pedidos para <strong>98 testes determinísticos em 15 suítes</strong> que rodam em menos de 3 segundos.</li>
+                <li>Explicar que o CI bloqueia publicação quebrada e que a release Windows 11 tem <strong>versão portável (.zip)</strong> pensada inclusive para rodar nos laboratórios do IFPI sem permissão de administrador.</li>
+              </ul>
+            </template>
+          </section>
+
+          <!-- =================================================================
+               SLIDE 11 — USO INCREMENTAL E VALIDADO DE IA
+               ================================================================= -->
+          <section class="slide" data-title="Utilização Incremental e Validada de IA" data-time="11:15 – 12:00 (45s)">
+            <div class="slide-header">
+              <div>
+                <div class="kicker">10 · Processo com Inteligência Artificial</div>
+                <h2 class="slide-title">IA como Co-Piloto Incremental com Validação Humana</h2>
+              </div>
+              <span class="header-pill">docs/diario-ia.md + 18 ADRs</span>
+            </div>
+
+            <div class="card" style="padding: 14px 16px; flex: 1;">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th style="width: 17%;">Etapa</th>
+                    <th style="width: 38%;">Solicitação / Problema Real</th>
+                    <th style="width: 45%;">Resultado, Revisão &amp; Validação Técnica</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><strong class="text-gold">Arquitetura &amp; Exceções</strong></td>
+                    <td>Configurar Vite + TS strict + hierarquia <code>DominioError</code> seguindo <code>_nomeAtributo</code>.</td>
+                    <td>8 exceções criadas e validadas com <code>tsc</code> + Vitest; revisão manual corrigiu minificação de nomes de classe no <code>ToastService</code>.</td>
+                  </tr>
+                  <tr>
+                    <td><strong class="text-cyan">Design &amp; Balanceamento</strong></td>
+                    <td>Enxugar para 6 raças com trade-offs cômicos e 6 Jobs calibrados para lutas rápidas.</td>
+                    <td>Registrado nas <code>ADR-011</code> e <code>ADR-015</code>: matriz <code>6×6</code> (13 válidas / 23 bloqueadas), <code>55–95 HP</code> e Defesa <code>0,35×</code> validados em testes.</td>
+                  </tr>
+                  <tr>
+                    <td><strong class="text-violet">Debug &amp; Áudio</strong></td>
+                    <td>Corrigir tela inicial travada nos minigames + criar balada felina cantada na <em>Serenata</em>.</td>
+                    <td>Diagnosticado conflito de especificidade CSS em <code>[hidden]</code> (<code>display: none !important</code>) e criada síntese vocal por 3 formantes paralelos.</td>
+                  </tr>
+                  <tr>
+                    <td><strong class="text-green">Refatoração &amp; QA</strong></td>
+                    <td>Menu <em>Formação &amp; Artefatos</em> + eliminar <code>instanceof</code> e enxugar views.</td>
+                    <td><code>definirBonusReliquias()</code> reversível anti-<em>exploit</em>, zero <code>instanceof</code> no domínio/app, <em>code-splitting</em> por view e 98/98 testes verdes.</td>
+                  </tr>
+                </tbody>
+              </table>
+
+              <div class="badge-row" style="margin-top: auto; padding-top: 10px; border-top: 1px solid var(--border-soft); justify-content: space-between;">
+                <span class="badge badge-gold">✅ Regra adotada: 1 micro-etapa → verificação → commit semântico</span>
+                <span class="badge">📄 Registro completo em <code>README.md</code> e <code>docs/diario-ia.md</code></span>
+              </div>
+            </div>
+
+            <div class="slide-footer">
+              <span>Cada sugestão de IA foi compreendida, testada, corrigida e documentada em ADRs</span>
+              <span class="tag-tempo">11:15 – 12:00 · Slide 11 / 13</span>
+            </div>
+
+            <template class="speaker-notes">
+              <span class="meta-pill">⏱️ 11:15 – 12:00 · 45 segundos</span>
+              <ul>
+                <li>Mostrar maturidade no uso de IA (Seção 5 do enunciado): não pedimos "gere o jogo inteiro"; trabalhamos por <strong>ADRs</strong>, micro-etapas testadas e correção de bugs reais.</li>
+                <li>Citar o exemplo concreto do bug do atributo <code>[hidden]</code> nos minigames e a eliminação de <code>instanceof</code> como provas de análise crítica e refatoração.</li>
+              </ul>
+            </template>
+          </section>
+
+          <!-- =================================================================
+               SLIDE 12 — ROTEIRO DA DEMONSTRAÇÃO AO VIVO
+               ================================================================= -->
+          <section class="slide" data-title="Demonstração Ao Vivo (Roteiro)" data-time="12:00 – 14:30 (2m30s)">
+            <div class="slide-header">
+              <div>
+                <div class="kicker">11 · Prova Prática em Execução</div>
+                <h2 class="slide-title">Demonstração Ao Vivo — 5 Pontos-Chave</h2>
+              </div>
+              <span class="header-pill">Web (GitHub Pages) ou App .exe</span>
+            </div>
+
+            <div style="display: flex; flex-direction: column; gap: 11px; flex: 1; justify-content: center;">
+              <div class="demo-step">
+                <div class="demo-num">1</div>
+                <div>
+                  <strong class="text-gold">Meus Gatos — Matriz 6×6 &amp; Exceção Ao Vivo:</strong>
+                  <span class="text-muted"> clicar em um cadeado 🔒 proibido para disparar <code>CombinacaoRacaClasseError</code> no Toast sem travar a tela.</span>
+                </div>
+                <div class="demo-time">~20s</div>
+              </div>
+
+              <div class="demo-step">
+                <div class="demo-num">2</div>
+                <div>
+                  <strong class="text-gold">Campanha — Mapa 2560×1440 &amp; Menu Formação (<code>F</code>):</strong>
+                  <span class="text-muted"> caminhar com o esquadrão, abrir <em>Formação 2×2 &amp; Artefatos</em>, trocar posição e equipar uma relíquia.</span>
+                </div>
+                <div class="demo-time">~30s</div>
+              </div>
+
+              <div class="demo-step">
+                <div class="demo-num">3</div>
+                <div>
+                  <strong class="text-gold">Batalha Tática — Lente (<code>L</code>), Especial &amp; Erro de Energia:</strong>
+                  <span class="text-muted"> alternar <em>Lente Felina ↔ Humana</em>, mostrar intenção da IA, lançar especial com VFX e testar <code>EnergiaInsuficienteError</code>.</span>
+                </div>
+                <div class="demo-time">~45s</div>
+              </div>
+
+              <div class="demo-step">
+                <div class="demo-num">4</div>
+                <div>
+                  <strong class="text-gold">Minigame de Bairro — Gameplay Instantâneo:</strong>
+                  <span class="text-muted"> abrir <em>Serenata do Telhado</em> (com miado sintetizado) ou <em>Rebatida de Beco</em> e iniciar partida.</span>
+                </div>
+                <div class="demo-time">~30s</div>
+              </div>
+
+              <div class="demo-step">
+                <div class="demo-num">5</div>
+                <div>
+                  <strong class="text-gold">Terminal — Suíte Automatizada:</strong>
+                  <span class="text-muted"> executar <code>npm test</code> exibindo <strong>15 suítes / 98 testes verdes</strong> em ~2 segundos.</span>
+                </div>
+                <div class="demo-time">~25s</div>
+              </div>
+            </div>
+
+            <div class="slide-footer">
+              <span>Atalhos úteis na demo: F11 (Tela cheia) · L (Lente) · F (Formação) · Tab (Mapa) · M (Mudo)</span>
+              <span class="tag-tempo">12:00 – 14:30 · Slide 12 / 13</span>
+            </div>
+
+            <template class="speaker-notes">
+              <span class="meta-pill">⏱️ 12:00 – 14:30 · 2m30s (até 3m30s se tiver folga)</span>
+              <ul>
+                <li><strong>Prepare antes da apresentação:</strong> deixe uma aba aberta em <code>daniel-leite-hub.github.io/bolas-de-pelo/</code> (ou o <code>.exe</code> aberto) + um terminal pronto no diretório do projeto para rodar <code>npm test</code>.</li>
+                <li>Se o projetor tiver som, desmutar (<code>M</code>) na hora da <em>Serenata do Telhado</em> rende um ótimo momento de fechamento da demo!</li>
+                <li>Se faltar tempo, priorize os passos <strong>1 (Exceção), 3 (Batalha + Lente) e 5 (npm test)</strong>.</li>
+              </ul>
+            </template>
+          </section>
+
+          <!-- =================================================================
+               SLIDE 13 — ENCERRAMENTO & LINKS
+               ================================================================= -->
+          <section class="slide slide-hero" data-title="Encerramento, Links e Perguntas" data-time="14:30 – 15:00 (30s)">
+            <img class="hero-bg pixel-art" src="../public/assets/vinhetas/epilogo-oncinha-sardinha.png" alt="Epílogo de Bolas de Pelo" />
+            <div class="hero-scrim"></div>
+
+            <div class="hero-content">
+              <div class="badge-row" style="justify-content: space-between;">
+                <span class="badge badge-gold">Bolas de Pelo: Guerra dos Becos · v1.0.0</span>
+                <span class="badge">IFPI · ADS · Programação Orientada a Objetos</span>
+              </div>
+
+              <div style="text-align: center; max-width: 920px; margin: 0 auto;">
+                <div class="kicker">Obrigado pela atenção!</div>
+                <h2 class="hero-title" style="font-size: 42px; margin-bottom: 12px;">Perguntas sobre POO, Arquitetura ou Regras?</h2>
+                <p style="font-size: 18px; color: var(--text-muted); margin-bottom: 24px;">
+                  Todo o código-fonte, histórico <code>baseline → v1.0.0</code>, 98 testes, documentação e executável Windows 11 estão publicados:
+                </p>
+
+                <div class="grid-3" style="text-align: left;">
+                  <div class="card card-gold" style="background: rgba(25, 21, 41, 0.9);">
+                    <h3>🌐 Jogar na Web</h3>
+                    <p class="font-mono" style="font-size: 13px; color: var(--accent-cyan); word-break: break-all;">
+                      daniel-leite-hub.github.io/bolas-de-pelo/
+                    </p>
+                    <small class="text-muted">GitHub Pages · Deploy contínuo</small>
+                  </div>
+
+                  <div class="card card-green" style="background: rgba(25, 21, 41, 0.9);">
+                    <h3>💻 Windows 11 (.exe/.zip)</h3>
+                    <p class="font-mono" style="font-size: 13px; color: var(--accent-green); word-break: break-all;">
+                      github.com/Daniel-Leite-hub/bolas-de-pelo/releases/tag/v1.0.0
+                    </p>
+                    <small class="text-muted">Instalador NSIS + Portável sem admin</small>
+                  </div>
+
+                  <div class="card card-violet" style="background: rgba(25, 21, 41, 0.9);">
+                    <h3>📦 Repositório GitHub</h3>
+                    <p class="font-mono" style="font-size: 13px; color: var(--accent-violet); word-break: break-all;">
+                      github.com/Daniel-Leite-hub/bolas-de-pelo
+                    </p>
+                    <small class="text-muted">README · Diagrama · ADRs · Diário IA</small>
+                  </div>
+                </div>
+              </div>
+
+              <div class="badge-row" style="justify-content: space-between; font-size: 13px; color: var(--text-muted);">
+                <span>Desenvolvido por <strong class="text-gold">Daniel Leite</strong> (@Daniel-Leite-hub)</span>
+                <span>Orientação: <strong class="text-gold">Prof. Ely</strong> · IFPI / ADS</span>
+              </div>
+            </div>
+
+            <template class="speaker-notes">
+              <span class="meta-pill">⏱️ 14:30 – 15:00 · 30 segundos</span>
+              <ul>
+                <li>Agradecer ao professor Ely e à turma e deixar os links visíveis na tela durante a arguição.</li>
+                <li><strong>Dica para perguntas individuais (4,0 pts):</strong> se o professor perguntar sobre qualquer classe ou padrão, pressione <strong>O</strong> para abrir a grade de slides e saltar instantaneamente para o Diagrama (Slide 5), Código POO (Slide 4) ou Exceções (Slide 7).</li>
+              </ul>
+            </template>
+          </section>
+
+        </div>
+      </div>
+
+      <!-- Painel Lateral de Notas do Apresentador (oculto por padrão; tecla N) -->
+      <aside class="notes-panel" id="notesPanel" hidden>
+        <div class="notes-head">
+          <h4>📋 Notas do Apresentador</h4>
+          <button class="ctrl-btn" id="btnCloseNotes" title="Fechar notas (N)">✕</button>
+        </div>
+        <div class="timer-bar">
+          <div>
+            <div style="font-size: 11px; color: #b9b2cc;">CRONÔMETRO (META 15:00)</div>
+            <div class="timer-clock" id="timerClock">00:00</div>
+          </div>
+          <div style="display:flex; gap:6px;">
+            <button class="ctrl-btn" id="btnTimerToggle" title="Iniciar/Pausar cronômetro">▶</button>
+            <button class="ctrl-btn" id="btnTimerReset" title="Zerar cronômetro">↺</button>
+          </div>
+        </div>
+        <div class="notes-body" id="notesBody"></div>
+      </aside>
+    </div>
+
+    <!-- Barra de Controles Inferior -->
+    <footer class="deck-controls">
+      <div class="ctrl-group">
+        <button class="ctrl-btn" id="btnPrev" title="Slide anterior (←)">← Anterior</button>
+        <span class="slide-counter" id="slideCounter">1 / 13</span>
+        <button class="ctrl-btn" id="btnNext" title="Próximo slide (→ ou Espaço)">Próximo →</button>
+        <div class="progress-track" aria-hidden="true">
+          <div class="progress-fill" id="progressFill"></div>
+        </div>
+      </div>
+
+      <div class="ctrl-group">
+        <button class="ctrl-btn" id="btnNotes" title="Mostrar/ocultar notas de fala e cronômetro (N)">📋 Notas (N)</button>
+        <button class="ctrl-btn" id="btnPresenter" title="Abrir janela separada para 2ª tela (P)">🖥️ 2ª Tela (P)</button>
+        <button class="ctrl-btn" id="btnOverview" title="Visão geral dos slides (O)">⊞ Grade (O)</button>
+        <button class="ctrl-btn" id="btnTheme" title="Alternar Lente Felina (Noite) ↔ Humana (Dia) (L)">🌙 Noite (L)</button>
+        <button class="ctrl-btn" id="btnPrint" title="Imprimir ou Salvar em PDF (Ctrl+P)">🖨️ PDF</button>
+        <button class="ctrl-btn" id="btnFullscreen" title="Tela cheia (F)">⛶ Tela Cheia</button>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Modal Visão Geral / Grade de Slides (tecla O) -->
+  <div class="overview-modal" id="overviewModal" hidden>
+    <div style="display:flex; align-items:center; justify-content:space-between;">
+      <h2 class="font-display text-gold" style="font-size: 20px;">Visão Geral da Apresentação (13 Slides · 15:00)</h2>
+      <button class="ctrl-btn" id="btnCloseOverview">✕ Fechar (Esc)</button>
+    </div>
+    <div class="overview-grid" id="overviewGrid"></div>
+  </div>
+
+  <script>
+    (() => {
+      const slides = Array.from(document.querySelectorAll(".slide"));
+      const stageShell = document.getElementById("stageShell");
+      const stageScaler = document.getElementById("stageScaler");
+      const slideCounter = document.getElementById("slideCounter");
+      const progressFill = document.getElementById("progressFill");
+      const notesPanel = document.getElementById("notesPanel");
+      const notesBody = document.getElementById("notesBody");
+      const overviewModal = document.getElementById("overviewModal");
+      const overviewGrid = document.getElementById("overviewGrid");
+      const btnNotes = document.getElementById("btnNotes");
+      const btnTheme = document.getElementById("btnTheme");
+      const timerClock = document.getElementById("timerClock");
+      const btnTimerToggle = document.getElementById("btnTimerToggle");
+
+      const SLIDE_W = 1280;
+      const SLIDE_H = 720;
+      let current = 0;
+      let presenterWin = null;
+
+      // Cronômetro 15:00
+      let elapsedSec = 0;
+      let timerId = null;
+
+      function formatTime(sec) {
+        const m = String(Math.floor(sec / 60)).padStart(2, "0");
+        const s = String(sec % 60).padStart(2, "0");
+        return `${m}:${s}`;
+      }
+
+      function renderTimer() {
+        timerClock.textContent = formatTime(elapsedSec);
+        timerClock.classList.toggle("is-warn", elapsedSec >= 780 && elapsedSec < 900);
+        timerClock.classList.toggle("is-over", elapsedSec >= 900);
+        syncPresenter();
+      }
+
+      function toggleTimer() {
+        if (timerId) {
+          clearInterval(timerId);
+          timerId = null;
+          btnTimerToggle.textContent = "▶";
+        } else {
+          timerId = setInterval(() => {
+            elapsedSec += 1;
+            renderTimer();
+          }, 1000);
+          btnTimerToggle.textContent = "⏸";
+        }
+      }
+
+      function resetTimer() {
+        if (timerId) {
+          clearInterval(timerId);
+          timerId = null;
+          btnTimerToggle.textContent = "▶";
+        }
+        elapsedSec = 0;
+        renderTimer();
+      }
+
+      // Escala proporcional do palco 16:9
+      function rescale() {
+        const rect = stageShell.getBoundingClientRect();
+        const scale = Math.min((rect.width - 8) / SLIDE_W, (rect.height - 8) / SLIDE_H, 1.45);
+        stageScaler.style.transform = `translate(-50%, -50%) scale(${Math.max(0.25, scale)})`;
+      }
+
+      function getNotesHtml(idx) {
+        const tpl = slides[idx]?.querySelector("template.speaker-notes");
+        return tpl ? tpl.innerHTML : "<p>Sem notas para este slide.</p>";
+      }
+
+      function syncPresenter() {
+        if (!presenterWin || presenterWin.closed) return;
+        const doc = presenterWin.document;
+        const curEl = doc.getElementById("pCurrent");
+        const nextEl = doc.getElementById("pNext");
+        const notesEl = doc.getElementById("pNotes");
+        const clockEl = doc.getElementById("pClock");
+        if (curEl) {
+          curEl.textContent = `${current + 1} / ${slides.length} — ${slides[current].dataset.title || ""}`;
+        }
+        if (nextEl) {
+          nextEl.textContent = current + 1 < slides.length
+            ? `Próximo: ${current + 2}. ${slides[current + 1].dataset.title || ""}`
+            : "Último slide da apresentação.";
+        }
+        if (notesEl) notesEl.innerHTML = getNotesHtml(current);
+        if (clockEl) {
+          clockEl.textContent = formatTime(elapsedSec);
+          clockEl.style.color = elapsedSec >= 900 ? "#f05a6b" : elapsedSec >= 780 ? "#f5b942" : "#34c77b";
+        }
+      }
+
+      function openPresenterWindow() {
+        if (presenterWin && !presenterWin.closed) {
+          presenterWin.focus();
+          syncPresenter();
+          return;
+        }
+        presenterWin = window.open("", "BolasDePeloPresenter", "width=760,height=640");
+        if (!presenterWin) return;
+        presenterWin.document.write(`<!doctype html><html lang="pt-BR"><head><meta charset="UTF-8"/><title>Apresentador — Bolas de Pelo</title>
+        <style>
+          body{margin:0;background:#12101d;color:#f5f2eb;font-family:"Segoe UI",system-ui,sans-serif;padding:20px 24px;display:flex;flex-direction:column;gap:14px;}
+          .top{display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid #443b6b;padding-bottom:12px;}
+          #pClock{font-family:Consolas,monospace;font-size:34px;font-weight:700;color:#34c77b;}
+          #pCurrent{font-size:18px;font-weight:700;color:#f5b942;}
+          #pNext{font-size:14px;color:#67d8ef;background:#1e1a32;padding:8px 12px;border-radius:6px;border:1px solid #3f3666;}
+          #pNotes{font-size:17px;line-height:1.6;background:#1b172c;padding:16px 20px;border-radius:8px;border:1px solid #443b6b;}
+          #pNotes ul{padding-left:20px;display:flex;flex-direction:column;gap:10px;}
+          .meta-pill{display:inline-block;font-family:Consolas,monospace;font-size:13px;color:#f5b942;background:rgba(245,185,66,.16);padding:3px 10px;border-radius:999px;margin-bottom:8px;}
+          .notes-tip{background:rgba(103,216,239,.12);border-left:3px solid #67d8ef;padding:9px 12px;border-radius:4px;font-size:14px;margin-top:10px;}
+          .bar{display:flex;gap:10px;}
+          button{background:#292344;color:#fff;border:1px solid #594e8c;border-radius:6px;padding:8px 14px;font-size:14px;font-weight:600;cursor:pointer;}
+          button:hover{border-color:#f5b942;}
+        </style></head><body>
+          <div class="top"><div><div id="pCurrent"></div><div style="font-size:12px;color:#b9b2cc;">Use ← / → nesta janela ou na principal</div></div><div id="pClock">00:00</div></div>
+          <div id="pNext"></div>
+          <div id="pNotes"></div>
+          <div class="bar">
+            <button id="pPrev">← Anterior</button>
+            <button id="pBtnNext">Próximo →</button>
+            <button id="pTimer">▶/⏸ Cronômetro</button>
+          </div>
+        </body></html>`);
+        presenterWin.document.close();
+        presenterWin.document.getElementById("pPrev").onclick = () => goTo(current - 1);
+        presenterWin.document.getElementById("pBtnNext").onclick = () => goTo(current + 1);
+        presenterWin.document.getElementById("pTimer").onclick = () => toggleTimer();
+        presenterWin.addEventListener("keydown", (e) => {
+          if (e.key === "ArrowRight" || e.key === " ") { e.preventDefault(); goTo(current + 1); }
+          if (e.key === "ArrowLeft") { e.preventDefault(); goTo(current - 1); }
+        });
+        syncPresenter();
+      }
+
+      function renderOverview() {
+        overviewGrid.innerHTML = "";
+        slides.forEach((s, idx) => {
+          const btn = document.createElement("button");
+          btn.className = "overview-item" + (idx === current ? " is-current" : "");
+          const num = document.createElement("div");
+          num.style.cssText = "font-family:var(--font-mono);font-size:12px;color:#f5b942;";
+          num.textContent = `Slide ${idx + 1} · ${s.dataset.time || ""}`;
+          const title = document.createElement("div");
+          title.style.cssText = "font-weight:700;font-size:14.5px;line-height:1.3;";
+          title.textContent = s.dataset.title || `Slide ${idx + 1}`;
+          btn.append(num, title);
+          btn.onclick = () => {
+            overviewModal.hidden = true;
+            goTo(idx);
+          };
+          overviewGrid.appendChild(btn);
+        });
+      }
+
+      function goTo(idx) {
+        const clamped = Math.max(0, Math.min(slides.length - 1, idx));
+        slides[current].classList.remove("is-active");
+        current = clamped;
+        slides[current].classList.add("is-active");
+        slideCounter.textContent = `${current + 1} / ${slides.length}`;
+        progressFill.style.width = `${((current + 1) / slides.length) * 100}%`;
+        notesBody.innerHTML = getNotesHtml(current);
+        history.replaceState(null, "", `#slide-${current + 1}`);
+        syncPresenter();
+      }
+
+      function toggleNotes() {
+        notesPanel.hidden = !notesPanel.hidden;
+        btnNotes.classList.toggle("is-on", !notesPanel.hidden);
+        requestAnimationFrame(rescale);
+      }
+
+      function toggleTheme() {
+        const root = document.documentElement;
+        const next = root.dataset.tema === "noite" ? "dia" : "noite";
+        root.dataset.tema = next;
+        btnTheme.textContent = next === "noite" ? "🌙 Noite (L)" : "☀️ Dia (L)";
+      }
+
+      function toggleOverview() {
+        overviewModal.hidden = !overviewModal.hidden;
+        if (!overviewModal.hidden) renderOverview();
+      }
+
+      function toggleFullscreen() {
+        if (!document.fullscreenElement) {
+          document.documentElement.requestFullscreen?.();
+        } else {
+          document.exitFullscreen?.();
+        }
+      }
+
+      // Bindings
+      document.getElementById("btnPrev").onclick = () => goTo(current - 1);
+      document.getElementById("btnNext").onclick = () => goTo(current + 1);
+      btnNotes.onclick = toggleNotes;
+      document.getElementById("btnCloseNotes").onclick = toggleNotes;
+      document.getElementById("btnPresenter").onclick = openPresenterWindow;
+      document.getElementById("btnOverview").onclick = toggleOverview;
+      document.getElementById("btnCloseOverview").onclick = () => { overviewModal.hidden = true; };
+      btnTheme.onclick = toggleTheme;
+      document.getElementById("btnPrint").onclick = () => window.print();
+      document.getElementById("btnFullscreen").onclick = toggleFullscreen;
+      btnTimerToggle.onclick = toggleTimer;
+      document.getElementById("btnTimerReset").onclick = resetTimer;
+
+      window.addEventListener("keydown", (e) => {
+        if (e.target && ["INPUT", "TEXTAREA"].includes(e.target.tagName)) return;
+        if (e.key === "Escape") {
+          if (!overviewModal.hidden) overviewModal.hidden = true;
+          return;
+        }
+        if (!overviewModal.hidden) return;
+        if (e.key === "ArrowRight" || e.key === "PageDown" || e.key === " ") {
+          e.preventDefault();
+          goTo(current + 1);
+        } else if (e.key === "ArrowLeft" || e.key === "PageUp" || e.key === "Backspace") {
+          e.preventDefault();
+          goTo(current - 1);
+        } else if (e.key === "Home") {
+          goTo(0);
+        } else if (e.key === "End") {
+          goTo(slides.length - 1);
+        } else if (e.key.toLowerCase() === "n") {
+          toggleNotes();
+        } else if (e.key.toLowerCase() === "o" || e.key.toLowerCase() === "g") {
+          toggleOverview();
+        } else if (e.key.toLowerCase() === "l") {
+          toggleTheme();
+        } else if (e.key.toLowerCase() === "p") {
+          openPresenterWindow();
+        } else if (e.key.toLowerCase() === "f") {
+          toggleFullscreen();
+        }
+      });
+
+      window.addEventListener("resize", rescale);
+
+      // Restaurar slide via hash (#slide-N)
+      const match = location.hash.match(/^#slide-(\d+)$/);
+      if (match) {
+        const parsed = parseInt(match[1], 10) - 1;
+        if (!Number.isNaN(parsed)) current = Math.max(0, Math.min(slides.length - 1, parsed));
+      }
+
+      slides.forEach((s, i) => s.classList.toggle("is-active", i === current));
+      goTo(current);
+      rescale();
+    })();
+  </script>
+</body>
+</html>
